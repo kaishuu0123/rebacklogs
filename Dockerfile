@@ -1,4 +1,4 @@
-FROM node:22-slim AS node
+FROM node:26-slim AS node
 
 FROM ruby:3.4-slim AS builder
 
