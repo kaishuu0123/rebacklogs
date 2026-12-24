@@ -46,12 +46,23 @@ class Story < Ticket
 
   has_many :tasks, -> { order(sort_order: :asc) }, foreign_key: :ticket_id
 
+  validate -> { validate_same_project(:sprint, sprint) }, if: :will_save_change_to_sprint_id?
+  validate -> { validate_same_project(:project_ticket_category, project_ticket_category) },
+           if: :will_save_change_to_project_ticket_category_id?
+
   ranks :row_order, column: :sort_order, with_same: [:project_id, :sprint_id]
 
-  after_touch :update_is_done
+  after_touch :save_is_done
 
+  # Ticket の before_validation からも呼ばれるため、ここでは代入だけにする
+  # (保存すると検証の途中でレコードが書き込まれ、検証が効かなくなる)
   def update_is_done
-    is_done = project_ticket_status.is_done || (tasks.all?(&:is_done) && tasks.count > 0)
-    update_attribute(:is_done, is_done)
+    self.is_done = project_ticket_status.is_done || (tasks.all?(&:is_done) && tasks.count > 0)
+  end
+
+  private
+
+  def save_is_done
+    update_attribute(:is_done, update_is_done)
   end
 end

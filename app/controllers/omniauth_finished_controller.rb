@@ -4,6 +4,9 @@ class OmniauthFinishedController < ApplicationController
   before_action :authenticate_user!, except: :finish_signup
 
   def finish_signup
+    # 認証前のアクションなので、直前に OAuth 認証を通ったセッションの本人だけに限定する
+    return redirect_to new_user_session_path unless pending_signup_user_id == params[:id].to_i
+
     @user = User.find(params[:id])
     @provider = params[:provider]
 
@@ -13,11 +16,16 @@ class OmniauthFinishedController < ApplicationController
     @user.create_default_group
     # @user.use_gravatar_icon(false)
     # @user.send_confirmation_instructions unless @user.confirmed?
+    session.delete(:pending_oauth_user_id)
     sign_in(@user, bypass: true)
     redirect_to root_url, notice: t('devise.omniauth_callbacks.success', kind: @provider.capitalize)
   end
 
   private
+
+  def pending_signup_user_id
+    session[:pending_oauth_user_id]
+  end
 
   # user_paramsにアクセスするため。
   def user_params

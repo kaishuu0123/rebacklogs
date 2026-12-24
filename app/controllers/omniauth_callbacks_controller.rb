@@ -15,6 +15,7 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
     else
       # user.reset_confirmation!
       flash[:warning] = t('.need_info_before_signup', default: 'We need your email address before proceeding.')
+      session[:pending_oauth_user_id] = user.id
       redirect_to finish_signup_path(user, provider: provider)
     end
   end
