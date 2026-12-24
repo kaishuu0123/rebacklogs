@@ -1,7 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @plugin "@tailwindcss/typography";
-@import "shadcn/tailwind.css";
+@import "../styles/shadcn-tailwind.css";
 @import "@fontsource-variable/geist";
 
 /* ERB テンプレートも Tailwind のクラス検出対象に含める */
