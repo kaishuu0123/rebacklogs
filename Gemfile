@@ -14,6 +14,8 @@ gem 'turbo-mount'
 # Build JSON APIs with ease. Read more: https://github.com/rails/jbuilder
 # Create JSON structures via a Builder-style DSL (https://github.com/rails/jbuilder)
 gem 'jbuilder'
+# json 3 removed quirks_mode, which Active Support 8.0 still passes
+gem 'json', '< 3'
 # Use Solid Cable as Action Cable backend (PostgreSQL, no Redis needed)
 gem 'solid_cable'
 # Use Active Model has_secure_password

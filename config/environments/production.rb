@@ -35,11 +35,9 @@ Rails.application.configure do
 
   # Log to STDOUT. Use LOG_FORMAT=json for structured logging (e.g. in production/staging).
   config.log_level = ENV.fetch("RAILS_LOG_LEVEL", "info")
-  config.rails_semantic_logger.add_file_appender = false
-  config.semantic_logger.add_appender(
-    io: $stdout,
-    formatter: ENV["LOG_FORMAT"] == "json" ? :json : :default
-  )
+  config.rails_semantic_logger.appenders do |appenders|
+    appenders.add(io: $stdout, formatter: ENV["LOG_FORMAT"] == "json" ? :json : :default)
+  end
 
   # Prevent health checks from clogging up the logs.
   config.silence_healthcheck_path = "/up"
