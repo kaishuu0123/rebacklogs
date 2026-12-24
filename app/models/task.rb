@@ -45,5 +45,7 @@ class Task < Ticket
   belongs_to :project_ticket_status
   alias_attribute :story_id, :ticket_id
 
+  validate -> { validate_same_project(:story, story) }, if: :will_save_change_to_ticket_id?
+
   ranks :row_order, column: :sort_order, with_same: [:ticket_id, :project_ticket_status_id]
 end

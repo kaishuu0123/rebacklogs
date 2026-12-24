@@ -6,11 +6,13 @@ class SprintsController < ApplicationController
   ]
 
   def index
+    authorize! :read, Project.find(params[:project_id])
     @sprints = Sprint.opening.order(:created_at).where(project: params[:project_id])
     @stories_in_backlogs = Story.where(project: params[:project_id], sprint: nil).order(:sort_order)
   end
 
   def closed_sprints
+    authorize! :read, Project.find(params[:project_id])
     @sprints = Sprint.closed.order(:created_at).where(project: params[:project_id])
   end
 
@@ -33,7 +35,7 @@ class SprintsController < ApplicationController
   end
 
   def update
-    if @sprint.update(sprint_params)
+    if @sprint.update(sprint_params.except(:project_id))
       render :show, status: :ok, location: [@sprint.project, @sprint]
     else
       render json: @sprint.errors, status: :unprocessable_entity

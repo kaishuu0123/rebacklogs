@@ -54,6 +54,9 @@ class Ticket < ApplicationRecord
 
   attribute :ticket_number_with_ticket_prefix
 
+  # 関連先は同じプロジェクトのものに限る(既存データを壊さないよう、変更時のみ検証する)
+  validate :project_ticket_status_in_same_project, if: :will_save_change_to_project_ticket_status_id?
+
   def ticket_number_with_ticket_prefix
     "#{project.ticket_prefix}-#{ticket_number}"
   end
@@ -70,5 +73,15 @@ class Ticket < ApplicationRecord
 
   def update_is_done
     self.is_done = project_ticket_status.is_done
+  end
+
+  private
+
+  def validate_same_project(attribute, record)
+    errors.add(attribute, :invalid) if record && record.project_id != project_id
+  end
+
+  def project_ticket_status_in_same_project
+    validate_same_project(:project_ticket_status, project_ticket_status)
   end
 end

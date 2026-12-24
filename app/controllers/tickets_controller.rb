@@ -9,6 +9,7 @@ class TicketsController < ApplicationController
   end
 
   def show
+    authorize! :read, @ticket
   end
 
   def create
@@ -42,11 +43,11 @@ class TicketsController < ApplicationController
       @ticket.tag_tickets.destroy_all
 
       (ticket_params[:tags] || []).each do |tag|
-        @ticket.tags << Tag.find_or_create_by!(name: tag[:name], project_id: ticket_params[:project_id])
+        @ticket.tags << Tag.find_or_create_by!(name: tag[:name], project_id: @ticket.project_id)
       end
     end
 
-    if @ticket.update(ticket_params.except(:tags))
+    if @ticket.update(ticket_params.except(:tags, :project_id))
       render :show, status: :ok, location: [@ticket.project, @ticket]
     else
       render json: @ticket.errors, status: :unprocessable_entity
