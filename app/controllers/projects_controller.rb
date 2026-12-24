@@ -85,6 +85,9 @@ class ProjectsController < ApplicationController
       project = Project.find_by(ticket_prefix: ticket_prefix)
       ticket = Ticket.find_by(project: project, ticket_number: ticket_id)
 
+      # 閲覧権限がない場合は、存在しない場合と同じ応答にする
+      ticket = nil unless ticket && can?(:read, project)
+
       redirect_to(root_path, alert: t('message.ticket_not_found', ticket_number: ticket_number, default: "Ticket #{ticket_number} not Found")) && return if ticket.blank?
 
       redirect_to_with_ticket(ticket_number, project, ticket)
@@ -135,7 +138,7 @@ class ProjectsController < ApplicationController
   private
 
   def project_params
-    params.fetch(:project, {}).permit!
+    params.fetch(:project, {}).permit(:title, :body, :ticket_prefix, :is_public, :image)
   end
 
   def set_project

@@ -27,7 +27,7 @@ class CommentsController < ApplicationController
   def update
     authorize! :update, @comment
 
-    if @comment.update(comment_params)
+    if @comment.update(comment_update_params)
       head :ok
     else
       render json: @comment.errors, status: :unprocessable_entity
@@ -46,9 +46,11 @@ class CommentsController < ApplicationController
   private
 
   def comment_params
-    params.permit(
-      :ticket_id, :user_id, :body
-    )
+    params.permit(:ticket_id, :body)
+  end
+
+  def comment_update_params
+    params.permit(:body)
   end
 
   def set_comment

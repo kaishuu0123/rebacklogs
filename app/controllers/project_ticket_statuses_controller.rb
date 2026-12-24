@@ -6,10 +6,12 @@ class ProjectTicketStatusesController < ApplicationController
   ]
 
   def index
+    authorize! :read, Project.find(params[:project_id])
     @project_ticket_statuses = ProjectTicketStatus.where(project_id: params[:project_id]).order(:sort_order)
   end
 
   def show
+    authorize! :read, @project_ticket_status
   end
 
   def create
@@ -29,7 +31,7 @@ class ProjectTicketStatusesController < ApplicationController
     authorize! :manage, @project_ticket_status
 
     respond_to do |format|
-      if @project_ticket_status.update(project_ticket_status_params)
+      if @project_ticket_status.update(project_ticket_status_params.except(:project_id))
         format.json { render :show, status: :created, location: [@project_ticket_status.project, @project_ticket_status] }
       else
         format.json { render json: @project_ticket_status.errors, status: :unprocessable_entity }
@@ -38,6 +40,7 @@ class ProjectTicketStatusesController < ApplicationController
   end
 
   def destroy
+    authorize! :manage, @project_ticket_status
     @project_ticket_status.destroy
     respond_to do |format|
       format.json { head :no_content }
