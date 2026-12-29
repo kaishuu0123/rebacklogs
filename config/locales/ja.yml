@@ -27,6 +27,7 @@ ja:
     remove: 削除
     settings: 管理
   message:
+    cannot_delete_user_with_comments: コメントがあるので削除できません。
     ticket_prefix_description: チケットプレフィックスとは、チケット作成時にチケット番号に付与される特定の文字列です。好きな文字(英字の大文字か小文字)を数文字入力してください
     ticket_not_found: チケット %{ticket_number} が見つかりませんでした
   commons:

@@ -48,6 +48,8 @@ class User < ApplicationRecord
   validates_format_of :username, with: /^[a-zA-Z0-9_-]*$/, multiline: true
   validate :validate_username
 
+  # 消せないときに他の関連を先に消さないよう、最初に置く
+  has_many :comments, dependent: :restrict_with_error
   has_many :group_users, dependent: :destroy
   has_many :groups, through: :group_users
   has_many :tickets, foreign_key: :assignee_id, dependent: :nullify

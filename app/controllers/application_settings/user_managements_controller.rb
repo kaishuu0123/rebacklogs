@@ -27,27 +27,39 @@ class ApplicationSettings::UserManagementsController < ApplicationController
   end
 
   def destroy
-    @user.destroy
+    destroyed = @user.destroy
 
     respond_to do |format|
-      format.html { redirect_to application_settings_user_managements_path, notice: 'User was successfully destroyed.' }
-      format.json { render :show, status: :ok, location: @user }
+      if destroyed
+        format.html { redirect_to application_settings_user_managements_path, notice: 'User was successfully destroyed.', status: :see_other }
+        format.json { render :show, status: :ok, location: @user }
+      else
+        message = t('message.cannot_delete_user_with_comments')
+        format.html { redirect_to application_settings_user_managements_path, alert: message, status: :see_other }
+        format.json { render json: { error: message }, status: :unprocessable_content }
+      end
     end
   end
 
   def update_role
-    unless Role::ALL_ROLES.include?(user_params[:role].to_sym)
-      redirect_to edit_application_settings_user_management_path(@user), notice: 'User was successfully updated.'
+    role = user_params[:role].to_s
+
+    unless Role::ALL_ROLES.map(&:to_s).include?(role)
+      respond_to do |format|
+        format.html { redirect_to edit_application_settings_user_management_path(@user), alert: 'Role not Found' }
+        format.json { render json: { error: 'Role not Found' }, status: :unprocessable_content }
+      end
+      return
     end
 
     # remove all role
     roles = @user.roles.map(&:name)
     roles.each { |role_name| @user.remove_role(role_name) }
 
-    @user.add_role(user_params[:role])
+    @user.add_role(role)
 
     respond_to do |format|
-      format.html { redirect_to edit_application_settings_user_management_path(@user), alert: 'Role not Found' }
+      format.html { redirect_to edit_application_settings_user_management_path(@user), notice: 'User was successfully updated.' }
       format.json { render :show, status: :ok, location: @user }
     end
   end
