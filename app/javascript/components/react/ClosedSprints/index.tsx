@@ -5,7 +5,6 @@ import {
   useQueryClient,
 } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Toaster } from 'sonner';
 import api from '~/lib/api';
 import { categoryBadgeStyle } from '../shared/colorUtils';
 import SprintHeader from '../shared/SprintHeader';
@@ -29,7 +28,6 @@ interface Props {
 export default function ClosedSprints(props: Props) {
   return (
     <QueryClientProvider client={queryClient}>
-      <Toaster position="top-right" />
       <ClosedSprintsInner {...props} />
     </QueryClientProvider>
   );

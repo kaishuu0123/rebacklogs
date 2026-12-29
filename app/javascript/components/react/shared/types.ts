@@ -43,6 +43,7 @@ export interface History {
 
 export interface Task {
   id: number;
+  generation_number: number;
   title: string;
   body: string | null;
   ticket_number_with_ticket_prefix: string;
@@ -65,6 +66,7 @@ export interface Task {
 
 export interface Story {
   id: number;
+  generation_number: number;
   title: string;
   body: string | null;
   ticket_number_with_ticket_prefix: string;

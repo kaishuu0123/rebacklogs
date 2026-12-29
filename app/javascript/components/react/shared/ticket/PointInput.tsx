@@ -1,21 +1,12 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { toast } from 'sonner';
-import api from '~/lib/api';
-import type { TicketType } from './types';
 
 export default function PointInput({
-  projectId,
-  ticketId,
-  ticketType,
   initialPoint,
-  onSuccess,
+  onSave,
 }: {
-  projectId: string;
-  ticketId: number;
-  ticketType: TicketType;
   initialPoint: number | null;
-  onSuccess: () => void;
+  onSave: (point: number | null) => void;
 }) {
   const { t } = useTranslation();
   const [point, setPoint] = useState<string>(
@@ -28,12 +19,7 @@ export default function PointInput({
 
   const updatePoint = () => {
     const value = point === '' ? null : Number(point);
-    api
-      .patch(`/projects/${projectId}/${ticketType}/${ticketId}`, {
-        point: value,
-      })
-      .then(onSuccess)
-      .catch(() => toast.error(t('message.failedToUpdatePoint')));
+    if (value !== initialPoint) onSave(value);
   };
 
   return (

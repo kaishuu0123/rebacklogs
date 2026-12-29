@@ -13,7 +13,6 @@ export interface NewFields {
 
 export default function TicketFields({
   layout,
-  projectId,
   ticketId,
   ticketType,
   ticket,
@@ -25,12 +24,10 @@ export default function TicketFields({
   assignees,
   statuses,
   onUpdate,
-  onPointSaved,
   tagSection,
 }: {
   // grid はパネル（2 列）、stack は全画面の右の欄、column は新規作成のモーダル
   layout: 'grid' | 'stack' | 'column';
-  projectId: string;
   ticketId: number | null;
   ticketType: TicketType;
   ticket: Ticket | null | undefined;
@@ -41,8 +38,7 @@ export default function TicketFields({
   categories: TicketCategory[];
   assignees: User[];
   statuses: TicketStatus[];
-  onUpdate: (data: object) => void;
-  onPointSaved: () => void;
+  onUpdate: (data: Record<string, number | null>) => void;
   tagSection: ReactNode;
 }) {
   const { t } = useTranslation();
@@ -146,13 +142,10 @@ export default function TicketFields({
       )}
 
       {/* Point (story only) */}
-      {ticketType === 'stories' && !isNew && ticketId !== null && (
+      {ticketType === 'stories' && !isNew && (
         <PointInput
-          projectId={projectId}
-          ticketId={ticketId}
-          ticketType={ticketType}
           initialPoint={storyTicket?.point ?? null}
-          onSuccess={onPointSaved}
+          onSave={(point) => onUpdate({ point })}
         />
       )}
       {/* Tags */}

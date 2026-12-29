@@ -17,13 +17,15 @@ import {
 import { Info } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Toaster, toast } from 'sonner';
+import { toast } from 'sonner';
 import { useProjectChannel } from '~/hooks/useProjectChannel';
 import api from '~/lib/api';
+import { showRejected } from '../shared/RejectedNotice';
 import SyncIndicator from '../shared/SyncIndicator';
 import { SelectedTicketContext } from '../shared/selectedTicket';
 import TicketModal from '../shared/TicketModal';
 import TicketPanel from '../shared/TicketPanel';
+import { ConflictError, patchTicket } from '../shared/ticketUpdate';
 import type { BacklogsData, Story } from '../shared/types';
 import { type OpenTicket, useOpenTicket } from '../shared/useOpenTicket';
 import BacklogsCard from './BacklogsCard';
@@ -43,7 +45,6 @@ interface Props {
 export default function Backlogs(props: Props) {
   return (
     <QueryClientProvider client={queryClient}>
-      <Toaster position="top-right" />
       <BacklogsInner {...props} />
     </QueryClientProvider>
   );
@@ -80,6 +81,7 @@ function BacklogsInner({
   const [dragWidth, setDragWidth] = useState<number | null>(null);
   const [localStories, setLocalStories] = useState<LocalStory[]>([]);
   const isMutating = useRef(false);
+  const [resync, setResync] = useState(0);
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
@@ -97,6 +99,7 @@ function BacklogsInner({
   const storiesInBacklogs = data?.storiesInBacklogs ?? [];
 
   // Sync local state from server (skip during active drag or pending mutation)
+  // biome-ignore lint/correctness/useExhaustiveDependencies: resync はサーバーの並びに戻すための合図
   useEffect(() => {
     if (activeId || isMutating.current) return;
     setLocalStories([
@@ -108,8 +111,7 @@ function BacklogsInner({
         localSprintId: null,
       })),
     ]);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sprints, storiesInBacklogs, activeId]);
+  }, [sprints, storiesInBacklogs, activeId, resync]);
 
   // Derive ordered stories per sprint/backlog from local state
   const localSprintsStories = (sprintId: number) =>
@@ -191,17 +193,56 @@ function BacklogsInner({
     );
     const newIndex = storiesInTarget.findIndex((s) => s.id === storyId);
 
-    try {
-      await api.patch(`/projects/${projectId}/stories/${storyId}`, {
-        sprint_id: targetSprintId,
-        row_order_position: newIndex,
-      });
-      qc.invalidateQueries({ queryKey: ['sprints', projectId] });
-    } catch {
-      toast.error(t('message.failedToMoveStory'));
-    } finally {
+    // 元の場所に戻しただけなら、何も送らない
+    const original = targetSprintId
+      ? sprints.find((s) => s.id === targetSprintId)?.stories
+      : storiesInBacklogs;
+    if (original?.[newIndex]?.id === storyId) {
       isMutating.current = false;
+      return;
     }
+
+    await moveStory(
+      story,
+      { sprint_id: targetSprintId, row_order_position: newIndex },
+      story.generation_number,
+    );
+    isMutating.current = false;
+    // 反映されなかったときも、画面をサーバーの並びに戻す
+    setResync((n) => n + 1);
+  };
+
+  const moveStory = async (
+    story: LocalStory,
+    move: { sprint_id: number | null; row_order_position: number },
+    generation: number,
+  ) => {
+    try {
+      await patchTicket<Story>(
+        projectId,
+        'stories',
+        story.id,
+        move,
+        generation,
+      );
+    } catch (error) {
+      if (error instanceof ConflictError) {
+        const place =
+          sprints.find((s) => s.id === move.sprint_id)?.title ??
+          t('title.productBacklogs');
+        showRejected(
+          error.conflict,
+          t('conflict.moveStory', {
+            place,
+            position: move.row_order_position + 1,
+          }),
+          (next) => moveStory(story, move, next),
+        );
+      } else {
+        toast.error(t('message.failedToMoveStory'));
+      }
+    }
+    await qc.invalidateQueries({ queryKey: ['sprints', projectId] });
   };
 
   const activeStory = localStories.find((s) => s.id === activeId);
