@@ -91,6 +91,15 @@ RSpec.describe 'API v1: reading', type: :request do
     expect(body['members']).to eq([])
   end
 
+  it 'lists sprints newest first, closed ones too unless asked' do
+    create(:sprint, project: project, title: 'Sprint 0', closed: true, created_at: 1.week.ago)
+    names = ->(query = {}) { api('projects/API/sprints', **query)['sprints'].pluck('name') }
+
+    expect(names.call).to eq(['Sprint 1', 'Sprint 0'])
+    expect(names.call(closed: false)).to eq(['Sprint 1'])
+    expect(names.call(closed: true)).to eq(['Sprint 0'])
+  end
+
   describe 'searching tickets' do
     def titles(**filters)
       api('tickets', **filters)['tickets'].pluck('title')
@@ -102,6 +111,10 @@ RSpec.describe 'API v1: reading', type: :request do
       expect(titles(state: 'done')).to eq(['Old work'])
       expect(titles(status: 'done')).to eq(['Old work'])
       expect(titles(status: done.id)).to eq(['Old work'])
+    end
+
+    it 'returns the newest first' do
+      expect(titles).to eq(['Write the form', 'Old work', 'Sign in'])
     end
 
     it 'filters by several conditions at once' do

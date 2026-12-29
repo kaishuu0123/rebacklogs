@@ -123,7 +123,7 @@ curl -H "Authorization: Bearer <トークン>" https://rebacklogs.example.com/ap
 |---|---|---|
 | `GET /api/v1/projects` | プロジェクトの一覧 | `projects:read` |
 | `GET /api/v1/projects/:prefix` | ステータス、カテゴリ、メンバー、進行中の Sprint | `projects:read` |
-| `GET /api/v1/projects/:prefix/sprints` | Sprint の一覧（`?closed=true` で閉じたもの） | `projects:read` |
+| `GET /api/v1/projects/:prefix/sprints` | Sprint の一覧、新しい順（`?closed=false` で進行中、`?closed=true` で閉じたものだけ） | `projects:read` |
 | `GET /api/v1/sprints/:id` | Sprint のストーリーと進み具合 | `projects:read` `tickets:read` |
 | `GET /api/v1/tickets` | チケットを探す | `tickets:read` |
 | `GET /api/v1/tickets/:number` | 説明、コメント、タスク | `tickets:read` |
@@ -132,6 +132,7 @@ curl -H "Authorization: Bearer <トークン>" https://rebacklogs.example.com/ap
 | `PATCH /api/v1/tickets/:number` | 変える、Sprint に移す、並べ替える | `tickets:write` |
 | `POST /api/v1/tickets/:number/comments` | コメントする | `comments:write` |
 
+- 検索結果は新しい順です
 - 探すときの条件: `project` `type` `state`（指定がなければ `all`。ほかに `open` `done`） `status` `category` `assignee`（`me`、`none`、ユーザー名） `sprint`（どれにも入っていないものは `backlog`） `tag` `q` `page`
 - `PATCH` には、チケットを読んだときの `generation_number` を付けてください。そのあとに別の人が変えていた場合は、保存せず、変わった内容と一緒に `409` を返します
 - エラーには、次に何をすればよいか（選べる値など）が入ります
