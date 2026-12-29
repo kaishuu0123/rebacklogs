@@ -53,9 +53,7 @@ ja:
       back_to_projects_index: プロジェクト一覧に戻る
       edit: 編集する
       is_not_exists_own_project: あなた自身のプロジェクトが見つかりません。「プロジェクトを作成」ボタンであなたのプロジェクトを作ってみましょう。
-      public_project_message: これは公開プロジェクトです。メンバーではないユーザはチケットへのコメントのみ許可されています。
     show:
-      public_project_message: これは公開プロジェクトです。メンバーではないユーザはチケットへのコメントのみ許可されています。
     form:
       placeholder:
         title: プロジェクト名を入力してください
@@ -63,7 +61,6 @@ ja:
         ticket_prefix: 例) "RE" や "FAB"
   sprints:
     kanban:
-      public_project_message: これは公開プロジェクトです。メンバーではないユーザはチケットへのコメントのみ許可されています。
   profiles:
     index:
       user_settings: 個人設定

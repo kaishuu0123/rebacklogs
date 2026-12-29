@@ -54,13 +54,15 @@
           </div>
           <div class="text-sm text-muted-foreground"><%= project.body %></div>
         </div>
-        <div class="shrink-0 self-center">
-          <%= link_to edit_project_path(project),
-                class: 'inline-flex items-center gap-1 px-2 py-1 text-sm text-muted-foreground hover:text-foreground rounded-md hover:bg-muted' do %>
-            <i data-lucide="pencil" class="size-3.5"></i>
-            <%= t('.edit', default: 'Edit') %>
-          <% end %>
-        </div>
+        <% if can?(:update, project) %>
+          <div class="shrink-0 self-center">
+            <%= link_to edit_project_path(project),
+                  class: 'inline-flex items-center gap-1 px-2 py-1 text-sm text-muted-foreground hover:text-foreground rounded-md hover:bg-muted' do %>
+              <i data-lucide="pencil" class="size-3.5"></i>
+              <%= t('.edit', default: 'Edit') %>
+            <% end %>
+          </div>
+        <% end %>
       </li>
     <% end %>
   </ul>

@@ -32,6 +32,7 @@ import {
 } from '~/components/ui/tooltip';
 import { useProjectChannel } from '~/hooks/useProjectChannel';
 import api from '~/lib/api';
+import { type Access, AccessContext, useAccess } from '../shared/access';
 import { categoryBadgeStyle } from '../shared/colorUtils';
 import { showRejected } from '../shared/RejectedNotice';
 import SprintEditDialog from '../shared/SprintEditDialog';
@@ -47,6 +48,7 @@ import TicketPanel from '../shared/TicketPanel';
 import { ConflictError, patchTicket } from '../shared/ticketUpdate';
 import type { Story, Task, TicketStatus, User } from '../shared/types';
 import { type OpenTicket, useOpenTicket } from '../shared/useOpenTicket';
+import ViewerBanner from '../shared/ViewerBanner';
 import TaskCard, { TaskCardBody } from './TaskCard';
 
 const queryClient = new QueryClient();
@@ -74,12 +76,15 @@ interface Props {
   initialTicket?: OpenTicket | null;
   initialFull?: boolean;
   listPath?: string | null;
+  access: Access;
 }
 
 export default function Kanban(props: Props) {
   return (
     <QueryClientProvider client={queryClient}>
-      <KanbanInner {...props} />
+      <AccessContext.Provider value={props.access}>
+        <KanbanInner {...props} />
+      </AccessContext.Provider>
     </QueryClientProvider>
   );
 }
@@ -474,6 +479,8 @@ function KanbanInner({
             </div>
           </div>
 
+          <ViewerBanner />
+
           {/* Kanban table */}
           <DndContext
             sensors={sensors}
@@ -620,6 +627,7 @@ function StoryRows({
   onOpenStoryModal: (storyId: number) => void;
 }) {
   const { t } = useTranslation();
+  const { canWrite } = useAccess();
   const isSelected = useIsSelectedTicket(story.id);
   const catColor = story.project_ticket_category?.color ?? null;
   const catBadgeStyle = catColor ? categoryBadgeStyle(catColor) : {};
@@ -635,20 +643,22 @@ function StoryRows({
           style={{ boxShadow: `inset 3px 0 0 ${catColor ?? 'transparent'}` }}
         >
           <div className="flex items-center gap-1.5">
-            <TooltipProvider delayDuration={300}>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <button
-                    type="button"
-                    onClick={() => onNewTask(story.id)}
-                    className="flex h-[26px] w-[26px] shrink-0 cursor-pointer items-center justify-center rounded-lg border border-border hover:bg-accent"
-                  >
-                    <Plus size={12} />
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent>{t('action.addTask')}</TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
+            {canWrite && (
+              <TooltipProvider delayDuration={300}>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <button
+                      type="button"
+                      onClick={() => onNewTask(story.id)}
+                      className="flex h-[26px] w-[26px] shrink-0 cursor-pointer items-center justify-center rounded-lg border border-border hover:bg-accent"
+                    >
+                      <Plus size={12} />
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent>{t('action.addTask')}</TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+            )}
             <button
               type="button"
               onClick={() => onOpenStoryModal(story.id)}

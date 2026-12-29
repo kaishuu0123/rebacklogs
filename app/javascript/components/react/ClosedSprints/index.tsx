@@ -6,6 +6,7 @@ import {
 } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import api from '~/lib/api';
+import { type Access, AccessContext } from '../shared/access';
 import { categoryBadgeStyle } from '../shared/colorUtils';
 import SprintHeader from '../shared/SprintHeader';
 import {
@@ -23,12 +24,15 @@ interface Props {
   initialTicket?: OpenTicket | null;
   initialFull?: boolean;
   listPath?: string | null;
+  access: Access;
 }
 
 export default function ClosedSprints(props: Props) {
   return (
     <QueryClientProvider client={queryClient}>
-      <ClosedSprintsInner {...props} />
+      <AccessContext.Provider value={props.access}>
+        <ClosedSprintsInner {...props} />
+      </AccessContext.Provider>
     </QueryClientProvider>
   );
 }

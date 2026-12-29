@@ -5,6 +5,7 @@ import { Ban, Check, GripVertical, Pencil } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
+import { useAccess } from '../shared/access';
 import { idealTextColor } from '../shared/colorUtils';
 import { showRejected } from '../shared/RejectedNotice';
 import { useIsSelectedTicket } from '../shared/selectedTicket';
@@ -32,6 +33,7 @@ export default function StoryListItem({
 }: Props) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
+  const { canWrite } = useAccess();
   const [isEdit, setIsEdit] = useState(false);
   const [title, setTitle] = useState(story.title);
   const [point, setPoint] = useState(
@@ -49,7 +51,7 @@ export default function StoryListItem({
     transform,
     transition,
     isDragging,
-  } = useSortable({ id: story.id });
+  } = useSortable({ id: story.id, disabled: !canWrite });
 
   const style = {
     transform: CSS.Transform.toString(transform),
@@ -133,10 +135,10 @@ export default function StoryListItem({
     <li
       ref={setNodeRef}
       style={{ ...style, ...bgStyle }}
-      className={`flex min-h-9 flex-col justify-center list-none border-b border-background py-1 pr-2.5 pl-1.5 text-sm${!isEdit ? ' cursor-grab active:cursor-grabbing' : ''}${isSelected ? ' ring-2 ring-inset ring-primary' : ''}`}
+      className={`flex min-h-9 flex-col justify-center list-none border-b border-background py-1 pr-2.5 pl-1.5 text-sm${canWrite && !isEdit ? ' cursor-grab active:cursor-grabbing' : ''}${isSelected ? ' ring-2 ring-inset ring-primary' : ''}`}
       aria-current={isSelected || undefined}
-      {...attributes}
-      {...(!isEdit ? listeners : undefined)}
+      {...(canWrite ? attributes : undefined)}
+      {...(canWrite && !isEdit ? listeners : undefined)}
     >
       {isEdit ? (
         <form
@@ -190,9 +192,11 @@ export default function StoryListItem({
         </form>
       ) : (
         <div className="flex items-center gap-2" style={textStyle}>
-          <span className="text-muted-foreground/70">
-            <GripVertical size={12} />
-          </span>
+          {canWrite && (
+            <span className="text-muted-foreground/70">
+              <GripVertical size={12} />
+            </span>
+          )}
           <a
             href={`/${story.ticket_number_with_ticket_prefix}`}
             className="shrink-0 rounded-md border border-border bg-background px-1.5 py-px font-mono text-xs text-foreground"
@@ -210,27 +214,31 @@ export default function StoryListItem({
               className="truncate font-medium cursor-pointer"
               onPointerDown={(e) => e.stopPropagation()}
               onClick={() => {
+                if (!canWrite) return onOpenModal(story.id);
                 startEdit();
                 setTimeout(() => titleRef.current?.focus(), 50);
               }}
             >
               {story.is_done ? <s>{story.title}</s> : story.title}
             </button>
-            <button
-              type="button"
-              className="shrink-0 cursor-pointer opacity-0 group-hover/title:opacity-60 hover:!opacity-100 transition-opacity"
-              onPointerDown={(e) => e.stopPropagation()}
-              onClick={() => {
-                startEdit();
-                setTimeout(() => titleRef.current?.focus(), 50);
-              }}
-            >
-              <Pencil size={14} />
-            </button>
+            {canWrite && (
+              <button
+                type="button"
+                className="shrink-0 cursor-pointer opacity-0 group-hover/title:opacity-60 hover:!opacity-100 transition-opacity"
+                onPointerDown={(e) => e.stopPropagation()}
+                onClick={() => {
+                  startEdit();
+                  setTimeout(() => titleRef.current?.focus(), 50);
+                }}
+              >
+                <Pencil size={14} />
+              </button>
+            )}
           </span>
           <button
             type="button"
-            className="h-7 min-w-7 shrink-0 cursor-pointer rounded-md"
+            className="h-7 min-w-7 shrink-0 cursor-pointer rounded-md disabled:cursor-default"
+            disabled={!canWrite}
             onPointerDown={(e) => e.stopPropagation()}
             onClick={() => {
               startEdit();

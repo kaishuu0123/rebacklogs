@@ -8,6 +8,7 @@ import { Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import api from '~/lib/api';
+import { useAccess } from '../shared/access';
 import type { Story } from '../shared/types';
 import StoryListItem from './StoryListItem';
 
@@ -29,6 +30,7 @@ export default function BacklogsCard({
   activeId,
 }: Props) {
   const { t } = useTranslation();
+  const { canWrite } = useAccess();
   const queryClient = useQueryClient();
   const { setNodeRef } = useDroppable({ id: 'sprint-null' });
 
@@ -55,25 +57,27 @@ export default function BacklogsCard({
     <div className="rounded-md border bg-card shadow-card text-sm">
       <div className="flex flex-wrap items-center justify-between gap-1.5 border-b py-2 pr-2 pl-3">
         <h3 className="font-semibold">{t('title.productBacklogs')}</h3>
-        <div className="flex shrink-0 items-center gap-1.5 whitespace-nowrap">
-          <button
-            type="button"
-            onClick={onNewStory}
-            aria-label={t('action.addStory')}
-            className="inline-flex h-[30px] cursor-pointer items-center gap-1 rounded-lg border border-primary px-2.5 text-[13px] text-primary hover:bg-primary/10"
-          >
-            <Plus size={14} /> Story
-          </button>
-          <button
-            type="button"
-            onClick={() => createSprintMutation.mutate()}
-            disabled={createSprintMutation.isPending}
-            aria-label={t('action.addSprint')}
-            className="inline-flex h-[30px] cursor-pointer items-center gap-1 rounded-lg border border-primary px-2.5 text-[13px] text-primary hover:bg-primary/10 disabled:opacity-50"
-          >
-            <Plus size={14} /> Sprint
-          </button>
-        </div>
+        {canWrite && (
+          <div className="flex shrink-0 items-center gap-1.5 whitespace-nowrap">
+            <button
+              type="button"
+              onClick={onNewStory}
+              aria-label={t('action.addStory')}
+              className="inline-flex h-[30px] cursor-pointer items-center gap-1 rounded-lg border border-primary px-2.5 text-[13px] text-primary hover:bg-primary/10"
+            >
+              <Plus size={14} /> Story
+            </button>
+            <button
+              type="button"
+              onClick={() => createSprintMutation.mutate()}
+              disabled={createSprintMutation.isPending}
+              aria-label={t('action.addSprint')}
+              className="inline-flex h-[30px] cursor-pointer items-center gap-1 rounded-lg border border-primary px-2.5 text-[13px] text-primary hover:bg-primary/10 disabled:opacity-50"
+            >
+              <Plus size={14} /> Sprint
+            </button>
+          </div>
+        )}
       </div>
 
       <ul ref={setNodeRef} className="divide-y">

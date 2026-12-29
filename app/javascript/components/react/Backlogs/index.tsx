@@ -20,6 +20,7 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { useProjectChannel } from '~/hooks/useProjectChannel';
 import api from '~/lib/api';
+import { type Access, AccessContext } from '../shared/access';
 import { showRejected } from '../shared/RejectedNotice';
 import SyncIndicator from '../shared/SyncIndicator';
 import { SelectedTicketContext } from '../shared/selectedTicket';
@@ -28,6 +29,7 @@ import TicketPanel from '../shared/TicketPanel';
 import { ConflictError, patchTicket } from '../shared/ticketUpdate';
 import type { BacklogsData, Story } from '../shared/types';
 import { type OpenTicket, useOpenTicket } from '../shared/useOpenTicket';
+import ViewerBanner from '../shared/ViewerBanner';
 import BacklogsCard from './BacklogsCard';
 import SprintCard from './SprintCard';
 
@@ -40,12 +42,15 @@ interface Props {
   initialTicket?: OpenTicket | null;
   initialFull?: boolean;
   listPath?: string | null;
+  access: Access;
 }
 
 export default function Backlogs(props: Props) {
   return (
     <QueryClientProvider client={queryClient}>
-      <BacklogsInner {...props} />
+      <AccessContext.Provider value={props.access}>
+        <BacklogsInner {...props} />
+      </AccessContext.Provider>
     </QueryClientProvider>
   );
 }
@@ -301,6 +306,7 @@ function BacklogsInner({
               </div>
             </div>
           </div>
+          <ViewerBanner />
           <div className="space-y-4 px-4">
             <DndContext
               sensors={sensors}

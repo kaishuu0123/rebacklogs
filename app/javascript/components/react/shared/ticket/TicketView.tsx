@@ -1,6 +1,7 @@
 import { Check, Pencil } from 'lucide-react';
 import { type KeyboardEvent, type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useAccess } from '../access';
 import MarkdownEditor from '../editor/MarkdownEditor';
 import MarkdownContent from '../MarkdownContent';
 import { ConflictPanel, EditingNotice, type Who } from './ConflictViews';
@@ -32,6 +33,7 @@ export default function TicketView({
   };
 }) {
   const { t } = useTranslation();
+  const { canWrite } = useAccess();
   // 相手の変更を開いている欄
   const [seeing, setSeeing] = useState<'title' | 'body' | null>(null);
   const size = large ? 'text-2xl' : 'text-xl';
@@ -87,15 +89,17 @@ export default function TicketView({
       {title.value === null ? (
         <h2 className={`font-semibold leading-snug break-words ${size}`}>
           {ticket.title}
-          <button
-            type="button"
-            onClick={title.begin}
-            aria-label={t('action.editTitle')}
-            title={t('action.editTitle')}
-            className="-my-1.5 ml-0.5 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-md align-middle text-muted-foreground hover:bg-accent hover:text-foreground"
-          >
-            <Pencil size={14} />
-          </button>
+          {canWrite && (
+            <button
+              type="button"
+              onClick={title.begin}
+              aria-label={t('action.editTitle')}
+              title={t('action.editTitle')}
+              className="-my-1.5 ml-0.5 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-md align-middle text-muted-foreground hover:bg-accent hover:text-foreground"
+            >
+              <Pencil size={14} />
+            </button>
+          )}
         </h2>
       ) : (
         <form
@@ -125,7 +129,7 @@ export default function TicketView({
           <span className="text-xs text-muted-foreground">
             {t('title.description')}
           </span>
-          {body.value === null && ticket.body && (
+          {canWrite && body.value === null && ticket.body && (
             <button
               type="button"
               onClick={body.begin}
@@ -157,6 +161,8 @@ export default function TicketView({
           <div className="break-words">
             <MarkdownContent content={ticket.body} />
           </div>
+        ) : !canWrite ? (
+          <p className="text-muted-foreground">{t('message.noDescription')}</p>
         ) : (
           <button
             type="button"

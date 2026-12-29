@@ -12,7 +12,8 @@
       isPublic: @sprint.project.is_public,
       initialTicket: @full_ticket || initial_ticket(@sprint.project),
       initialFull: @full_ticket.present?,
-      listPath: @list_path
+      listPath: @list_path,
+      access: project_access(@sprint.project)
     } %>
   </div>
 </div>

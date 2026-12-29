@@ -117,6 +117,8 @@
     }
   },
   "message": {
+    "readOnly": "プロジェクト閲覧者として開いています。読むだけです。",
+    "noDescription": "説明はありません。",
     "closeSprintTitle": "{{title}} をクローズしますか？",
     "closeSprintDescription": "未完了のストーリーが {{count}} 件あります。クローズしても、ストーリーは {{title}} に入ったまま残ります。",
     "doneRatio": "{{done}} / {{total}}（{{percent}}%）",

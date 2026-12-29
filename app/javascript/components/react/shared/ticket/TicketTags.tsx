@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { useAccess } from '../access';
 import type { Tag } from '../types';
 import TagInput from './TagInput';
 
@@ -18,6 +19,7 @@ export default function TicketTags({
   onRemove: (name: string) => void;
 }) {
   const { t } = useTranslation();
+  const { canWrite } = useAccess();
   return (
     <div className="space-y-1">
       <p className="text-xs text-muted-foreground">{t('title.tag')}</p>
@@ -28,23 +30,27 @@ export default function TicketTags({
             className="flex items-center gap-0.5 rounded border border-border bg-background px-1.5 py-0.5 text-sm"
           >
             {name}
-            <button
-              type="button"
-              onClick={() => onRemove(name)}
-              className="text-foreground hover:text-foreground"
-            >
-              ×
-            </button>
+            {canWrite && (
+              <button
+                type="button"
+                onClick={() => onRemove(name)}
+                className="text-foreground hover:text-foreground"
+              >
+                ×
+              </button>
+            )}
           </span>
         ))}
       </div>
-      <TagInput
-        tagInput={tagInput}
-        setTagInput={setTagInput}
-        availableTags={availableTags}
-        tags={tags}
-        onAdd={onAdd}
-      />
+      {canWrite && (
+        <TagInput
+          tagInput={tagInput}
+          setTagInput={setTagInput}
+          availableTags={availableTags}
+          tags={tags}
+          onAdd={onAdd}
+        />
+      )}
     </div>
   );
 }
