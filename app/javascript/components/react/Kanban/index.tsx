@@ -33,7 +33,10 @@ import {
 import { useProjectChannel } from '~/hooks/useProjectChannel';
 import api from '~/lib/api';
 import { categoryBadgeStyle } from '../shared/colorUtils';
+import SprintEditDialog from '../shared/SprintEditDialog';
+import SprintMenu from '../shared/SprintMenu';
 import SyncIndicator from '../shared/SyncIndicator';
+import { formatSprintPeriod } from '../shared/sprintPeriod';
 import TicketModal from '../shared/TicketModal';
 import type { Story, Task, TicketStatus, User } from '../shared/types';
 import TaskCard from './TaskCard';
@@ -45,6 +48,9 @@ interface Props {
   projectTitle: string;
   sprintId: string;
   sprintTitle: string;
+  startDatetime: string | null;
+  endDatetime: string | null;
+  closed: boolean;
   isPublic: boolean;
 }
 
@@ -62,6 +68,9 @@ function KanbanInner({
   projectTitle,
   sprintId,
   sprintTitle,
+  startDatetime,
+  endDatetime,
+  closed,
   isPublic,
 }: Props) {
   const { t } = useTranslation();
@@ -78,12 +87,20 @@ function KanbanInner({
   const [localStories, setLocalStories] = useState<Story[]>([]);
   const mutatingCount = useRef(0);
   const [isMutating, setIsMutating] = useState(false);
+  const [sprint, setSprint] = useState({
+    id: Number(sprintId),
+    title: sprintTitle,
+    start_datetime: startDatetime,
+    end_datetime: endDatetime,
+    closed,
+  });
+  const [sprintEditOpen, setSprintEditOpen] = useState(false);
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
   );
 
-  const { data: stories = [] } = useQuery<Story[]>({
+  const { data: stories = [], isSuccess: storiesLoaded } = useQuery<Story[]>({
     queryKey: ['kanban', projectId, sprintId],
     queryFn: () =>
       api
@@ -326,7 +343,10 @@ function KanbanInner({
             {projectTitle}
           </a>
           <span className="text-muted-foreground/40">/</span>
-          <h1 className="truncate font-semibold">{sprintTitle}</h1>
+          <h1 className="truncate font-semibold">{sprint.title}</h1>
+          <span className="ml-1 shrink-0 text-xs text-muted-foreground">
+            {formatSprintPeriod(t, sprint.start_datetime, sprint.end_datetime)}
+          </span>
           {isPublic && (
             <span className="ml-1 shrink-0 rounded-full bg-blue-100 px-1.5 py-0.5 text-sm text-blue-800">
               {t('title.is_public')}
@@ -345,6 +365,22 @@ function KanbanInner({
             placeholder={t('title.search')}
             className="h-8 rounded-md border border-border bg-background px-3 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
           />
+          {/* 集計がそろう前に開けないように、ストーリーを読み込んでから出す */}
+          {storiesLoaded && (
+            <SprintMenu
+              sprint={{ ...sprint, stories }}
+              projectId={projectId}
+              onEdit={() => setSprintEditOpen(true)}
+              onChanged={(nowClosed) => {
+                if (nowClosed) {
+                  window.location.assign(`/projects/${projectId}`);
+                } else {
+                  // 再開したときは、サイドバーにも出るように読み込み直す
+                  window.location.reload();
+                }
+              }}
+            />
+          )}
         </div>
       </div>
 
@@ -456,6 +492,14 @@ function KanbanInner({
           )}
         </DragOverlay>
       </DndContext>
+
+      <SprintEditDialog
+        open={sprintEditOpen}
+        onOpenChange={setSprintEditOpen}
+        sprint={sprint}
+        projectId={projectId}
+        onSaved={(saved) => setSprint((prev) => ({ ...prev, ...saved }))}
+      />
 
       <TicketModal
         open={taskModalOpen}
