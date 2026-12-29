@@ -82,6 +82,14 @@
           </div>
         <% end %>
 
+        <% if @connection.oidc? %>
+          <div class="space-y-1.5">
+            <label for="connection_username_attribute" class="block text-sm font-medium"><%= t('.username_attribute') %></label>
+            <input type="text" id="connection_username_attribute" name="connection[username_attribute]" value="<%= @connection.username_attribute %>" placeholder="<%= AuthConnection::DEFAULT_USERNAME_CLAIM %>" aria-describedby="username-attribute-note" class="h-9 w-full rounded-md border border-input bg-background px-3 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            <p id="username-attribute-note" class="text-xs text-muted-foreground"><%= t('.username_attribute_note') %></p>
+          </div>
+        <% end %>
+
         <div class="space-y-1.5">
           <label for="callback_url" class="block text-sm font-medium"><%= t(@connection.oidc? ? '.redirect_uri' : '.callback_url') %></label>
           <div class="flex gap-2">

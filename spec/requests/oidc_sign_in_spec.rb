@@ -72,6 +72,28 @@ RSpec.describe 'Signing in through OpenID Connect', type: :request do
     expect(signed_in?).to be(true)
   end
 
+  context 'with a username shaped like an email address' do
+    let(:claims) { { 'email' => 'taro@example.com', 'email_verified' => true, 'preferred_username' => 'yamada@corp.example.com' } }
+
+    it 'uses the part before the @' do
+      sign_in_through_idp
+
+      expect(User.last.username).to eq('yamada')
+    end
+  end
+
+  context 'with a chosen username claim' do
+    let(:claims) { { 'email' => 'taro@example.com', 'email_verified' => true, 'preferred_username' => 'taro', 'login' => 't-yamada' } }
+
+    it 'takes the username from it' do
+      connection.update!(username_attribute: 'login')
+
+      sign_in_through_idp
+
+      expect(User.last.username).to eq('t-yamada')
+    end
+  end
+
   context 'with a token signed by somebody else' do
     let(:token_signer) { OpenSSL::PKey::RSA.new(2048) }
 

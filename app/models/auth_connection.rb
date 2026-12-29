@@ -37,6 +37,13 @@ class AuthConnection < ApplicationRecord
   NAME_ATTRIBUTES = %w[
     name displayName http://schemas.microsoft.com/identity/claims/displayname urn:oid:2.16.840.1.113730.3.1.241
   ].freeze
+  # SAML でユーザー名の属性を決めていないときに、順に探す
+  USERNAME_ATTRIBUTES = %w[
+    username uid urn:oid:0.9.2342.19200300.100.1.1
+    http://schemas.microsoft.com/ws/2008/06/identity/claims/windowsaccountname
+    http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name
+  ].freeze
+  DEFAULT_USERNAME_CLAIM = 'preferred_username'.freeze
   DEFAULT_SCOPE = 'openid email profile'.freeze
   # 環境変数の値を使うときの、変数の名前
   ENVIRONMENT_KEYS = {
@@ -53,7 +60,7 @@ class AuthConnection < ApplicationRecord
 
   SETTINGS = %i[
     issuer scope button_label claim_name claim_value
-    idp_metadata_url idp_sso_url idp_cert idp_entity_id email_attribute name_attribute sign_requests
+    idp_metadata_url idp_sso_url idp_cert idp_entity_id email_attribute name_attribute username_attribute sign_requests
   ].freeze
   store_accessor :settings, *SETTINGS
 
@@ -155,6 +162,16 @@ class AuthConnection < ApplicationRecord
 
   def scopes
     (%w[openid] | (scope.presence || DEFAULT_SCOPE).split).map(&:to_sym)
+  end
+
+  # 新しい人のユーザー名の元にする値。なければ nil
+  def username_from(auth)
+    return auth.info.nickname unless idp?
+
+    defaults = saml? ? USERNAME_ATTRIBUTES : [DEFAULT_USERNAME_CLAIM]
+    names = username_attribute.present? ? [username_attribute] : defaults
+    claims = auth.extra.raw_info
+    names.filter_map { |name| Array(claims[name]).first.to_s.presence }.first
   end
 
   # ログインできる人を絞っているときは、その項目の値を持つ人だけを通す
