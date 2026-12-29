@@ -149,7 +149,7 @@ export default function SprintCard({
 
   return (
     <div
-      className={`rounded-md border bg-card shadow-sm text-sm ${sprint.closed ? 'opacity-70' : ''}`}
+      className={`rounded-md border bg-card shadow-card text-sm ${sprint.closed ? 'opacity-70' : ''}`}
     >
       {isEdit ? (
         <div className="border-b px-3 py-2">

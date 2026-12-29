@@ -114,7 +114,7 @@ function ClosedSprintCard({
   );
 
   return (
-    <div className="rounded-xl border bg-card shadow-sm">
+    <div className="rounded-md border bg-card shadow-card">
       <div className="flex items-center justify-between border-b px-3 py-2">
         <div>
           <h3 className="text-sm font-semibold">{sprint.title}</h3>
