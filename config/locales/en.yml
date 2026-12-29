@@ -80,6 +80,11 @@ en:
     cannot_delete_user_with_comments: Cannot delete a user who has comments.
   role:
     name:
+      group_admin: Group administrator
+      group_member: Group member
+      project_admin: Project administrator
+      project_member: Project member
+      project_viewer: Project viewer
       system_admin: System administrator
       system_member: System member
     description:
@@ -91,3 +96,35 @@ en:
         is_public: Public Project?
       group:
         name: Group name
+  groups:
+    title: "Groups"
+    create: "Create group"
+    name: "Group name"
+    lead: "A group is a set of people you can add to a project together, from the project’s “Members” settings. Only the groups you belong to are listed."
+    personal: "Personal group"
+    personal_note: "A group for you alone. Nobody else can be added."
+    summary: "People: %{members}, projects: %{projects}"
+    rename: "Rename"
+    delete: "Delete group"
+    add_member: "Add a member"
+    username: "Username"
+    add: "Add"
+    member: "Member"
+    role_in_group: "Role in the group"
+    you: "You"
+    remove: "Remove"
+    leave: "Leave group"
+    projects: "Projects this group belongs to"
+    no_projects: "This group does not belong to any project."
+    note: "Only group administrators can add or remove members, change roles, rename and delete. New members get access to the projects above."
+    delete_title: "Delete “%{name}”?"
+    delete_body: "People: %{members} will lose the access they have through this group to projects: %{projects}. This cannot be undone."
+    delete_note: "People who also join a project on their own or through another group keep that access."
+    cancel: "Cancel"
+    confirm: "Are you sure?"
+    created: "The group was created."
+    updated: "Saved."
+    destroyed: "The group was deleted."
+    left: "You left the group."
+    user_not_found: "No user has that username."
+    personal_fixed: "A personal group cannot be changed."

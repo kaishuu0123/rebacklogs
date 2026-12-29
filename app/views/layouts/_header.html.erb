@@ -6,6 +6,7 @@
       isAdmin: current_user.has_role?(:system_admin),
       settingsPath: application_settings_path,
       profilePath: profiles_path,
+      groupsPath: groups_path,
       signOutPath: destroy_user_session_path
     }
   end

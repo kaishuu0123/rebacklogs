@@ -1,6 +1,11 @@
 ja:
   role:
     name:
+      group_admin: グループ管理者
+      group_member: グループメンバー
+      project_admin: プロジェクト管理者
+      project_member: プロジェクトメンバー
+      project_viewer: プロジェクト閲覧者
       system_admin: システム管理者
       system_member: システムメンバー
     description:
@@ -115,3 +120,35 @@ ja:
     finish_signup:
       sign_up_with_app_name: "%{app_name} アカウント登録"
       sign_up: アカウント登録
+  groups:
+    title: "グループ"
+    create: "グループを作る"
+    name: "グループ名"
+    lead: "グループは、プロジェクトに入れる人のまとまりです。プロジェクト設定の「メンバー」で、グループごと足せます。ここに出るのは、あなたが入っているグループだけです。"
+    personal: "個人グループ"
+    personal_note: "あなた 1 人だけのグループです。ほかの人は入れられません。"
+    summary: "%{members} 人・%{projects} プロジェクト"
+    rename: "名前を変える"
+    delete: "グループを消す"
+    add_member: "メンバーを足す"
+    username: "ユーザー名"
+    add: "追加"
+    member: "メンバー"
+    role_in_group: "グループでの役割"
+    you: "あなた"
+    remove: "外す"
+    leave: "グループを抜ける"
+    projects: "このグループで入っているプロジェクト"
+    no_projects: "このグループで入っているプロジェクトはありません。"
+    note: "グループ管理者だけが、メンバーの出し入れ、役割の変更、名前の変更、削除をできます。メンバーを足すと、その人は上のプロジェクトに入れるようになります。"
+    delete_title: "「%{name}」を消しますか？"
+    delete_body: "このグループで入っている %{projects} 件のプロジェクトから、%{members} 人が外れます。元に戻せません。"
+    delete_note: "同じプロジェクトに、個人や別のグループから入っている人は外れません。"
+    cancel: "キャンセル"
+    confirm: "よろしいですか？"
+    created: "グループを作りました。"
+    updated: "変更しました。"
+    destroyed: "グループを消しました。"
+    left: "グループを抜けました。"
+    user_not_found: "そのユーザー名の人は見つかりません。"
+    personal_fixed: "個人グループは変えられません。"

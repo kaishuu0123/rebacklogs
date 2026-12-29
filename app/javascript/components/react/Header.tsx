@@ -1,4 +1,10 @@
-import { LogOutIcon, PaletteIcon, SettingsIcon, UserIcon } from 'lucide-react';
+import {
+  LogOutIcon,
+  PaletteIcon,
+  SettingsIcon,
+  UserIcon,
+  Users,
+} from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '~/components/ui/button';
@@ -25,6 +31,7 @@ type CurrentUser = {
   isAdmin: boolean;
   settingsPath: string;
   profilePath: string;
+  groupsPath: string;
   signOutPath: string;
 };
 
@@ -204,6 +211,12 @@ export default function Header({
                     <a href={currentUser.profilePath}>
                       <UserIcon size={14} />
                       {t('settings.userSettings')}
+                    </a>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <a href={currentUser.groupsPath}>
+                      <Users size={14} />
+                      {t('settings.groups')}
                     </a>
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
