@@ -101,7 +101,7 @@ class User < ApplicationRecord
   end
 
   def assign_default_role
-    add_role(:developer) if roles.blank?
+    add_role(:system_member) if roles.blank?
   end
 
   # 現在のアイコンを Gravatar アイコンにセットする

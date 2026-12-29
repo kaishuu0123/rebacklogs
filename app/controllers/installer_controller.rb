@@ -14,7 +14,7 @@ class InstallerController < ActionController::Base
     @installer = InstallerViewModel.new(installer_params)
     if @installer.valid?
       begin
-        Role.create([{ name: 'admin' }, { name: 'developer' }])
+        Role.create([{ name: 'system_admin' }, { name: 'system_member' }])
 
         admin = User.create!(
           username: @installer.username,
@@ -22,8 +22,8 @@ class InstallerController < ActionController::Base
           password: @installer.password
         )
 
-        admin.remove_role(:developer)
-        admin.add_role(:admin)
+        admin.remove_role(:system_member)
+        admin.add_role(:system_admin)
 
         case @installer.locale
         when 'en'

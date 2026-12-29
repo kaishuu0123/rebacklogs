@@ -74,9 +74,9 @@ RSpec.describe 'ユーザーの削除と役割の変更', type: :request do
     end
 
     it '成功の通知を出す' do
-      update_role('admin')
+      update_role('system_admin')
 
-      expect(user.reload.has_role?(:admin)).to be true
+      expect(user.reload.has_role?(:system_admin)).to be true
       expect(flash[:notice]).to be_present
       expect(flash[:alert]).to be_nil
     end

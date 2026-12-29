@@ -1,8 +1,11 @@
 ja:
   role:
+    name:
+      system_admin: システム管理者
+      system_member: システムメンバー
     description:
-      admin: すべての操作が可能な権限です
-      developer: プロジェクトの作成、自分が所属するプロジェクトのみ操作が可能な権限です
+      system_admin: すべてのプロジェクト、グループ、ユーザー、設定を操作できます。
+      system_member: プロジェクトとグループを作れます。見られるのは、自分が入っているプロジェクトと、ログインした人全員に公開されたプロジェクトです。
   activerecord:
     attributes:
       project:

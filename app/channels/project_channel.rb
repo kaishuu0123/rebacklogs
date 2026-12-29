@@ -12,7 +12,7 @@ class ProjectChannel < ApplicationCable::Channel
   def can_read_project?(project)
     return true if project.is_public
     return false unless current_user.present?
-    return true if current_user.has_role?(:admin)
+    return true if current_user.has_role?(:system_admin)
     (project.groups.pluck(:id) & current_user.groups.pluck(:id)).any?
   end
 end

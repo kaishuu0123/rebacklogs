@@ -3,7 +3,7 @@
     {
       username: current_user.username,
       imageUrl: current_user.user_image_url,
-      isAdmin: current_user.has_role?(:admin),
+      isAdmin: current_user.has_role?(:system_admin),
       settingsPath: application_settings_path,
       profilePath: profiles_path,
       signOutPath: destroy_user_session_path

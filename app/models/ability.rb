@@ -34,7 +34,7 @@ class Ability
     # 全ての権限を剥奪
     cannot :manage, :all
 
-    if user.has_role?(:developer)
+    if user.has_role?(:system_member)
       # Public Project (read only)
       can [:read, :closed_sprints], Project, is_public: true
       can [:read, :closed_sprints, :kanban, :kanban_api], Sprint, project: { is_public: true }
@@ -77,7 +77,7 @@ class Ability
       can :manage, User, id: user.id
     end
 
-    if user.has_role?(:admin)
+    if user.has_role?(:system_admin)
       can :manage, :all
     end
   end

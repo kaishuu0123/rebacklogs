@@ -38,7 +38,7 @@ RSpec.describe User, type: :model do
   describe '#assign_default_role' do
     it 'developer ロールが付与される' do
       user = create(:user)
-      expect(user.has_role?(:developer)).to be true
+      expect(user.has_role?(:system_member)).to be true
     end
   end
 

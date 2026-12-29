@@ -75,9 +75,12 @@ en:
   message:
     cannot_delete_user_with_comments: Cannot delete a user who has comments.
   role:
+    name:
+      system_admin: System administrator
+      system_member: System member
     description:
-      admin: Authority that allows all operations
-      developer: Permission to create projects and operate only the projects to which they belong
+      system_admin: Can manage every project, group, user and setting.
+      system_member: Can create projects and groups. Sees the projects they belong to and the ones open to everyone signed in.
   activerecord:
     attributes:
       project:
