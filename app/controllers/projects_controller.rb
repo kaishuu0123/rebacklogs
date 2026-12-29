@@ -148,18 +148,17 @@ class ProjectsController < ApplicationController
   def redirect_to_with_ticket(ticket_number, project, ticket)
     case ticket.type
     when 'Story'
-      redirect_to File.join("#{project_path(project)}#", 'stories', ticket.id.to_s)
+      redirect_to project_path(project, ticket: ticket.ticket_number_with_ticket_prefix)
     when 'Task'
       story = ticket.story
       sprint = story.sprint
 
       if sprint.blank?
-        path = File.join("#{project_path(project)}#", 'stories', story.id.to_s)
-        path = "#{path}?message_type=danger&message=#{t('message.task_is_not_in_sprint', ticket_number: ticket_number, default: 'Task is not in Sprint. Currently showing Story.')}"
-        redirect_to(path) && return
+        redirect_to(project_path(project, ticket: story.ticket_number_with_ticket_prefix),
+                    alert: t('message.task_is_not_in_sprint', ticket_number: ticket_number, default: 'Task is not in Sprint. Currently showing Story.')) && return
       end
 
-      redirect_to File.join(project_path(project), 'sprints', sprint.id.to_s, 'kanban#', 'story', story.id.to_s, 'tasks', ticket.id.to_s)
+      redirect_to project_sprint_kanban_path(project, sprint, ticket: ticket.ticket_number_with_ticket_prefix)
     end
   end
 end

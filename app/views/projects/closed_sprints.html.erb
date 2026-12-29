@@ -2,7 +2,8 @@
   <%= render 'commons/sidebar', { project: @project } %>
   <div class="flex-1 min-w-0">
     <%= turbo_mount "ClosedSprints", props: {
-      projectId: @project.id.to_s
+      projectId: @project.id.to_s,
+      initialTicket: initial_ticket(@project)
     } %>
   </div>
 </div>

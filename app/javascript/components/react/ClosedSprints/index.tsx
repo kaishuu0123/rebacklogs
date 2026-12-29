@@ -4,7 +4,6 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Toaster } from 'sonner';
 import api from '~/lib/api';
@@ -12,11 +11,13 @@ import { categoryBadgeStyle } from '../shared/colorUtils';
 import SprintHeader from '../shared/SprintHeader';
 import TicketModal from '../shared/TicketModal';
 import type { BacklogsData, Sprint, Story } from '../shared/types';
+import { type OpenTicket, useOpenTicket } from '../shared/useOpenTicket';
 
 const queryClient = new QueryClient();
 
 interface Props {
   projectId: string;
+  initialTicket?: OpenTicket | null;
 }
 
 export default function ClosedSprints(props: Props) {
@@ -28,10 +29,10 @@ export default function ClosedSprints(props: Props) {
   );
 }
 
-function ClosedSprintsInner({ projectId }: Props) {
+function ClosedSprintsInner({ projectId, initialTicket }: Props) {
   const { t } = useTranslation();
-  const [storyModalOpen, setStoryModalOpen] = useState(false);
-  const [selectedStoryId, setSelectedStoryId] = useState<number | null>(null);
+  const { ticket, openTicket, closeTicket, dirtyRef } =
+    useOpenTicket(initialTicket);
 
   const { data } = useQuery<BacklogsData>({
     queryKey: ['closedSprints', projectId],
@@ -44,8 +45,15 @@ function ClosedSprintsInner({ projectId }: Props) {
   const sprints = data?.sprints ?? [];
 
   const openStoryModal = (storyId: number) => {
-    setSelectedStoryId(storyId);
-    setStoryModalOpen(true);
+    const story = sprints
+      .flatMap((s) => s.stories)
+      .find((s) => s.id === storyId);
+    if (!story) return;
+    openTicket({
+      type: 'stories',
+      id: storyId,
+      number: story.ticket_number_with_ticket_prefix,
+    });
   };
 
   return (
@@ -68,14 +76,12 @@ function ClosedSprintsInner({ projectId }: Props) {
       )}
 
       <TicketModal
-        open={storyModalOpen}
-        onClose={() => {
-          setStoryModalOpen(false);
-          setSelectedStoryId(null);
-        }}
+        open={ticket !== null}
+        onClose={closeTicket}
+        dirtyRef={dirtyRef}
         projectId={projectId}
-        ticketType="stories"
-        ticketId={selectedStoryId}
+        ticketType={ticket?.type ?? 'stories'}
+        ticketId={ticket?.id ?? null}
       />
     </div>
   );
