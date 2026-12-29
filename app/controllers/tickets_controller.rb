@@ -63,10 +63,17 @@ class TicketsController < ApplicationController
 
   def destroy
     authorize! :manage, @ticket
-    @ticket.destroy
+    destroyed = @ticket.destroy
 
     respond_to do |format|
-      format.json { head :no_content }
+      format.json do
+        if destroyed
+          head :no_content
+        else
+          # 削除を断るのは、ストーリーにタスクが残っているときだけ
+          render json: { error: 'has_tasks' }, status: :unprocessable_content
+        end
+      end
     end
   end
 
