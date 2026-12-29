@@ -1,5 +1,7 @@
 <%- if devise_mapping.omniauthable? && (controller_name == 'sessions' || controller_name == 'registrations') %>
-  <%- if resource_class.omniauth_providers.any? %>
+  <%# 未設定の方法は、ボタンを出さない %>
+  <% providers = AuthConnection.available.map { |connection| connection.kind.to_sym } %>
+  <%- if providers.any? %>
     <div class="relative my-2">
       <div class="absolute inset-0 flex items-center">
         <span class="w-full border-t border-border"></span>
@@ -10,7 +12,7 @@
     </div>
 
     <div class="space-y-2">
-      <%- resource_class.omniauth_providers.each do |provider| %>
+      <%- providers.each do |provider| %>
         <%
           case provider
           when :github
