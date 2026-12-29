@@ -20,12 +20,21 @@
 #  index_auth_connections_on_kind  (kind) UNIQUE
 #
 class AuthConnection < ApplicationRecord
-  KINDS = %w[oidc github google_oauth2].freeze
-  NAMES = { 'oidc' => 'OpenID Connect', 'github' => 'GitHub', 'google_oauth2' => 'Google' }.freeze
+  KINDS = %w[oidc saml github google_oauth2].freeze
+  NAMES = { 'oidc' => 'OpenID Connect', 'saml' => 'SAML', 'github' => 'GitHub', 'google_oauth2' => 'Google' }.freeze
   # ログイン画面のボタンで使う短い名前
   SHORT_NAMES = NAMES.merge('oidc' => 'OIDC').freeze
   # メールの確認を IdP の応答で判断する種類。ほかは、確認できたメールしか返さない
-  EMAIL_UNCONFIRMED_KINDS = %w[oidc].freeze
+  EMAIL_UNCONFIRMED_KINDS = %w[oidc saml].freeze
+  # 会社の IdP につなぐ種類。ボタンの名前と、ログインできる人の条件を決められる
+  IDP_KINDS = %w[oidc saml].freeze
+  # 属性の名前を決めていないときに、順に探す
+  EMAIL_ATTRIBUTES = %w[
+    email mail http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress urn:oid:0.9.2342.19200300.100.1.3
+  ].freeze
+  NAME_ATTRIBUTES = %w[
+    name displayName http://schemas.microsoft.com/identity/claims/displayname urn:oid:2.16.840.1.113730.3.1.241
+  ].freeze
   DEFAULT_SCOPE = 'openid email profile'.freeze
   # 環境変数の値を使うときの、変数の名前
   ENVIRONMENT_KEYS = {
@@ -38,7 +47,10 @@ class AuthConnection < ApplicationRecord
 
   encrypts :client_secret
 
-  SETTINGS = %i[issuer scope button_label claim_name claim_value].freeze
+  SETTINGS = %i[
+    issuer scope button_label claim_name claim_value
+    idp_metadata_url idp_sso_url idp_cert idp_entity_id email_attribute name_attribute
+  ].freeze
   store_accessor :settings, *SETTINGS
 
   validates :kind, inclusion: { in: KINDS }, uniqueness: true
@@ -46,6 +58,7 @@ class AuthConnection < ApplicationRecord
   validate :credentials_come_in_pairs
   validate :issuer_is_https
   validate :claim_comes_in_pairs
+  validate :saml_values_are_readable
 
   # その種類の接続。まだ保存していなければ、空の 1 行
   def self.for(kind)
@@ -68,6 +81,32 @@ class AuthConnection < ApplicationRecord
     kind == 'oidc'
   end
 
+  def saml?
+    kind == 'saml'
+  end
+
+  def idp?
+    IDP_KINDS.include?(kind)
+  end
+
+  # IdP の中でだけ重ならない番号の前に付けて、別の IdP の人と混ざらないようにする
+  def identity_namespace
+    return issuer if oidc?
+
+    idp_entity_id.presence || idp_sso_url if saml?
+  end
+
+  def idp_certificates
+    idp_cert.to_s.scan(/-----BEGIN CERTIFICATE-----.+?-----END CERTIFICATE-----/m)
+  end
+
+  # いちばん長く使える証明書の期限
+  def idp_cert_expires_at
+    idp_certificates.map { |pem| OpenSSL::X509::Certificate.new(pem).not_after }.max
+  rescue OpenSSL::X509::CertificateError
+    nil
+  end
+
   def email_unconfirmed?
     EMAIL_UNCONFIRMED_KINDS.include?(kind)
   end
@@ -78,7 +117,11 @@ class AuthConnection < ApplicationRecord
 
   # ログインできる人を絞っているときは、その項目の値を持つ人だけを通す
   def admits?(claims)
-    claim_name.blank? || Array(claims[claim_name]).map(&:to_s).include?(claim_value)
+    return true if claim_name.blank?
+
+    # SAML の属性は、[] だと最初の 1 つしか返さない
+    values = claims.respond_to?(:multi) ? claims.multi(claim_name) : claims[claim_name]
+    Array(values).map(&:to_s).include?(claim_value)
   end
 
   def to_param
@@ -119,7 +162,7 @@ class AuthConnection < ApplicationRecord
 
   # いま効いている値の出どころ。管理画面に値がなければ、環境変数の値を使う
   def source
-    return :database if client_id.present?
+    return :database if client_id.present? || (saml? && idp_sso_url.present?)
 
     :environment if environment[:client_id].present?
   end
@@ -135,6 +178,8 @@ class AuthConnection < ApplicationRecord
 
   # 使うのに必要な値がそろっているか
   def configured?
+    return idp_sso_url.present? && idp_certificates.any? if saml?
+
     credentials.values.all?(&:present?) && (!oidc? || issuer.present?)
   end
 
@@ -148,6 +193,15 @@ class AuthConnection < ApplicationRecord
     errors.add(:base, I18n.t('auth_connections.errors.issuer'))
   rescue URI::InvalidURIError
     errors.add(:base, I18n.t('auth_connections.errors.issuer'))
+  end
+
+  def saml_values_are_readable
+    return unless saml?
+
+    errors.add(:base, I18n.t('auth_connections.errors.sso_url')) if idp_sso_url.present? && !idp_sso_url.match?(%r{\Ahttps://[^\s]+\z})
+    return if idp_cert.blank?
+
+    errors.add(:base, I18n.t('auth_connections.errors.certificate')) unless idp_cert_expires_at
   end
 
   def claim_comes_in_pairs

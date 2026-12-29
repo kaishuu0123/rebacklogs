@@ -103,6 +103,7 @@ gem 'omniauth-rails_csrf_protection'
 gem 'omniauth-github', '~> 2.0'
 gem 'omniauth-google-oauth2', '~> 1.2'
 gem 'omniauth_openid_connect', '~> 0.9'
+gem 'omniauth-saml', '~> 2.2'
 
 gem 'config'
 gem 'rails_semantic_logger'

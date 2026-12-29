@@ -70,6 +70,30 @@ async function copyText(value: string) {
   }
 }
 
+// SAML の IdP のメタデータを読んで、ログイン URL と証明書の欄を埋める
+async function loadMetadata(button: HTMLButtonElement) {
+  const status = document.querySelector<HTMLElement>('[data-metadata-status]');
+  const input = document.getElementById(
+    'connection_idp_metadata_url',
+  ) as HTMLInputElement | null;
+  if (!status || !input) return;
+
+  const result = await postFromSettings(button, status, {
+    url: input.value,
+  });
+  if (!result?.ok) return;
+
+  for (const [key, value] of Object.entries(result.values ?? {})) {
+    const field = document.getElementById(`connection_${key}`) as
+      | HTMLInputElement
+      | HTMLTextAreaElement
+      | null;
+    if (field) field.value = value ?? '';
+  }
+  const expires = document.querySelector('[data-cert-expires]');
+  if (expires) expires.textContent = result.expires ?? '';
+}
+
 // 外部ログインの設定で、保存する前に接続を試す
 async function testConnection(button: HTMLButtonElement) {
   const status = document.querySelector<HTMLElement>('[data-test-status]');
@@ -78,11 +102,29 @@ async function testConnection(button: HTMLButtonElement) {
   ) as HTMLInputElement | null;
   if (!status || !input) return;
 
+  await postFromSettings(button, status, { issuer: input.value });
+}
+
+// 設定の画面から問い合わせて、結果の文を status に出す
+async function postFromSettings(
+  button: HTMLButtonElement,
+  status: HTMLElement,
+  body: Record<string, string>,
+) {
+  let result:
+    | {
+        ok: boolean;
+        message: string;
+        values?: Record<string, string | null>;
+        expires?: string;
+      }
+    | undefined;
   button.disabled = true;
   status.textContent = button.dataset.testing ?? '';
   status.dataset.result = '';
   try {
-    const response = await fetch(button.dataset.testUrl ?? '', {
+    const url = button.dataset.testUrl ?? button.dataset.metadataUrl ?? '';
+    const response = await fetch(url, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -90,16 +132,17 @@ async function testConnection(button: HTMLButtonElement) {
           document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')
             ?.content ?? '',
       },
-      body: JSON.stringify({ issuer: input.value }),
+      body: JSON.stringify(body),
     });
-    const result = await response.json();
-    status.textContent = result.message;
-    status.dataset.result = result.ok ? 'ok' : 'error';
+    result = await response.json();
+    status.textContent = result?.message ?? '';
+    status.dataset.result = result?.ok ? 'ok' : 'error';
   } catch {
     status.textContent = button.dataset.failed ?? '';
     status.dataset.result = 'error';
   }
   button.disabled = false;
+  return result;
 }
 
 // ERB の画面の小さな操作。data-copy は値の写し、data-reveal はパスワードの表示の切り替え
@@ -119,6 +162,9 @@ document.addEventListener('click', (event) => {
 
   const test = target.closest<HTMLButtonElement>('[data-test-url]');
   if (test) testConnection(test);
+
+  const load = target.closest<HTMLButtonElement>('[data-metadata-url]');
+  if (load) loadMetadata(load);
 
   const reveal = target.closest<HTMLElement>('[data-reveal]');
   if (reveal) {

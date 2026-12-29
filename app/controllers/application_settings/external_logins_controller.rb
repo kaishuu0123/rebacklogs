@@ -15,7 +15,7 @@ class ApplicationSettings::ExternalLoginsController < ApplicationController
         :enabled, :client_id, :client_secret, :new_user_policy, :link_by_email, :trust_unverified_email, *AuthConnection::SETTINGS
       ))
 
-    if @connection.save
+    if reload_metadata && @connection.save
       redirect_to application_settings_external_logins_path,
                   notice: t('auth_connections.saved', name: @connection.name), status: :see_other
     else
@@ -34,6 +34,16 @@ class ApplicationSettings::ExternalLoginsController < ApplicationController
     end
   end
 
+  # IdP のメタデータを読んで、フォームを埋める値を返す
+  def metadata
+    values = SamlMetadata.load(params[:url].to_s.strip)
+    expires_at = AuthConnection.new(kind: 'saml', idp_cert: values[:idp_cert]).idp_cert_expires_at
+    render json: { ok: true, message: t('auth_connections.metadata.ok'), values: values,
+                   expires: expires_at && t('auth_connections.certificate_expires', date: l(expires_at.to_date)) }
+  rescue SamlMetadata::Unreadable => e
+    render json: { ok: false, message: t('auth_connections.metadata.failed', reason: e.message.truncate(300)) }
+  end
+
   # 保存する前に、発行元の設定を読めるか試す
   def test
     OpenIDConnect::Discovery::Provider::Config.discover!(params[:issuer].to_s.strip)
@@ -43,6 +53,17 @@ class ApplicationSettings::ExternalLoginsController < ApplicationController
   end
 
   private
+
+  # メタデータの URL があるときは、保存のたびに読み直す。切るときは読まない
+  def reload_metadata
+    return true unless @connection.saml? && @connection.enabled? && @connection.idp_metadata_url.present?
+
+    SamlMetadata.load(@connection.idp_metadata_url).each { |key, value| @connection.public_send("#{key}=", value) }
+    true
+  rescue SamlMetadata::Unreadable => e
+    @connection.errors.add(:base, t('auth_connections.metadata.failed', reason: e.message.truncate(300)))
+    false
+  end
 
   def set_connection
     raise ActiveRecord::RecordNotFound unless AuthConnection::KINDS.include?(params[:kind])

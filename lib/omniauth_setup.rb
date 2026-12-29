@@ -15,11 +15,39 @@ module OmniauthSetup
 
       if connection.oidc?
         openid_connect(strategy, connection, values, env)
+      elsif connection.saml?
+        saml(strategy, connection, env)
       else
         strategy.options[:client_id] = values[:client_id]
         strategy.options[:client_secret] = values[:client_secret]
       end
     end
+  end
+
+  def self.saml(strategy, connection, env)
+    options = strategy.options
+    base = "#{full_host(env)}#{env['SCRIPT_NAME']}/users/auth/saml"
+    # こちらの値は、接続を作る前でも出す(IdP に登録するのに要る)
+    options[:sp_entity_id] = "#{base}/metadata"
+    options[:assertion_consumer_service_url] = "#{base}/callback"
+
+    ready = connection.available?
+    certificates = ready ? connection.idp_certificates : []
+    options[:idp_sso_service_url] = (connection.idp_sso_url if ready)
+    options[:idp_entity_id] = (connection.idp_entity_id.presence if ready)
+    options[:idp_cert] = (certificates.first if certificates.one?)
+    options[:idp_cert_multi] = ({ signing: certificates, encryption: [] } if certificates.size > 1)
+    options[:slo_enabled] = false
+    options[:attribute_statements] = {
+      email: connection.email_attribute.present? ? [connection.email_attribute] : AuthConnection::EMAIL_ATTRIBUTES,
+      name: connection.name_attribute.present? ? [connection.name_attribute] : AuthConnection::NAME_ATTRIBUTES
+    }
+    # ライブラリの初期値は SHA1 と、audience がなくても通す設定
+    options[:security] = OneLogin::RubySaml::Settings::DEFAULTS[:security].merge(
+      strict_audience_validation: true,
+      digest_method: XMLSecurity::Document::SHA256,
+      signature_method: XMLSecurity::Document::RSA_SHA256
+    )
   end
 
   def self.openid_connect(strategy, connection, values, env)

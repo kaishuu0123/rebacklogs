@@ -264,9 +264,11 @@ Devise.setup do |config|
   # 値は起動時に決めず、要求のたびに読む(lib/omniauth_setup.rb)。
   # GitHub は user:email がないと、確認していない公開メールを返す
   require Rails.root.join('lib/omniauth_setup').to_s
+  require Rails.root.join('lib/omniauth_saml').to_s
   config.omniauth :github, setup: OmniauthSetup.call(:github), scope: 'user:email'
   config.omniauth :google_oauth2, setup: OmniauthSetup.call(:google_oauth2)
   config.omniauth :openid_connect, name: :oidc, setup: OmniauthSetup.call(:oidc), discovery: true, pkce: true
+  config.omniauth :saml, strategy_class: OmniauthSaml, setup: OmniauthSetup.call(:saml)
   # ルートを読む前の最初の要求が 404 にならないように、道筋をここで決める
   config.omniauth_path_prefix = '/users/auth'
   OmniAuth.config.path_prefix = '/users/auth'

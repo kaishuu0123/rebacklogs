@@ -44,6 +44,12 @@
             <input type="text" id="connection_button_label" name="connection[button_label]" value="<%= @connection.button_label %>"
                    placeholder="<%= t('devise.shared.links.sign_in_with_provider', provider: @connection.short_name) %>" class="h-9 w-full rounded-md border border-input bg-background px-3 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           </div>
+        <% end %>
+
+        <% if @connection.saml? %>
+          <%= render 'saml', connection: @connection %>
+        <% else %>
+        <% if @connection.oidc? %>
           <div class="space-y-1.5">
             <label for="connection_issuer" class="block text-sm font-medium"><%= t('.issuer') %></label>
             <div class="flex gap-2">
@@ -89,10 +95,12 @@
         <p class="sr-only" role="status" data-copy-status></p>
       </div>
 
-        <% if @connection.oidc? %>
+        <% end %>
+
+        <% if @connection.idp? %>
           <fieldset aria-labelledby="claim-title" class="space-y-2 pt-2 text-sm">
             <h2 id="claim-title" class="text-base font-semibold"><%= t('.claim') %></h2>
-            <p class="text-muted-foreground"><%= t('.claim_lead') %></p>
+            <p class="text-muted-foreground"><%= t(@connection.saml? ? '.claim_lead_saml' : '.claim_lead') %></p>
             <div class="grid gap-3.5 sm:grid-cols-2">
               <div class="space-y-1.5">
                 <label for="connection_claim_name" class="block font-medium"><%= t('.claim_name') %></label>
@@ -137,8 +145,8 @@
               <input type="hidden" name="connection[trust_unverified_email]" value="0">
               <input type="checkbox" name="connection[trust_unverified_email]" value="1" class="mt-0.5 size-4 shrink-0 accent-primary" <%= 'checked' if @connection.trust_unverified_email? %>>
               <span>
-                <span class="block font-medium"><%= t('.trust_unverified_email') %></span>
-                <span class="block text-xs text-muted-foreground"><%= t('.trust_unverified_email_note') %></span>
+                <span class="block font-medium"><%= t(@connection.saml? ? '.trust_saml_email' : '.trust_unverified_email') %></span>
+                <span class="block text-xs text-muted-foreground"><%= t(@connection.saml? ? '.trust_saml_email_note' : '.trust_unverified_email_note') %></span>
               </span>
             </label>
           <% end %>

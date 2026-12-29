@@ -14,7 +14,7 @@ module OAuthService
       @invite_token = invite_token
       @connection = AuthConnection.for(auth.provider)
       # 発行元を変えたときに、同じ番号の別の人に入らないようにする
-      auth.uid = "#{@connection.issuer}|#{auth.uid}" if @connection.oidc?
+      auth.uid = "#{@connection.identity_namespace}|#{auth.uid}" if @connection.identity_namespace
     end
 
     def call
@@ -35,7 +35,7 @@ module OAuthService
 
     # 条件は、はじめてでなくても毎回確かめる
     def admitted?
-      !@connection.oidc? || @connection.admits?(@auth.extra.raw_info)
+      !@connection.idp? || @connection.admits?(@auth.extra.raw_info)
     end
 
     # 本人のものと確認できたメール。GitHub と Google は、確認できたものだけを info.email に入れる
