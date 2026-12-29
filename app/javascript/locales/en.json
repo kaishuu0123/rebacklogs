@@ -177,7 +177,8 @@
     "addGroup": "Enter a few characters for the group name you want to add to the project. If you want to add a user, enter the username.",
     "addDescription": "No description. Click here to add one",
     "discardTitle": "Discard your changes?",
-    "discardDescription": "Your changes are not saved. Discarding them cannot be undone."
+    "discardDescription": "Your changes are not saved. Discarding them cannot be undone.",
+    "enterUrl": "Enter the link URL"
   },
   "sync": {
     "unavailable": "sync unavailable",
@@ -194,5 +195,13 @@
   "tab": {
     "comment": "Comment",
     "history": "History"
+  },
+  "editor": {
+    "wysiwyg": "Visual",
+    "bold": "Bold",
+    "italic": "Italic",
+    "heading": "Heading",
+    "list": "List",
+    "link": "Link"
   }
 }

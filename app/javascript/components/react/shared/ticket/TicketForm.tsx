@@ -2,7 +2,7 @@ import type { FormEvent, RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Input } from '~/components/ui/input';
 import { Label } from '~/components/ui/label';
-import BodyEditor from './BodyEditor';
+import MarkdownEditor from '../editor/MarkdownEditor';
 
 // 新規作成の入力欄。既存のチケットは TicketView で項目ごとに直す
 export default function TicketForm({
@@ -36,7 +36,8 @@ export default function TicketForm({
       </div>
       <div className="grid w-full gap-1.5">
         <Label>{t('ticket.body')}</Label>
-        <BodyEditor
+        <MarkdownEditor
+          placeholder={t('message.leaveADescription')}
           value={form.body}
           onChange={(body) => setForm({ ...form, body })}
         />

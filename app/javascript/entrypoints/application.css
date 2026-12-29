@@ -206,3 +206,38 @@
       transparent;
   }
 }
+
+/* 見たままの編集 */
+.wysiwyg .ProseMirror {
+  min-height: 100%;
+  padding: 0.5rem 0;
+  outline: none;
+}
+.wysiwyg .ProseMirror > * {
+  margin-top: 0;
+}
+/* 部品はリストと表の中身を段落にするので、表示側と同じ詰め方にする */
+.wysiwyg li > p,
+.wysiwyg td > p,
+.wysiwyg th > p {
+  margin: 0;
+}
+/* 表示側（remark-breaks）と同じく、段落の中の改行は改行して見せる */
+.wysiwyg span[data-type="hardbreak"][data-is-inline="true"] {
+  display: block;
+  height: 0;
+  overflow: hidden;
+}
+.wysiwyg li[data-item-type="task"] {
+  position: relative;
+  list-style: none;
+}
+.wysiwyg li[data-item-type="task"]::before {
+  content: "☐";
+  position: absolute;
+  left: -1.4em;
+  cursor: pointer;
+}
+.wysiwyg li[data-item-type="task"][data-checked="true"]::before {
+  content: "☑";
+}

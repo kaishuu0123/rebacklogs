@@ -1,8 +1,8 @@
 import { Check, Pencil } from 'lucide-react';
 import type { KeyboardEvent, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import MarkdownEditor from '../editor/MarkdownEditor';
 import MarkdownContent from '../MarkdownContent';
-import BodyEditor from './BodyEditor';
 import type { Ticket } from './types';
 import type { FieldEdit } from './useFieldEdit';
 
@@ -94,7 +94,12 @@ export default function TicketView({
             }}
             onKeyDown={cancelOnEscape(body)}
           >
-            <BodyEditor autoFocus value={body.value} onChange={body.change} />
+            <MarkdownEditor
+              autoFocus
+              placeholder={t('message.leaveADescription')}
+              value={body.value}
+              onChange={body.change}
+            />
             <EditButtons isSaving={isSaving} onCancel={body.cancel} />
           </form>
         ) : ticket.body ? (
