@@ -4,6 +4,7 @@
 #
 #  id                         :bigint           not null, primary key
 #  body                       :text
+#  generation_number          :integer          default(0), not null
 #  is_done                    :boolean          default(FALSE)
 #  point                      :float
 #  sort_order                 :integer
@@ -62,7 +63,9 @@ class Story < Ticket
 
   private
 
+  # 変わらないときは保存しない(中身のない履歴が残るため)
   def save_is_done
-    update_attribute(:is_done, update_is_done)
+    update_is_done
+    save(validate: false) if is_done_changed?
   end
 end

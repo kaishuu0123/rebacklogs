@@ -17,45 +17,25 @@ module ApplicationHelper
     return [] if version.object_changes.blank?
 
     changes = YAML.unsafe_load(version.object_changes)
-    change_keys = changes.keys.reject { |key| key == :updated_at.to_s }
+    changes.except('updated_at', 'generation_number')
+           .reject { |_, (before, after)| before == after }
+           .map { |key, (before, after)| describe_change(key, before, after) }
+  end
 
-    change_keys.map do |key|
-      change_value = changes[key]
-      before = change_value[0]
-      after = change_value[1]
+  # ID で持つ項目は、名前にして返す
+  def describe_change(key, before, after)
+    model, attribute, label = {
+      'assignee_id' => [User, 'assignee', :username],
+      'sprint_id' => [Sprint, 'sprint', :title],
+      'project_ticket_category_id' => [ProjectTicketCategory, 'category', :title],
+      'project_ticket_status_id' => [ProjectTicketStatus, 'status', :title]
+    }[key]
+    return { attribute: key, before: before, after: after } unless model
 
-      case key.to_sym
-      when :assignee_id
-        {
-          attribute: 'assignee',
-          before: User.find_by(id: before)&.username || 'None',
-          after: User.find_by(id: after)&.username || 'None'
-        }
-      when :sprint_id
-        {
-          attribute: 'sprint',
-          before: Sprint.find_by(id: before)&.title || 'None',
-          after: Sprint.find_by(id: after)&.title || 'None'
-        }
-      when :project_ticket_category_id
-        {
-          attribute: 'category',
-          before: ProjectTicketCategory.find_by(id: before)&.title || 'None',
-          after: ProjectTicketCategory.find_by(id: after)&.title || 'None'
-        }
-      when :project_ticket_status_id
-        {
-          attribute: 'status',
-          before: ProjectTicketStatus.find_by(id: before)&.title || 'None',
-          after: ProjectTicketStatus.find_by(id: after)&.title || 'None'
-        }
-      else
-        {
-          attribute: key,
-          before: before,
-          after: after
-        }
-      end
-    end
+    {
+      attribute: attribute,
+      before: model.find_by(id: before)&.public_send(label) || 'None',
+      after: model.find_by(id: after)&.public_send(label) || 'None'
+    }
   end
 end
