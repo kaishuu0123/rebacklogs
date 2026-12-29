@@ -266,6 +266,7 @@ Devise.setup do |config|
   require Rails.root.join('lib/omniauth_setup').to_s
   config.omniauth :github, setup: OmniauthSetup.call(:github), scope: 'user:email'
   config.omniauth :google_oauth2, setup: OmniauthSetup.call(:google_oauth2)
+  config.omniauth :openid_connect, name: :oidc, setup: OmniauthSetup.call(:oidc), discovery: true, pkce: true
   # ルートを読む前の最初の要求が 404 にならないように、道筋をここで決める
   config.omniauth_path_prefix = '/users/auth'
   OmniAuth.config.path_prefix = '/users/auth'

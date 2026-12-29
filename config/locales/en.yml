@@ -44,7 +44,12 @@ en:
   auth_connections:
     saved: "Saved the settings for %{name}."
     site_url_saved: Saved the URL of this site.
+    test:
+      ok: Read the issuer configuration.
+      failed: "Could not read the issuer configuration: %{reason}"
     errors:
+      issuer: Enter the issuer URL starting with https://.
+      claim: Enter both the claim name and the value.
       secret_missing: Enter the client secret.
       id_missing: Enter the client ID.
       site_url: Enter the URL of this site like https://example.com.
@@ -76,6 +81,7 @@ en:
             description: People can sign up only through an invitation link made by an administrator. No email is sent.
     external_logins:
       index:
+        idp_examples: Entra ID, Okta, Keycloak and others
         new_user_policy: New people
         link: Linking to existing users
         title: External login
@@ -96,6 +102,20 @@ en:
         site_url_note: Used to build the callback URL given to the provider. When empty, the URL you are visiting is used.
         save: Save
       edit:
+        button_label: Label of the sign-in button (optional)
+        issuer: Issuer URL
+        test: Test connection
+        testing: Reading…
+        test_failed: Could not run the test.
+        scope: Scope
+        redirect_uri: Redirect URI
+        redirect_note: Register this value in the client settings of your provider.
+        claim: Limit who can sign in (optional)
+        claim_lead: Only people whose ID token has this claim and value get in. Groups are not synced.
+        claim_name: Claim name
+        claim_value: Value
+        trust_unverified_email: Treat the email as verified even if the provider does not say so
+        trust_unverified_email_note: For providers that do not return email_verified, such as Entra ID.
         new_user_policy: New people
         new_user_policy_lead: What happens to someone who signs in this way for the first time.
         new_user_policies:

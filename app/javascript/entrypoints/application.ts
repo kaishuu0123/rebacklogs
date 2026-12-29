@@ -70,6 +70,38 @@ async function copyText(value: string) {
   }
 }
 
+// 外部ログインの設定で、保存する前に接続を試す
+async function testConnection(button: HTMLButtonElement) {
+  const status = document.querySelector<HTMLElement>('[data-test-status]');
+  const input = document.getElementById(
+    button.dataset.testInput ?? '',
+  ) as HTMLInputElement | null;
+  if (!status || !input) return;
+
+  button.disabled = true;
+  status.textContent = button.dataset.testing ?? '';
+  status.dataset.result = '';
+  try {
+    const response = await fetch(button.dataset.testUrl ?? '', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRF-Token':
+          document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')
+            ?.content ?? '',
+      },
+      body: JSON.stringify({ issuer: input.value }),
+    });
+    const result = await response.json();
+    status.textContent = result.message;
+    status.dataset.result = result.ok ? 'ok' : 'error';
+  } catch {
+    status.textContent = button.dataset.failed ?? '';
+    status.dataset.result = 'error';
+  }
+  button.disabled = false;
+}
+
 // ERB の画面の小さな操作。data-copy は値の写し、data-reveal はパスワードの表示の切り替え
 document.addEventListener('click', (event) => {
   const target = event.target as Element;
@@ -84,6 +116,9 @@ document.addEventListener('click', (event) => {
       copy.classList.add('text-green-700');
     });
   }
+
+  const test = target.closest<HTMLButtonElement>('[data-test-url]');
+  if (test) testConnection(test);
 
   const reveal = target.closest<HTMLElement>('[data-reveal]');
   if (reveal) {
