@@ -3,6 +3,7 @@ import { CSS } from '@dnd-kit/utilities';
 import { Pencil } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useAccess } from '../shared/access';
 import { useIsSelectedTicket } from '../shared/selectedTicket';
 import type { Task, User } from '../shared/types';
 
@@ -21,6 +22,7 @@ export default function TaskCard({
 }: Props) {
   const { t } = useTranslation();
   const isSelected = useIsSelectedTicket(task.id);
+  const { canWrite } = useAccess();
   const {
     attributes,
     listeners,
@@ -28,7 +30,7 @@ export default function TaskCard({
     transform,
     transition,
     isDragging,
-  } = useSortable({ id: task.id });
+  } = useSortable({ id: task.id, disabled: !canWrite });
 
   const style = {
     transform: CSS.Transform.toString(transform),
@@ -60,9 +62,8 @@ export default function TaskCard({
     <div
       ref={setNodeRef}
       style={style}
-      {...attributes}
-      {...listeners}
-      className={`group/card relative mb-2 cursor-grab rounded-md border bg-card shadow-[0_2px_6px_rgba(0,0,0,0.08)]${isSelected ? ' ring-2 ring-primary' : ''}`}
+      {...(canWrite ? { ...attributes, ...listeners } : {})}
+      className={`group/card relative mb-2 rounded-md border bg-card shadow-[0_2px_6px_rgba(0,0,0,0.08)]${canWrite ? ' cursor-grab' : ''}${isSelected ? ' ring-2 ring-primary' : ''}`}
       aria-current={isSelected || undefined}
     >
       <TaskCardBody
@@ -81,18 +82,20 @@ export default function TaskCard({
           </button>
         }
       />
-      <button
-        type="button"
-        aria-label={t('action.editTitle')}
-        onClick={(e) => {
-          e.stopPropagation();
-          onOpenModalAsEdit(task.story_id, task.id);
-        }}
-        onPointerDown={(e) => e.stopPropagation()}
-        className="absolute top-2 right-2 cursor-pointer opacity-0 transition-opacity group-hover/card:opacity-40 hover:!opacity-100 focus-visible:opacity-100"
-      >
-        <Pencil size={14} />
-      </button>
+      {canWrite && (
+        <button
+          type="button"
+          aria-label={t('action.editTitle')}
+          onClick={(e) => {
+            e.stopPropagation();
+            onOpenModalAsEdit(task.story_id, task.id);
+          }}
+          onPointerDown={(e) => e.stopPropagation()}
+          className="absolute top-2 right-2 cursor-pointer opacity-0 transition-opacity group-hover/card:opacity-40 hover:!opacity-100 focus-visible:opacity-100"
+        >
+          <Pencil size={14} />
+        </button>
+      )}
     </div>
   );
 }

@@ -118,6 +118,8 @@
     }
   },
   "message": {
+    "readOnly": "You are viewing this project as a viewer. It is read-only.",
+    "noDescription": "No description.",
     "closeSprintTitle": "Close {{title}}?",
     "closeSprintDescription_one": "{{count}} story is not done. It stays in {{title}} after the sprint is closed.",
     "closeSprintDescription_other": "{{count}} stories are not done. They stay in {{title}} after the sprint is closed.",

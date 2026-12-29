@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useAccess } from '../access';
 import type { Story, TicketCategory, TicketStatus, User } from '../types';
 import PointInput from './PointInput';
 import SidebarCombobox from './SidebarCombobox';
@@ -42,6 +43,13 @@ export default function TicketFields({
   tagSection: ReactNode;
 }) {
   const { t } = useTranslation();
+  const { canWrite } = useAccess();
+  // メンバーの一覧が取れない人にも、いまの担当者は出す
+  const current = ticket?.assignee;
+  const people =
+    current && !assignees.some((u) => u.id === current.id)
+      ? [...assignees, current]
+      : assignees;
   const isNew = ticketId === null;
   const storyTicket =
     ticketType === 'stories' ? (ticket as Story | undefined) : null;
@@ -53,7 +61,7 @@ export default function TicketFields({
       }
       options={[
         { value: '', label: t('title.unassigned') },
-        ...assignees.map((u) => ({
+        ...people.map((u) => ({
           value: u.id.toString(),
           label: u.username,
           image: u.image ?? undefined,
@@ -94,11 +102,13 @@ export default function TicketFields({
   );
 
   return (
-    <div
+    // 閲覧者には、項目を選べないようにまとめて無効にする
+    <fieldset
+      disabled={!canWrite}
       className={
         layout === 'column'
           ? 'w-44 shrink-0 space-y-2.5 rounded-[10px] bg-muted/30 p-3 text-sm'
-          : `grid ${layout === 'grid' ? 'grid-cols-2' : 'grid-cols-1'} items-start gap-2.5 rounded-[10px] bg-muted/30 p-3`
+          : `grid ${layout === 'grid' ? 'grid-cols-2' : 'grid-cols-1'} items-start gap-2.5 rounded-[10px] bg-muted/30 p-3 disabled:[&_button]:cursor-default disabled:[&_button_svg]:hidden`
       }
     >
       {/* Category (story only) */}
@@ -150,6 +160,6 @@ export default function TicketFields({
       )}
       {/* Tags */}
       {!isNew && <div className="col-span-full">{tagSection}</div>}
-    </div>
+    </fieldset>
   );
 }

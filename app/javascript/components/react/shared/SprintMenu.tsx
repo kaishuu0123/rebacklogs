@@ -20,6 +20,7 @@ import {
   DropdownMenuTrigger,
 } from '~/components/ui/dropdown-menu';
 import api from '~/lib/api';
+import { useAccess } from './access';
 import type { Sprint, TicketStatus } from './types';
 
 interface Props {
@@ -37,6 +38,7 @@ export default function SprintMenu({
   onChanged,
 }: Props) {
   const { t } = useTranslation();
+  const { canWrite } = useAccess();
   const [confirmReopen, setConfirmReopen] = useState(false);
   const [confirmClose, setConfirmClose] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -120,21 +122,25 @@ export default function SprintMenu({
             </dt>
             <dd className="text-right font-medium">{totalPoints.toFixed(1)}</dd>
           </dl>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem onClick={onEdit}>
-            <Pencil size={14} />
-            {t('action.editSprint')}
-          </DropdownMenuItem>
-          {sprint.closed ? (
-            <DropdownMenuItem onClick={() => setConfirmReopen(true)}>
-              <DoorOpen size={14} />
-              {t('action.openSprint')}
-            </DropdownMenuItem>
-          ) : (
-            <DropdownMenuItem onClick={requestClose}>
-              <CalendarCheck size={14} />
-              {t('action.closeSprint')}
-            </DropdownMenuItem>
+          {canWrite && (
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={onEdit}>
+                <Pencil size={14} />
+                {t('action.editSprint')}
+              </DropdownMenuItem>
+              {sprint.closed ? (
+                <DropdownMenuItem onClick={() => setConfirmReopen(true)}>
+                  <DoorOpen size={14} />
+                  {t('action.openSprint')}
+                </DropdownMenuItem>
+              ) : (
+                <DropdownMenuItem onClick={requestClose}>
+                  <CalendarCheck size={14} />
+                  {t('action.closeSprint')}
+                </DropdownMenuItem>
+              )}
+            </>
           )}
         </DropdownMenuContent>
       </DropdownMenu>

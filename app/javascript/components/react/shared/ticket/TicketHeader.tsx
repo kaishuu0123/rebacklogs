@@ -9,6 +9,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '~/components/ui/dropdown-menu';
+import { useAccess } from '../access';
 import type { Task } from '../types';
 import type { Ticket, TicketType } from './types';
 
@@ -31,6 +32,7 @@ export default function TicketHeader({
   trailing: ReactNode;
 }) {
   const { t } = useTranslation();
+  const { canWrite } = useAccess();
   const story =
     ticketType === 'tasks' ? (ticket as Task | undefined)?.story : undefined;
   const title = `${ticketNumber} ${ticket?.title}`;
@@ -106,13 +108,17 @@ export default function TicketHeader({
                   {t('ticket.title')} ({t('message.withStory')})
                 </DropdownMenuItem>
               )}
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
-                className="flex items-center gap-1 text-destructive focus:text-destructive cursor-pointer"
-                onClick={onDelete}
-              >
-                <Trash2 size={16} /> {t('action.delete')}
-              </DropdownMenuItem>
+              {canWrite && (
+                <>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    className="flex items-center gap-1 text-destructive focus:text-destructive cursor-pointer"
+                    onClick={onDelete}
+                  >
+                    <Trash2 size={16} /> {t('action.delete')}
+                  </DropdownMenuItem>
+                </>
+              )}
             </DropdownMenuContent>
           </DropdownMenu>
         )}

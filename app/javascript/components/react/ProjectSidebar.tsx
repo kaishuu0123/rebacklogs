@@ -34,7 +34,8 @@ type Project = {
   imageUrl: string;
   projectPath: string;
   closedSprintsPath: string;
-  settingsPath: string;
+  // 管理できないときは null
+  settingsPath: string | null;
 };
 
 type Props = {
@@ -188,23 +189,25 @@ export default function ProjectSidebar({
               </TooltipContent>
             </Tooltip>
 
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <a
-                  href={project.settingsPath}
-                  className={`flex h-9 w-9 items-center justify-center rounded-md ${
-                    isOnSettings
-                      ? 'bg-secondary text-secondary-foreground'
-                      : 'text-muted-foreground hover:bg-accent hover:text-foreground'
-                  }`}
-                >
-                  <WrenchIcon size={18} />
-                </a>
-              </TooltipTrigger>
-              <TooltipContent side="right">
-                {t('action.settings')}
-              </TooltipContent>
-            </Tooltip>
+            {project.settingsPath && (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <a
+                    href={project.settingsPath}
+                    className={`flex h-9 w-9 items-center justify-center rounded-md ${
+                      isOnSettings
+                        ? 'bg-secondary text-secondary-foreground'
+                        : 'text-muted-foreground hover:bg-accent hover:text-foreground'
+                    }`}
+                  >
+                    <WrenchIcon size={18} />
+                  </a>
+                </TooltipTrigger>
+                <TooltipContent side="right">
+                  {t('action.settings')}
+                </TooltipContent>
+              </Tooltip>
+            )}
           </nav>
         </div>
       </TooltipProvider>
@@ -306,17 +309,19 @@ export default function ProjectSidebar({
             </a>
           </Button>
 
-          <Button
-            variant={isOnSettings ? 'secondary' : 'ghost'}
-            size="sm"
-            className="justify-start"
-            asChild
-          >
-            <a href={project.settingsPath}>
-              <WrenchIcon size={16} />
-              {t('action.settings')}
-            </a>
-          </Button>
+          {project.settingsPath && (
+            <Button
+              variant={isOnSettings ? 'secondary' : 'ghost'}
+              size="sm"
+              className="justify-start"
+              asChild
+            >
+              <a href={project.settingsPath}>
+                <WrenchIcon size={16} />
+                {t('action.settings')}
+              </a>
+            </Button>
+          )}
         </nav>
       </div>
     </TooltipProvider>

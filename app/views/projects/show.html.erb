@@ -7,13 +7,8 @@
       isPublic: @project.is_public,
       initialTicket: @full_ticket || initial_ticket(@project),
       initialFull: @full_ticket.present?,
-      listPath: @list_path
+      listPath: @list_path,
+      access: project_access(@project)
     } %>
   </div>
 </div>
-
-<% if @project.is_public %>
-  <div class="fixed bottom-0 left-0 right-0 bg-yellow-50 border-t border-yellow-200 px-4 py-2 text-sm text-yellow-800">
-    <%= t('.public_project_message', default: 'This is a public project. Non-member users are only allowed to comment on tickets.') %>
-  </div>
-<% end %>

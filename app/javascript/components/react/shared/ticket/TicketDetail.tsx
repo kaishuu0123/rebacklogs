@@ -5,6 +5,7 @@ import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import api from '~/lib/api';
+import { useAccess } from '../access';
 import { showRejected } from '../RejectedNotice';
 import { ConflictError, latestGeneration, patchTicket } from '../ticketUpdate';
 import type {
@@ -89,6 +90,7 @@ export default function TicketDetail({
   onNewTask,
 }: Props) {
   const { t } = useTranslation();
+  const { canWrite } = useAccess();
   const queryClient = useQueryClient();
   const isNew = ticketId === null;
   const [tab, setTab] = useState<'comments' | 'history'>('comments');
@@ -540,13 +542,15 @@ export default function TicketDetail({
                 <span className="font-medium text-muted-foreground">
                   {t('title.relatedTasks')}
                 </span>
-                <button
-                  type="button"
-                  onClick={() => onNewTask?.(storyTicket.id)}
-                  className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-md px-2 hover:bg-accent"
-                >
-                  <Plus size={14} /> {t('action.addTask')}
-                </button>
+                {canWrite && (
+                  <button
+                    type="button"
+                    onClick={() => onNewTask?.(storyTicket.id)}
+                    className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-md px-2 hover:bg-accent"
+                  >
+                    <Plus size={14} /> {t('action.addTask')}
+                  </button>
+                )}
               </div>
               <ul
                 className={
