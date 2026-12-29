@@ -9,11 +9,6 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '~/components/ui/button';
 import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from '~/components/ui/collapsible';
-import {
   Popover,
   PopoverContent,
   PopoverTrigger,
@@ -49,6 +44,7 @@ type Props = {
 };
 
 const STORAGE_KEY = 'sidebar-collapsed';
+const VISIBLE_SPRINTS = 5;
 
 function readCollapsed(): boolean {
   try {
@@ -73,8 +69,9 @@ export default function ProjectSidebar({
 }: Props) {
   const { t } = useTranslation();
   const [collapsed, setCollapsed] = useState(readCollapsed);
-  const [kanbanOpen, setKanbanOpen] = useState(
-    sprints.some((s) => s.kanbanPath === currentPath),
+  // いま開いている Sprint が畳まれる位置にあるときは、最初から全部開く
+  const [showAllSprints, setShowAllSprints] = useState(() =>
+    sprints.slice(VISIBLE_SPRINTS).some((s) => s.kanbanPath === currentPath),
   );
 
   const toggle = (next: boolean) => {
@@ -84,6 +81,10 @@ export default function ProjectSidebar({
 
   const isActive = (path: string) => currentPath === path;
   const isOnSettings = currentPath === project.settingsPath;
+  const visibleSprints = showAllSprints
+    ? sprints
+    : sprints.slice(0, VISIBLE_SPRINTS);
+  const hiddenCount = sprints.length - visibleSprints.length;
 
   if (collapsed) {
     return (
@@ -260,44 +261,36 @@ export default function ProjectSidebar({
             </a>
           </Button>
 
-          <Collapsible open={kanbanOpen} onOpenChange={setKanbanOpen}>
-            <CollapsibleTrigger asChild>
+          <div className="my-1 flex flex-col gap-1">
+            <span className="px-3 py-1 text-xs text-muted-foreground">
+              {t('title.openingSprints')}
+            </span>
+            {visibleSprints.map((sprint) => (
+              <Button
+                key={sprint.id}
+                variant={isActive(sprint.kanbanPath) ? 'secondary' : 'ghost'}
+                size="sm"
+                className="shrink-0 justify-start"
+                asChild
+              >
+                <a href={sprint.kanbanPath}>
+                  <KanbanIcon size={16} />
+                  <span className="truncate">{sprint.title}</span>
+                </a>
+              </Button>
+            ))}
+            {hiddenCount > 0 && (
               <Button
                 variant="ghost"
                 size="sm"
-                className="w-full justify-between"
+                className="shrink-0 justify-between text-xs text-muted-foreground"
+                onClick={() => setShowAllSprints(true)}
               >
-                <span className="flex items-center gap-2">
-                  <KanbanIcon size={16} />
-                  {t('title.kanban')}
-                </span>
-                <ChevronRightIcon
-                  size={14}
-                  className={`text-muted-foreground transition-transform duration-200 ${kanbanOpen ? 'rotate-90' : ''}`}
-                />
+                {t('action.showAllSprints', { count: hiddenCount })}
+                <ChevronRightIcon size={14} />
               </Button>
-            </CollapsibleTrigger>
-            <CollapsibleContent>
-              <div className="ml-4 mt-1 flex flex-col gap-1">
-                <span className="text-xs text-muted-foreground px-3 py-1">
-                  {t('title.openingSprints')}:
-                </span>
-                {sprints.map((sprint) => (
-                  <Button
-                    key={sprint.id}
-                    variant={
-                      isActive(sprint.kanbanPath) ? 'secondary' : 'ghost'
-                    }
-                    size="sm"
-                    className="justify-start"
-                    asChild
-                  >
-                    <a href={sprint.kanbanPath}>{sprint.title}</a>
-                  </Button>
-                ))}
-              </div>
-            </CollapsibleContent>
-          </Collapsible>
+            )}
+          </div>
 
           <Button
             variant={
