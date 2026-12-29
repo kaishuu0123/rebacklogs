@@ -132,7 +132,7 @@ curl -H "Authorization: Bearer <トークン>" https://rebacklogs.example.com/ap
 | `PATCH /api/v1/tickets/:number` | 変える、Sprint に移す、並べ替える | `tickets:write` |
 | `POST /api/v1/tickets/:number/comments` | コメントする | `comments:write` |
 
-- 探すときの条件: `project` `type` `state`（指定がなければ `open`。ほかに `done` `all`） `status` `category` `assignee`（`me`、`none`、ユーザー名） `sprint`（どれにも入っていないものは `backlog`） `tag` `q` `page`
+- 探すときの条件: `project` `type` `state`（指定がなければ `all`。ほかに `open` `done`） `status` `category` `assignee`（`me`、`none`、ユーザー名） `sprint`（どれにも入っていないものは `backlog`） `tag` `q` `page`
 - `PATCH` には、チケットを読んだときの `generation_number` を付けてください。そのあとに別の人が変えていた場合は、保存せず、変わった内容と一緒に `409` を返します
 - エラーには、次に何をすればよいか（選べる値など）が入ります
 

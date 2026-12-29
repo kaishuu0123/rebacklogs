@@ -137,7 +137,7 @@ curl -H "Authorization: Bearer <token>" https://rebacklogs.example.com/api/v1/pr
 | `PATCH /api/v1/tickets/:number` | Change, move to a sprint, reorder | `tickets:write` |
 | `POST /api/v1/tickets/:number/comments` | Comment | `comments:write` |
 
-- Search parameters: `project` `type` `state` (`open` by default, `done`, `all`) `status` `category` `assignee` (`me`, `none`, a username) `sprint` (`backlog` for none) `tag` `q` `page`
+- Search parameters: `project` `type` `state` (`all` by default, `open`, `done`) `status` `category` `assignee` (`me`, `none`, a username) `sprint` (`backlog` for none) `tag` `q` `page`
 - Send `generation_number` (returned when you read a ticket) with a `PATCH`. If someone else changed the ticket since, the API saves nothing and returns `409` with the changes
 - Errors say what to do next, such as the values you can choose from
 
