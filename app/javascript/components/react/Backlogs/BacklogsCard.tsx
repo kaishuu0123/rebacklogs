@@ -52,7 +52,7 @@ export default function BacklogsCard({
     : stories;
 
   return (
-    <div className="rounded-md border bg-card shadow-sm text-sm">
+    <div className="rounded-md border bg-card shadow-card text-sm">
       <div className="flex items-center justify-between border-b px-3 py-2">
         <h3 className="font-semibold">{t('title.productBacklogs')}</h3>
         <div className="flex items-center gap-1">
