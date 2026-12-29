@@ -51,7 +51,7 @@
                      class="mt-0.5 h-4 w-4"
                      <%= @user.has_role?(role.to_sym) ? 'checked' : '' %>>
               <div>
-                <div class="text-sm font-medium"><%= role %></div>
+                <div class="text-sm font-medium"><%= t("role.name.#{role}") %></div>
                 <div class="text-xs text-muted-foreground"><%= t("role.description.#{role}") %></div>
               </div>
             </label>

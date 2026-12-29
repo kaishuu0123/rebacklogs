@@ -31,5 +31,5 @@ validates :resource_type,
 
 scopify
 
-ALL_ROLES = [:admin, :developer]
+ALL_ROLES = [:system_admin, :system_member]
 end

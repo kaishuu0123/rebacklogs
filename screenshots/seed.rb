@@ -21,8 +21,8 @@ if admin.new_record?
   admin.password_confirmation = "password"
   admin.skip_create_default_group = true
   admin.save!
-  admin.add_role(:admin)
-  admin.add_role(:developer)
+  admin.add_role(:system_admin)
+  admin.add_role(:system_member)
   puts "  Created user: admin"
 else
   puts "  User already exists: admin"
@@ -36,7 +36,7 @@ if kaishuu.new_record?
   kaishuu.password_confirmation = "password"
   kaishuu.skip_create_default_group = true
   kaishuu.save!
-  kaishuu.add_role(:developer)
+  kaishuu.add_role(:system_member)
   puts "  Created user: kaishuu0123"
 else
   puts "  User already exists: kaishuu0123"

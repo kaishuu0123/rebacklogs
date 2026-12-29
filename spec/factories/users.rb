@@ -28,6 +28,6 @@ FactoryBot.define do
   end
 
   factory :admin_user, parent: :user do
-    after(:create) { |u| u.add_role(:admin) }
+    after(:create) { |u| u.add_role(:system_admin) }
   end
 end

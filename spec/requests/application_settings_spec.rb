@@ -2,7 +2,7 @@ require 'rails_helper'
 
 RSpec.describe 'ApplicationSettings', type: :request do
   let(:user)  { create(:user) }
-  let(:admin) { create(:user).tap { |u| u.add_role(:admin) } }
+  let(:admin) { create(:user).tap { |u| u.add_role(:system_admin) } }
 
   describe 'GET /application_settings' do
     context 'admin ユーザー' do
