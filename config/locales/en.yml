@@ -72,6 +72,8 @@ en:
         title: User Managements
         current_image: Current Image
         role: Role
+  message:
+    cannot_delete_user_with_comments: Cannot delete a user who has comments.
   role:
     description:
       admin: Authority that allows all operations
