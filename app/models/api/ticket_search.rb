@@ -36,9 +36,9 @@ class Api::TicketSearch
     scope.where(type: types.fetch(filters[:type]) { raise Api::Error.unknown_value('type', filters[:type], types.keys) })
   end
 
-  # 指定がなければ、終わっていないものだけ。ステータスを指定したときは、絞らない
+  # 指定がなければ、終わったものも返す。画面と違い、API は何で絞っているかを見せられない
   def by_state(scope)
-    state = filters[:state] || (filters[:status] ? 'all' : 'open')
+    state = filters[:state] || 'all'
     raise Api::Error.unknown_value('state', state, STATES) unless STATES.include?(state)
     return scope if state == 'all'
 

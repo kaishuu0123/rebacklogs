@@ -96,9 +96,10 @@ RSpec.describe 'API v1: reading', type: :request do
       api('tickets', **filters)['tickets'].pluck('title')
     end
 
-    it 'leaves out finished ones unless asked' do
-      expect(titles).to contain_exactly('Sign in', 'Write the form')
-      expect(titles(state: 'all')).to include('Old work')
+    it 'includes finished ones unless asked to leave them out' do
+      expect(titles).to contain_exactly('Sign in', 'Write the form', 'Old work')
+      expect(titles(state: 'open')).to contain_exactly('Sign in', 'Write the form')
+      expect(titles(state: 'done')).to eq(['Old work'])
       expect(titles(status: 'done')).to eq(['Old work'])
       expect(titles(status: done.id)).to eq(['Old work'])
     end
@@ -107,7 +108,7 @@ RSpec.describe 'API v1: reading', type: :request do
       expect(titles(sprint: 'Sprint 1', type: 'task')).to eq(['Write the form'])
       expect(titles(assignee: 'me')).to eq(['Sign in'])
       expect(titles(q: 'form')).to eq(['Write the form'])
-      expect(titles(sprint: 'backlog', state: 'all')).to eq(['Old work'])
+      expect(titles(sprint: 'backlog')).to eq(['Old work'])
     end
 
     it 'answers a mistyped value with the choices' do
