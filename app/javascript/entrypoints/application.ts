@@ -26,6 +26,10 @@ import { applyDemoTheme, getDemoTheme } from '~/lib/theme-utils';
 
 Turbo.start();
 Turbo.session.drive = false;
+// Drive を切っているので、履歴の復元も Turbo に任せない。残すと、画面側で積んだ履歴
+// （?ticket= など）に戻ったときに、Turbo が古い画面の写しに差し替える
+// 型定義には stop がない
+(Turbo.session.history as unknown as { stop: () => void }).stop();
 
 document.addEventListener('DOMContentLoaded', () => {
   createIcons({

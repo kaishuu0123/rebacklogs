@@ -9,14 +9,23 @@ import {
 } from '~/components/ui/dialog';
 import TicketDetail, { type TicketDetailProps } from './ticket/TicketDetail';
 
-export default function TicketModal(props: TicketDetailProps) {
+export default function TicketModal(
+  props: TicketDetailProps & {
+    // ブラウザの戻るで閉じるときにも確認できるよう、呼び出し側と共有する
+    dirtyRef?: { current: boolean };
+  },
+) {
   const { open, onClose, ticketType, ticketId } = props;
   const { t } = useTranslation();
   const isNew = ticketId === null;
-  const dirtyRef = useRef(false);
-  const handleDirtyChange = useCallback((dirty: boolean) => {
-    dirtyRef.current = dirty;
-  }, []);
+  const ownDirtyRef = useRef(false);
+  const dirtyRef = props.dirtyRef ?? ownDirtyRef;
+  const handleDirtyChange = useCallback(
+    (dirty: boolean) => {
+      dirtyRef.current = dirty;
+    },
+    [dirtyRef],
+  );
 
   const handleClose = () => {
     if (dirtyRef.current && !window.confirm(t('message.confirmDiscardChanges')))

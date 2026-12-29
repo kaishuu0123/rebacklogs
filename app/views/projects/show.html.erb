@@ -4,7 +4,8 @@
     <%= turbo_mount "Backlogs", props: {
       projectId: @project.id.to_s,
       projectTitle: @project.title,
-      isPublic: @project.is_public
+      isPublic: @project.is_public,
+      initialTicket: initial_ticket(@project)
     } %>
   </div>
 </div>

@@ -39,6 +39,7 @@ import SyncIndicator from '../shared/SyncIndicator';
 import { formatSprintPeriod } from '../shared/sprintPeriod';
 import TicketModal from '../shared/TicketModal';
 import type { Story, Task, TicketStatus, User } from '../shared/types';
+import { type OpenTicket, useOpenTicket } from '../shared/useOpenTicket';
 import TaskCard from './TaskCard';
 
 const queryClient = new QueryClient();
@@ -55,6 +56,7 @@ interface Props {
   endDatetime: string | null;
   closed: boolean;
   isPublic: boolean;
+  initialTicket?: OpenTicket | null;
 }
 
 export default function Kanban(props: Props) {
@@ -75,16 +77,15 @@ function KanbanInner({
   endDatetime,
   closed,
   isPublic,
+  initialTicket,
 }: Props) {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const { lastReceivedAt, connectionStatus } = useProjectChannel(projectId);
   const [searchKeyword, setSearchKeyword] = useState('');
-  const [taskModalOpen, setTaskModalOpen] = useState(false);
+  const { ticket, openTicket, closeTicket, dirtyRef } =
+    useOpenTicket(initialTicket);
   const [taskModalAsEdit, setTaskModalAsEdit] = useState(false);
-  const [storyModalOpen, setStoryModalOpen] = useState(false);
-  const [selectedTaskId, setSelectedTaskId] = useState<number | null>(null);
-  const [selectedStoryId, setSelectedStoryId] = useState<number | null>(null);
   const [newTaskStoryId, setNewTaskStoryId] = useState<number | null>(null);
   const [activeTaskId, setActiveTaskId] = useState<number | null>(null);
   const [localStories, setLocalStories] = useState<Story[]>([]);
@@ -334,6 +335,14 @@ function KanbanInner({
     ? allTasks.find((t) => t.id === activeTaskId)
     : undefined;
 
+  const openById = (type: OpenTicket['type'], id: number) => {
+    const found = (
+      type === 'stories' ? stories : stories.flatMap((s) => s.tasks ?? [])
+    ).find((t) => t.id === id);
+    if (!found) return;
+    openTicket({ type, id, number: found.ticket_number_with_ticket_prefix });
+  };
+
   return (
     <div className="w-full text-sm">
       {/* Top bar */}
@@ -425,26 +434,15 @@ function KanbanInner({
                   projectId={projectId}
                   assignees={assignees}
                   onOpenTaskModal={(taskId) => {
-                    setSelectedTaskId(taskId);
-                    setNewTaskStoryId(null);
                     setTaskModalAsEdit(false);
-                    setTaskModalOpen(true);
+                    openById('tasks', taskId);
                   }}
                   onOpenTaskModalAsEdit={(taskId) => {
-                    setSelectedTaskId(taskId);
-                    setNewTaskStoryId(null);
                     setTaskModalAsEdit(true);
-                    setTaskModalOpen(true);
+                    openById('tasks', taskId);
                   }}
-                  onNewTask={(storyId) => {
-                    setSelectedTaskId(null);
-                    setNewTaskStoryId(storyId);
-                    setTaskModalOpen(true);
-                  }}
-                  onOpenStoryModal={(storyId) => {
-                    setSelectedStoryId(storyId);
-                    setStoryModalOpen(true);
-                  }}
+                  onNewTask={setNewTaskStoryId}
+                  onOpenStoryModal={(storyId) => openById('stories', storyId)}
                 />
               ))}
             </table>
@@ -510,15 +508,16 @@ function KanbanInner({
       />
 
       <TicketModal
-        open={taskModalOpen}
+        open={newTaskStoryId !== null || ticket?.type === 'tasks'}
         onClose={() => {
-          setTaskModalOpen(false);
-          setSelectedTaskId(null);
-          setNewTaskStoryId(null);
+          if (newTaskStoryId !== null) setNewTaskStoryId(null);
+          else closeTicket();
+          setTaskModalAsEdit(false);
         }}
+        dirtyRef={dirtyRef}
         projectId={projectId}
         ticketType="tasks"
-        ticketId={selectedTaskId}
+        ticketId={ticket?.type === 'tasks' ? ticket.id : null}
         storyId={newTaskStoryId}
         initialEdit={taskModalAsEdit}
         onSuccess={() =>
@@ -527,14 +526,12 @@ function KanbanInner({
       />
 
       <TicketModal
-        open={storyModalOpen}
-        onClose={() => {
-          setStoryModalOpen(false);
-          setSelectedStoryId(null);
-        }}
+        open={ticket?.type === 'stories'}
+        onClose={closeTicket}
+        dirtyRef={dirtyRef}
         projectId={projectId}
         ticketType="stories"
-        ticketId={selectedStoryId}
+        ticketId={ticket?.type === 'stories' ? ticket.id : null}
         onSuccess={() =>
           qc.invalidateQueries({ queryKey: ['kanban', projectId, sprintId] })
         }

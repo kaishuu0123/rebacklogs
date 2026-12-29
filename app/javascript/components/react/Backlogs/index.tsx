@@ -23,6 +23,7 @@ import api from '~/lib/api';
 import SyncIndicator from '../shared/SyncIndicator';
 import TicketModal from '../shared/TicketModal';
 import type { BacklogsData, Story } from '../shared/types';
+import { type OpenTicket, useOpenTicket } from '../shared/useOpenTicket';
 import BacklogsCard from './BacklogsCard';
 import SprintCard from './SprintCard';
 
@@ -32,6 +33,7 @@ interface Props {
   projectId: string;
   projectTitle: string;
   isPublic: boolean;
+  initialTicket?: OpenTicket | null;
 }
 
 export default function Backlogs(props: Props) {
@@ -46,14 +48,20 @@ export default function Backlogs(props: Props) {
 type Layout = 'DEFAULT' | 'HORIZONTAL';
 type LocalStory = Story & { localSprintId: number | null };
 
-function BacklogsInner({ projectId, projectTitle, isPublic }: Props) {
+function BacklogsInner({
+  projectId,
+  projectTitle,
+  isPublic,
+  initialTicket,
+}: Props) {
   const { t } = useTranslation();
   const { lastReceivedAt, connectionStatus } = useProjectChannel(projectId);
   const qc = useQueryClient();
   const [searchKeyword, setSearchKeyword] = useState('');
   const [layout, setLayout] = useState<Layout>('DEFAULT');
-  const [storyModalOpen, setStoryModalOpen] = useState(false);
-  const [selectedStoryId, setSelectedStoryId] = useState<number | null>(null);
+  const { ticket, openTicket, closeTicket, dirtyRef } =
+    useOpenTicket(initialTicket);
+  const [newStoryOpen, setNewStoryOpen] = useState(false);
   const [activeId, setActiveId] = useState<number | null>(null);
   const [dragWidth, setDragWidth] = useState<number | null>(null);
   const [localStories, setLocalStories] = useState<LocalStory[]>([]);
@@ -97,13 +105,17 @@ function BacklogsInner({ projectId, projectTitle, isPublic }: Props) {
   );
 
   const openStoryModal = (storyId: number) => {
-    setSelectedStoryId(storyId);
-    setStoryModalOpen(true);
+    const story = localStories.find((s) => s.id === storyId);
+    if (!story) return;
+    openTicket({
+      type: 'stories',
+      id: storyId,
+      number: story.ticket_number_with_ticket_prefix,
+    });
   };
 
   const openNewStory = (_sprintId: number | null = null) => {
-    setSelectedStoryId(null);
-    setStoryModalOpen(true);
+    setNewStoryOpen(true);
   };
 
   const handleDragOver = (event: DragOverEvent) => {
@@ -322,14 +334,15 @@ function BacklogsInner({ projectId, projectTitle, isPublic }: Props) {
         </DndContext>
 
         <TicketModal
-          open={storyModalOpen}
+          open={newStoryOpen || ticket !== null}
           onClose={() => {
-            setStoryModalOpen(false);
-            setSelectedStoryId(null);
+            if (newStoryOpen) setNewStoryOpen(false);
+            else closeTicket();
           }}
+          dirtyRef={dirtyRef}
           projectId={projectId}
-          ticketType="stories"
-          ticketId={selectedStoryId}
+          ticketType={ticket?.type ?? 'stories'}
+          ticketId={ticket?.id ?? null}
           onSuccess={() =>
             qc.invalidateQueries({ queryKey: ['sprints', projectId] })
           }

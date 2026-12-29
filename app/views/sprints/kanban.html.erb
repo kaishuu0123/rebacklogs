@@ -9,7 +9,8 @@
       startDatetime: @sprint.start_datetime,
       endDatetime: @sprint.end_datetime,
       closed: @sprint.closed,
-      isPublic: @sprint.project.is_public
+      isPublic: @sprint.project.is_public,
+      initialTicket: initial_ticket(@sprint.project)
     } %>
   </div>
 </div>
