@@ -80,6 +80,8 @@ Rails.application.routes.draw do
     post 'external_logins/saml/certificate', to: 'external_logins#regenerate_certificate'
     post 'external_logins/saml/metadata', to: 'external_logins#metadata', as: 'external_login_metadata'
     post 'external_logins/oidc/test', to: 'external_logins#test', as: 'external_login_test'
+    get 'external_logins/local', to: 'external_logins#edit_local', as: 'local_login'
+    patch 'external_logins/local', to: 'external_logins#update_local'
     resources :external_logins, only: [:index, :edit, :update], param: :kind
     resources :user_managements, only: [:index, :edit, :update, :destroy]
   end

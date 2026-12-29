@@ -29,7 +29,7 @@ class RegistrationsController < Devise::RegistrationsController
       return if @invitation
       return redirect_to_invalid_invitation if params[:invite].present?
 
-      redirect_to new_user_session_path, alert: t('message.invitation_required') if Setting.registration_method == 'invite'
+      redirect_to new_user_session_path, alert: t('message.invitation_required') if NewUserPolicy.local == 'none'
     end
 
     def redirect_to_invalid_invitation
@@ -40,7 +40,7 @@ class RegistrationsController < Devise::RegistrationsController
   def build_resource(hash = {})
     super
     # 招待した人は、承認を待たせない
-    resource.pending_approval = true if action_name == 'create' && Setting.registration_method == 'approval' && !@invitation
+    resource.pending_approval = true if action_name == 'create' && NewUserPolicy.local == 'approval' && !@invitation
   end
 
   def after_inactive_sign_up_path_for(_resource)

@@ -11,6 +11,19 @@ class ApplicationSettings::ExternalLoginsController < ApplicationController
   def edit
   end
 
+  def edit_local
+  end
+
+  # 環境変数で固定しているときは、画面の値を受け付けない
+  def update_local
+    policy = params[:new_user_policy]
+    raise ActionController::BadRequest unless NewUserPolicy::VALUES.include?(policy) && !NewUserPolicy.fixed('local')
+
+    Setting.local_new_user_policy = policy
+    redirect_to application_settings_external_logins_path,
+                notice: t('auth_connections.saved', name: t('auth_connections.local')), status: :see_other
+  end
+
   def update
     @connection.apply(params.require(:connection).permit(
         :enabled, :client_id, :client_secret, :new_user_policy, :link_by_email, :trust_unverified_email, *AuthConnection::SETTINGS

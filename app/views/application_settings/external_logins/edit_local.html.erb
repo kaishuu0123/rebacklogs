@@ -1,0 +1,26 @@
+<% fixed = NewUserPolicy.fixed('local') %>
+<div class="flex min-h-[calc(100vh-3.5rem)]">
+  <%= render 'application_settings/common/sidebar' %>
+
+  <div class="min-w-0 max-w-[55.5rem] flex-1 p-6 space-y-4">
+    <nav aria-label="<%= t('application_settings.external_logins.edit.breadcrumb') %>" class="text-sm">
+      <%= link_to t('application_settings.external_logins.index.title'), application_settings_external_logins_path, class: 'text-muted-foreground hover:text-foreground' %>
+      <span class="mx-1.5 text-muted-foreground">/</span>
+      <span aria-current="page"><%= t('auth_connections.local') %></span>
+    </nav>
+
+    <%= form_with url: application_settings_local_login_path, method: :patch, class: 'space-y-4' do %>
+      <h1 class="text-xl font-bold"><%= t('auth_connections.local') %></h1>
+
+      <%= render 'new_user_policy', method: 'local', name: 'new_user_policy', current: NewUserPolicy.local,
+                 descriptions: 'application_settings.external_logins.edit_local.descriptions' %>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <%= link_to t('application_settings.external_logins.edit.cancel'), application_settings_external_logins_path, class: 'inline-flex h-9 cursor-pointer items-center rounded-md border border-input bg-background px-3.5 text-sm font-medium hover:bg-accent hover:text-accent-foreground' %>
+        <% unless fixed %>
+          <%= submit_tag t('application_settings.external_logins.edit.save'), class: 'h-9 cursor-pointer rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90' %>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+</div>

@@ -5,7 +5,7 @@ RSpec.describe 'Invitations', type: :request do
 
   let!(:admin) { create(:admin_user) }
 
-  after { Setting.registration_method = 'open' }
+  after { Setting.local_new_user_policy = '' }
 
   def issue(days: 7)
     Invitation.issue!(days: days, created_by: admin)
@@ -20,7 +20,7 @@ RSpec.describe 'Invitations', type: :request do
   end
 
   context 'when only invited people can sign up' do
-    before { Setting.registration_method = 'invite' }
+    before { Setting.local_new_user_policy = 'none' }
 
     it 'is closed without a link' do
       get new_user_registration_path
@@ -60,7 +60,7 @@ RSpec.describe 'Invitations', type: :request do
   end
 
   it 'skips approval for invited people' do
-    Setting.registration_method = 'approval'
+    Setting.local_new_user_policy = 'approval'
 
     expect(sign_up(issue.token)).not_to be_pending_approval
   end

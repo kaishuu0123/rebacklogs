@@ -17,6 +17,24 @@
           </tr>
         </thead>
         <tbody>
+          <tr class="border-b">
+            <th scope="row" class="h-15 px-3 text-left font-medium"><%= t('auth_connections.local') %><span class="block text-xs font-normal text-muted-foreground"><%= t('.local_note') %></span></th>
+            <td class="px-3 whitespace-nowrap">
+              <span class="inline-flex items-center gap-1.5 text-green-800 dark:text-green-400">
+                <span class="size-2 rounded-full bg-green-600" aria-hidden="true"></span>
+                <%= t('.statuses.active') %>
+              </span>
+            </td>
+            <td class="px-3">
+              <%= t("application_settings.external_logins.edit.new_user_policies.#{NewUserPolicy.local}.name") %>
+              <% if NewUserPolicy.fixed('local') %><span class="block text-xs text-muted-foreground"><%= t('.fixed_by_environment') %></span><% end %>
+            </td>
+            <td class="px-3 text-muted-foreground">—</td>
+            <td class="px-3 text-right">
+              <%= link_to t('.settings'), application_settings_local_login_path,
+                    aria: { label: t('.settings_of', name: t('auth_connections.local')) }, class: 'inline-flex h-8 cursor-pointer items-center rounded-md border border-input bg-background px-3.5 text-sm font-medium hover:bg-accent hover:text-accent-foreground' %>
+            </td>
+          </tr>
           <% @connections.each do |connection| %>
             <tr class="border-b last:border-b-0">
               <th scope="row" class="h-15 px-3 text-left font-medium"><%= connection.name %><% if connection.idp? %><span class="block text-xs font-normal text-muted-foreground"><%= t('.idp_examples') %></span><% end %></th>
@@ -37,7 +55,10 @@
                 <td class="px-3 text-muted-foreground">—</td>
                 <td class="px-3 text-muted-foreground">—</td>
               <% else %>
-                <td class="px-3"><%= t("application_settings.external_logins.edit.new_user_policies.#{connection.policy}.name") %></td>
+                <td class="px-3">
+                  <%= t("application_settings.external_logins.edit.new_user_policies.#{connection.policy}.name") %>
+                  <% if connection.fixed_policy %><span class="block text-xs text-muted-foreground"><%= t('.fixed_by_environment') %></span><% end %>
+                </td>
                 <td class="px-3"><%= t("application_settings.external_logins.edit.link_#{connection.link_by_email? ? 'on' : 'off'}.name") %></td>
               <% end %>
               <td class="px-3 text-right">

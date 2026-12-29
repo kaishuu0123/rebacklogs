@@ -42,6 +42,7 @@ en:
     remove: Remove
     settings: Settings
   auth_connections:
+    local: Local account
     certificate_regenerated: "Regenerated the signing key and certificate. Register the new certificate in the provider."
     certificate_expires: "Certificate expires: %{date}"
     metadata:
@@ -74,18 +75,6 @@ en:
         site_settings: Site Settings
         theme_settings: Theme
         theme_description: Choose a color theme for the entire application.
-        registration: User registration
-        registration_lead: Choose how new people get in.
-        registration_methods:
-          open:
-            name: Open
-            description: Anyone can sign up and start right away. For trial servers.
-          approval:
-            name: Approval
-            description: People can sign up, but cannot sign in until an administrator approves them. No email is sent.
-          invite:
-            name: Invitation only
-            description: People can sign up only through an invitation link made by an administrator. No email is sent.
     external_logins:
       saml:
         sign_requests: "Sign the requests to the provider"
@@ -127,7 +116,9 @@ en:
         new_user_policy: New people
         link: Linking to existing users
         title: External login
-        lead: Ways to sign in besides a password. One connection per kind. Changes apply as soon as you save; no restart is needed.
+        local_note: Username and password
+        fixed_by_environment: Fixed by an environment variable
+        lead: Choose how people sign in and what happens to new people. You can set up one connection of each external kind. Changes take effect on save, without restarting the server.
         method: Method
         status: Status
         statuses:
@@ -143,6 +134,11 @@ en:
         site_url: URL of this site
         site_url_note: Used to build the callback URL given to the provider. When empty, the URL you are visiting is used.
         save: Save
+      edit_local:
+        descriptions:
+          create: Anyone can sign up and start right away. Suited to a trial server.
+          approval: People can sign up, but cannot sign in until an administrator approves them. No email is sent.
+          none: People can sign up only through an invitation link made by an administrator. No email is sent.
       edit:
         confirm_regenerate: "After regenerating, nobody can sign in until the new certificate is registered in the provider. Regenerate?"
         claim_lead_saml: "Only people whose response has this attribute and value get in. Groups are not synced."
@@ -167,13 +163,15 @@ en:
         new_user_policies:
           create:
             name: Create automatically
-            description: The account is created and usable right away. For an in-house provider.
           approval:
             name: Hold for approval
-            description: The account is created, but cannot be used until an administrator approves it.
           none:
             name: Do not create
-            description: Only invited people and people found by the linking below get in.
+        external_descriptions:
+          create: An account is created and can be used right away. Suited to a company IdP.
+          approval: An account is created, but it cannot be used until an administrator approves it.
+          none: Only people who were invited, or found by the linking below, can get in.
+        fixed_by_environment_html: "Fixed by an environment variable (%{key})."
         link: Linking to existing users
         link_lead: What happens when someone who already has an account signs in this way.
         link_off:

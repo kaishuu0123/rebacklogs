@@ -14,6 +14,13 @@ services:
       # - GOOGLE_OAUTH_SECRET=google_oauth_secret
       # - GITHUB_OAUTH_KEY=github_oauth_key
       # - GITHUB_OAUTH_SECRET=github_oauth_secret
+      # What happens to new people, per sign-in method: create / approval / none (invitation links still work).
+      # Setting one fixes it, and the admin screen cannot change it.
+      # - REBACKLOGS_NEW_USER_POLICY_LOCAL=none
+      # - REBACKLOGS_NEW_USER_POLICY_OIDC=create
+      # - REBACKLOGS_NEW_USER_POLICY_SAML=create
+      # - REBACKLOGS_NEW_USER_POLICY_GITHUB=none
+      # - REBACKLOGS_NEW_USER_POLICY_GOOGLE=none
     networks:
       - external_network
       - internal_network

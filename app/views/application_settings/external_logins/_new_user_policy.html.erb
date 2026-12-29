@@ -1,0 +1,20 @@
+<%# method: ログインの方法 / name: 送る名前 / current: いまの値 / descriptions: 説明の翻訳の場所 %>
+<% fixed = NewUserPolicy.fixed(method) %>
+<fieldset aria-labelledby="new-user-title" class="space-y-2 pt-2 text-sm" <%= 'disabled' if fixed %>>
+  <h2 id="new-user-title" class="text-base font-semibold"><%= t('application_settings.external_logins.edit.new_user_policy') %></h2>
+  <p class="text-muted-foreground"><%= t('application_settings.external_logins.edit.new_user_policy_lead') %></p>
+  <% if fixed %>
+    <p class="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2.5 text-blue-900 dark:border-blue-900 dark:bg-blue-950 dark:text-blue-200">
+      <%= t('application_settings.external_logins.edit.fixed_by_environment_html', key: tag.code(NewUserPolicy.environment_key(method))) %>
+    </p>
+  <% end %>
+  <% NewUserPolicy::VALUES.each do |policy| %>
+    <label class="flex cursor-pointer items-start gap-3 rounded-md border p-3 has-checked:border-primary has-checked:ring-1 has-checked:ring-primary has-disabled:cursor-default has-disabled:opacity-60">
+      <input type="radio" name="<%= name %>" value="<%= policy %>" class="mt-0.5 size-4 shrink-0 accent-primary" <%= 'checked' if current == policy %>>
+      <span>
+        <span class="block font-medium"><%= t("application_settings.external_logins.edit.new_user_policies.#{policy}.name") %></span>
+        <span class="block text-xs text-muted-foreground"><%= t("#{descriptions}.#{policy}") %></span>
+      </span>
+    </label>
+  <% end %>
+</fieldset>
