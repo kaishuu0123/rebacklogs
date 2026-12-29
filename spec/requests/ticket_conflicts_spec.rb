@@ -54,12 +54,6 @@ RSpec.describe 'Ticket conflicts', type: :request do
       expect(json['changed_by']).to eq(user.username)
     end
 
-    it 'タグも変えない' do
-      update_story(tags: [{ name: 'mine' }], generation_number: opened)
-
-      expect(story.reload.tags).to be_empty
-    end
-
     it '履歴から引けない版は、上書きせずに changes を null にする' do
       update_story(title: 'mine', generation_number: 999)
 

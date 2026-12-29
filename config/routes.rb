@@ -19,9 +19,18 @@ Rails.application.routes.draw do
 
     resources :stories, controller: :tickets, type: Story, constraints: { format: :json } do
       resources :comments
+      # タグは 1 件ずつ足し引きする(一覧を丸ごと送ると、同時に足した相手のぶんが消える)
+      member do
+        post 'tags', to: 'ticket_tags#create'
+        delete 'tags', to: 'ticket_tags#destroy'
+      end
     end
     resources :tasks, controller: :tickets, type: Task, constraints: { format: :json } do
       resources :comments
+      member do
+        post 'tags', to: 'ticket_tags#create'
+        delete 'tags', to: 'ticket_tags#destroy'
+      end
     end
     member do
       get 'closed_sprints'

@@ -250,10 +250,14 @@ export default function TicketDetail({
     onError: () => toast.error(t('message.failedToDelete')),
   });
 
-  // タグは版で比べないので、版を付けずに送る
+  // タグは 1 件ずつ足し引きする。版では比べない
   const updateTagsMutation = useMutation({
-    mutationFn: (data: object) =>
-      api.patch(`/projects/${projectId}/${ticketType}/${ticketId}`, data),
+    mutationFn: ({ name, remove }: { name: string; remove: boolean }) => {
+      const url = `/projects/${projectId}/${ticketType}/${ticketId}/tags`;
+      return remove
+        ? api.delete(url, { data: { name } })
+        : api.post(url, { name });
+    },
     onSuccess: () => invalidate(),
     onError: () => toast.error(t('message.failedToUpdate')),
   });
@@ -358,22 +362,15 @@ export default function TicketDetail({
     createMutation.mutate(payload);
   };
 
-  const saveTags = (nextTags: string[]) => {
-    if (isNew) return;
-    updateTagsMutation.mutate({ tags: nextTags.map((name) => ({ name })) });
-  };
-
   const handleRemoveTag = (name: string) => {
-    const nextTags = tags.filter((t) => t !== name);
-    setTags(nextTags);
-    saveTags(nextTags);
+    setTags(tags.filter((t) => t !== name));
+    if (!isNew) updateTagsMutation.mutate({ name, remove: true });
   };
 
   const handleAddTag = (name: string) => {
     if (!tags.some((t) => t.toLowerCase() === name.toLowerCase())) {
-      const nextTags = [...tags, name];
-      setTags(nextTags);
-      saveTags(nextTags);
+      setTags([...tags, name]);
+      if (!isNew) updateTagsMutation.mutate({ name, remove: false });
     }
     setTagInput('');
   };

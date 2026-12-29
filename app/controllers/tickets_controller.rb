@@ -48,7 +48,6 @@ class TicketsController < ApplicationController
       if outdated?
         conflict = conflict_payload
       else
-        replace_tags
         saved = @ticket.update(ticket_params.except(:tags, :project_id))
       end
     end
@@ -91,15 +90,6 @@ class TicketsController < ApplicationController
 
   def outdated?
     params[:generation_number].present? && params[:generation_number].to_i != @ticket.generation_number
-  end
-
-  def replace_tags
-    return unless ticket_params[:tags].instance_of?(Array)
-
-    @ticket.tag_tickets.destroy_all
-    ticket_params[:tags].each do |tag|
-      @ticket.tags << Tag.find_or_create_by!(name: tag[:name], project_id: @ticket.project_id)
-    end
   end
 
   # changes は、送られてきた版のあとに変わった項目。履歴から引けなければ null
