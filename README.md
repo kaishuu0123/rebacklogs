@@ -114,6 +114,54 @@ server {
 
 Without this, ActionCable will fail to upgrade the connection and real-time sync will not work.
 
+## API and MCP
+
+Scripts and AI tools can use Re:Backlogs with a **personal access token**. Create one from the user menu → *Access tokens*. A token never goes beyond your own permissions, and you choose its abilities, projects and expiry.
+
+### REST API
+
+```bash
+curl -H "Authorization: Bearer <token>" https://rebacklogs.example.com/api/v1/projects
+```
+
+| Method and path | What it does | Ability |
+|---|---|---|
+| `GET /api/v1/projects` | List projects | `projects:read` |
+| `GET /api/v1/projects/:prefix` | Statuses, categories, members, open sprints | `projects:read` |
+| `GET /api/v1/projects/:prefix/sprints` | Sprints (`?closed=true` for closed ones) | `projects:read` |
+| `GET /api/v1/sprints/:id` | Stories and progress of a sprint | `projects:read` `tickets:read` |
+| `GET /api/v1/tickets` | Search tickets | `tickets:read` |
+| `GET /api/v1/tickets/:number` | Description, comments, tasks | `tickets:read` |
+| `GET /api/v1/tickets/:number/history` | Who changed what | `tickets:read` |
+| `POST /api/v1/tickets` | Create a story (with tasks) or a task | `tickets:write` |
+| `PATCH /api/v1/tickets/:number` | Change, move to a sprint, reorder | `tickets:write` |
+| `POST /api/v1/tickets/:number/comments` | Comment | `comments:write` |
+
+- Search parameters: `project` `type` `state` (`open` by default, `done`, `all`) `status` `category` `assignee` (`me`, `none`, a username) `sprint` (`backlog` for none) `tag` `q` `page`
+- Send `generation_number` (returned when you read a ticket) with a `PATCH`. If someone else changed the ticket since, the API saves nothing and returns `409` with the changes
+- Errors say what to do next, such as the values you can choose from
+
+### MCP
+
+```bash
+claude mcp add --transport http rebacklogs https://rebacklogs.example.com/mcp \
+  --header "Authorization: Bearer <token>"
+```
+
+Reading tools: `list_projects` `get_project` `search_tickets` `get_ticket` `get_sprint` `get_ticket_history`. Writing tools: `create_ticket` `update_ticket` `add_comment`. There are no tools to delete, to change tickets in bulk, to close sprints, or to manage users and settings.
+
+### Behind Basic authentication
+
+If a proxy in front of Re:Backlogs asks for Basic authentication, the `Authorization` header is taken by it. Send the token in `X-Rebacklogs-Token` instead:
+
+```bash
+claude mcp add --transport http rebacklogs https://rebacklogs.example.com/mcp \
+  --header "Authorization: Basic $(printf '%s' 'user:password' | base64)" \
+  --header "X-Rebacklogs-Token: <token>"
+
+curl -u user:password -H "X-Rebacklogs-Token: <token>" https://rebacklogs.example.com/api/v1/projects
+```
+
 ## Upgrading
 
 ### PostgreSQL major version upgrade

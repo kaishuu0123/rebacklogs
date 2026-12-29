@@ -109,6 +109,54 @@ server {
 
 この設定がないと WebSocket への接続アップグレードが失敗し、リアルタイム同期が動作しません。
 
+## API と MCP
+
+スクリプトや AI の道具から、**アクセストークン**で Re:Backlogs を使えます。トークンは、ユーザーメニューの「アクセストークン」で作ります。できることは自分の権限を超えません。アビリティ、使えるプロジェクト、期限を選べます。
+
+### REST API
+
+```bash
+curl -H "Authorization: Bearer <トークン>" https://rebacklogs.example.com/api/v1/projects
+```
+
+| メソッドとパス | すること | アビリティ |
+|---|---|---|
+| `GET /api/v1/projects` | プロジェクトの一覧 | `projects:read` |
+| `GET /api/v1/projects/:prefix` | ステータス、カテゴリ、メンバー、進行中の Sprint | `projects:read` |
+| `GET /api/v1/projects/:prefix/sprints` | Sprint の一覧（`?closed=true` で閉じたもの） | `projects:read` |
+| `GET /api/v1/sprints/:id` | Sprint のストーリーと進み具合 | `projects:read` `tickets:read` |
+| `GET /api/v1/tickets` | チケットを探す | `tickets:read` |
+| `GET /api/v1/tickets/:number` | 説明、コメント、タスク | `tickets:read` |
+| `GET /api/v1/tickets/:number/history` | 変更履歴 | `tickets:read` |
+| `POST /api/v1/tickets` | ストーリー（タスクも一緒に）またはタスクを作る | `tickets:write` |
+| `PATCH /api/v1/tickets/:number` | 変える、Sprint に移す、並べ替える | `tickets:write` |
+| `POST /api/v1/tickets/:number/comments` | コメントする | `comments:write` |
+
+- 探すときの条件: `project` `type` `state`（指定がなければ `open`。ほかに `done` `all`） `status` `category` `assignee`（`me`、`none`、ユーザー名） `sprint`（どれにも入っていないものは `backlog`） `tag` `q` `page`
+- `PATCH` には、チケットを読んだときの `generation_number` を付けてください。そのあとに別の人が変えていた場合は、保存せず、変わった内容と一緒に `409` を返します
+- エラーには、次に何をすればよいか（選べる値など）が入ります
+
+### MCP
+
+```bash
+claude mcp add --transport http rebacklogs https://rebacklogs.example.com/mcp \
+  --header "Authorization: Bearer <トークン>"
+```
+
+読む道具は `list_projects` `get_project` `search_tickets` `get_ticket` `get_sprint` `get_ticket_history`、書く道具は `create_ticket` `update_ticket` `add_comment` です。消す、まとめて変える、Sprint を閉じる、ユーザーや設定を管理する道具はありません。
+
+### Basic 認証の裏で使う
+
+前段のプロキシで Basic 認証をかけていると、`Authorization` ヘッダーはそちらで使われます。トークンは `X-Rebacklogs-Token` で送ってください。
+
+```bash
+claude mcp add --transport http rebacklogs https://rebacklogs.example.com/mcp \
+  --header "Authorization: Basic $(printf '%s' 'ユーザー:パスワード' | base64)" \
+  --header "X-Rebacklogs-Token: <トークン>"
+
+curl -u ユーザー:パスワード -H "X-Rebacklogs-Token: <トークン>" https://rebacklogs.example.com/api/v1/projects
+```
+
 ## アップグレード
 
 ### PostgreSQL メジャーバージョンアップ
