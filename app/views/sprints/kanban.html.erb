@@ -10,7 +10,9 @@
       endDatetime: @sprint.end_datetime,
       closed: @sprint.closed,
       isPublic: @sprint.project.is_public,
-      initialTicket: initial_ticket(@sprint.project)
+      initialTicket: @full_ticket || initial_ticket(@sprint.project),
+      initialFull: @full_ticket.present?,
+      listPath: @list_path
     } %>
   </div>
 </div>

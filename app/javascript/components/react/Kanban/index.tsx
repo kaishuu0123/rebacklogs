@@ -62,6 +62,8 @@ interface Props {
   closed: boolean;
   isPublic: boolean;
   initialTicket?: OpenTicket | null;
+  initialFull?: boolean;
+  listPath?: string | null;
 }
 
 export default function Kanban(props: Props) {
@@ -83,13 +85,23 @@ function KanbanInner({
   closed,
   isPublic,
   initialTicket,
+  initialFull,
+  listPath,
 }: Props) {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const { lastReceivedAt, connectionStatus } = useProjectChannel(projectId);
   const [searchKeyword, setSearchKeyword] = useState('');
-  const { ticket, openTicket, closeTicket, dirtyRef } =
-    useOpenTicket(initialTicket);
+  const {
+    ticket,
+    full,
+    openTicket,
+    closeTicket,
+    expand,
+    shrink,
+    backToList,
+    dirtyRef,
+  } = useOpenTicket(initialTicket, { initialFull, listPath });
   const [editRequest, setEditRequest] = useState({ id: 0, count: 0 });
   const [newTaskStoryId, setNewTaskStoryId] = useState<number | null>(null);
   const [activeTaskId, setActiveTaskId] = useState<number | null>(null);
@@ -357,7 +369,9 @@ function KanbanInner({
   return (
     <SelectedTicketContext.Provider value={ticket?.id ?? null}>
       <div className="flex items-start">
-        <div className="min-w-0 flex-1 text-sm">
+        <div
+          className={`min-w-0 flex-1 text-sm ${ticket && full ? 'hidden' : ''}`}
+        >
           {/* Top bar */}
           <div className="sticky top-0 z-10 flex items-center gap-3 bg-background px-4 py-3">
             <div
@@ -562,6 +576,12 @@ function KanbanInner({
               closeTicket();
             }}
             onOpenTicket={openTicket}
+            full={full}
+            onExpand={expand}
+            onShrink={shrink}
+            onBack={backToList}
+            backLabel={t('action.backToSprint', { name: sprint.title })}
+            crumbs={[projectTitle, sprint.title]}
             projectId={projectId}
             dirtyRef={dirtyRef}
             editRequest={editRequest.id === ticket.id ? editRequest.count : 0}

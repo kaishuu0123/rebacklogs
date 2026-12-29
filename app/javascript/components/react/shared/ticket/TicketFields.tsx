@@ -28,8 +28,8 @@ export default function TicketFields({
   onPointSaved,
   tagSection,
 }: {
-  // grid はパネル（2 列）、column は新規作成のモーダル（右の 1 列）
-  layout: 'grid' | 'column';
+  // grid はパネル（2 列）、stack は全画面の右の欄、column は新規作成のモーダル
+  layout: 'grid' | 'stack' | 'column';
   projectId: string;
   ticketId: number | null;
   ticketType: TicketType;
@@ -100,16 +100,16 @@ export default function TicketFields({
   return (
     <div
       className={
-        layout === 'grid'
-          ? 'grid grid-cols-2 items-start gap-3 rounded-lg bg-muted/30 p-3'
-          : 'w-44 shrink-0 space-y-3 rounded-lg bg-muted/30 p-3 text-sm'
+        layout === 'column'
+          ? 'w-44 shrink-0 space-y-3 rounded-lg bg-muted/30 p-3 text-sm'
+          : `grid ${layout === 'grid' ? 'grid-cols-2' : 'grid-cols-1'} items-start gap-3 rounded-lg bg-muted/30 p-3`
       }
     >
       {/* Category (story only) */}
       {ticketType === 'stories' && (
         <SidebarCombobox
           label={t('ticket.category')}
-          badge={layout === 'grid'}
+          badge={layout !== 'column'}
           value={
             isNew
               ? newFields.categoryId
@@ -133,7 +133,7 @@ export default function TicketFields({
         />
       )}
 
-      {layout === 'grid' ? (
+      {layout !== 'column' ? (
         <>
           {statusField}
           {assigneeField}
@@ -156,7 +156,7 @@ export default function TicketFields({
         />
       )}
       {/* Tags */}
-      {!isNew && <div className="col-span-2">{tagSection}</div>}
+      {!isNew && <div className="col-span-full">{tagSection}</div>}
     </div>
   );
 }

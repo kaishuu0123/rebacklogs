@@ -19,5 +19,5 @@
 <%= turbo_mount "ProjectSidebar", props: {
   project: project_props,
   sprints: sprints_props,
-  currentPath: request.path
+  currentPath: @list_path || request.path
 } %>

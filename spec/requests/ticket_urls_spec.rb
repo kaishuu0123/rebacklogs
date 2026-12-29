@@ -22,25 +22,37 @@ RSpec.describe 'チケットの URL', type: :request do
   before { sign_in user }
 
   describe 'GET /:ticket_number' do
-    it 'ストーリーはバックログで開く' do
+    def props(name)
+      node = Nokogiri::HTML(response.body).at("[data-controller=\"turbo-mount-#{name}\"]")
+      JSON.parse(node["data-turbo-mount-#{name}-props-value"])
+    end
+
+    it 'ストーリーはバックログの上に全画面で開く' do
       get "/#{number(story)}"
 
-      expect(response).to redirect_to(project_path(project, ticket: number(story)))
+      expect(props('backlogs')).to include(
+        'initialFull' => true,
+        'listPath' => project_path(project),
+        'initialTicket' => { 'type' => 'stories', 'id' => story.id, 'number' => number(story) }
+      )
     end
 
-    it 'タスクは Sprint のカンバンで開く' do
+    it 'タスクは Sprint のカンバンの上に全画面で開く' do
       get "/#{number(task)}"
 
-      expect(response).to redirect_to(project_sprint_kanban_path(project, sprint, ticket: number(task)))
+      expect(props('kanban')).to include(
+        'initialFull' => true,
+        'listPath' => project_sprint_kanban_path(project, sprint),
+        'initialTicket' => include('type' => 'tasks', 'id' => task.id)
+      )
     end
 
-    it 'Sprint にないタスクは、親のストーリーを開いて知らせる' do
+    it 'Sprint にないタスクも、タスクそのものを開く' do
       story.update!(sprint: nil)
 
       get "/#{number(task)}"
 
-      expect(response).to redirect_to(project_path(project, ticket: number(story)))
-      expect(flash[:alert]).to include('not in Sprint')
+      expect(props('backlogs')['initialTicket']).to include('type' => 'tasks', 'id' => task.id)
     end
 
     it '権限がないと、存在しないチケットと同じ応答になる' do

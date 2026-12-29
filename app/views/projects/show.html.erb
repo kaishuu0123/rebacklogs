@@ -5,7 +5,9 @@
       projectId: @project.id.to_s,
       projectTitle: @project.title,
       isPublic: @project.is_public,
-      initialTicket: initial_ticket(@project)
+      initialTicket: @full_ticket || initial_ticket(@project),
+      initialFull: @full_ticket.present?,
+      listPath: @list_path
     } %>
   </div>
 </div>

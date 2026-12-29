@@ -1,6 +1,14 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { X } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { ChevronLeft, Maximize2, Minimize2, X } from 'lucide-react';
+import {
+  Fragment,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import { useTranslation } from 'react-i18next';
 import TicketModal from './TicketModal';
 import TicketDetail from './ticket/TicketDetail';
@@ -15,6 +23,13 @@ interface Props {
   // 増えるたびに編集の状態にする（カードの鉛筆）
   editRequest?: number;
   onSuccess?: () => void;
+  full: boolean;
+  onExpand: () => void;
+  onShrink: () => void;
+  onBack: () => void;
+  // 全画面の上に出す、戻る先とパンくず
+  backLabel: string;
+  crumbs: string[];
 }
 
 export default function TicketPanel({
@@ -25,6 +40,12 @@ export default function TicketPanel({
   dirtyRef,
   editRequest = 0,
   onSuccess,
+  full,
+  onExpand,
+  onShrink,
+  onBack,
+  backLabel,
+  crumbs,
 }: Props) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
@@ -69,7 +90,7 @@ export default function TicketPanel({
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       // メニューやポップオーバーを閉じる Esc は、そちらに任せる
-      if (e.key !== 'Escape' || e.defaultPrevented) return;
+      if (full || e.key !== 'Escape' || e.defaultPrevented) return;
       if (document.querySelector('[role="dialog"][data-state="open"]')) return;
       const active = document.activeElement;
       if (active === document.body || panelRef.current?.contains(active)) {
@@ -86,13 +107,18 @@ export default function TicketPanel({
       document.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('beforeunload', onBeforeUnload);
     };
-  }, [closeWithConfirm, dirtyRef]);
+  }, [closeWithConfirm, dirtyRef, full]);
 
   // ページの見出しが流れた分だけ伸ばし、いつも画面の下端まで届くようにする
   useEffect(() => {
     const fit = () => {
       const panel = panelRef.current;
       if (!panel) return;
+      // 全画面はページごと流す
+      if (full) {
+        panel.style.height = '';
+        return;
+      }
       const top = Math.max(0, panel.getBoundingClientRect().top);
       panel.style.height = `${window.innerHeight - top}px`;
     };
@@ -103,7 +129,16 @@ export default function TicketPanel({
       window.removeEventListener('scroll', fit);
       window.removeEventListener('resize', fit);
     };
-  }, []);
+  }, [full]);
+
+  // 全画面は上から見せ、戻したら一覧の元の位置にする
+  const listScrollRef = useRef(0);
+  useLayoutEffect(() => {
+    if (!full) return;
+    listScrollRef.current = window.scrollY;
+    window.scrollTo(0, 0);
+    return () => window.scrollTo(0, listScrollRef.current);
+  }, [full]);
 
   const typeLabel =
     ticket.type === 'stories' ? t('title.story') : t('title.task');
@@ -113,7 +148,11 @@ export default function TicketPanel({
       ref={panelRef}
       tabIndex={-1}
       aria-label={`${typeLabel} ${ticket.number}`}
-      className="sticky top-0 w-[460px] shrink-0 overflow-y-auto border-l bg-background text-sm focus:outline-none"
+      className={
+        full
+          ? 'min-w-0 flex-1 bg-background text-sm focus:outline-none'
+          : 'sticky top-0 w-[460px] shrink-0 overflow-y-auto border-l bg-background text-sm focus:outline-none'
+      }
     >
       <TicketDetail
         key={`${ticket.type}-${ticket.id}`}
@@ -127,15 +166,49 @@ export default function TicketPanel({
         onDirtyChange={handleDirtyChange}
         onOpenTicket={onOpenTicket}
         onNewTask={setNewTaskStoryId}
-        closeButton={
-          <button
-            type="button"
-            onClick={closeWithConfirm}
-            aria-label={t('action.close')}
-            className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-sm opacity-70 hover:opacity-100"
-          >
-            <X size={16} />
-          </button>
+        full={full}
+        leading={
+          full && (
+            <>
+              <button
+                type="button"
+                onClick={onBack}
+                className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-md border border-input px-3 text-foreground hover:bg-accent"
+              >
+                <ChevronLeft size={14} /> {backLabel}
+              </button>
+              <nav className="flex min-w-0 items-center gap-2 text-muted-foreground">
+                {crumbs.map((crumb) => (
+                  <Fragment key={crumb}>
+                    <span className="truncate">{crumb}</span>
+                    <span className="text-muted-foreground/40">/</span>
+                  </Fragment>
+                ))}
+                <span className="shrink-0 text-foreground">
+                  {ticket.number}
+                </span>
+              </nav>
+            </>
+          )
+        }
+        trailing={
+          full ? (
+            <HeaderButton label={t('action.backToPanel')} onClick={onShrink}>
+              <Minimize2 size={16} />
+            </HeaderButton>
+          ) : (
+            <>
+              <HeaderButton label={t('action.fullScreen')} onClick={onExpand}>
+                <Maximize2 size={16} />
+              </HeaderButton>
+              <HeaderButton
+                label={t('action.close')}
+                onClick={closeWithConfirm}
+              >
+                <X size={16} />
+              </HeaderButton>
+            </>
+          )
         }
       />
       <TicketModal
@@ -152,5 +225,27 @@ export default function TicketPanel({
         }}
       />
     </aside>
+  );
+}
+
+function HeaderButton({
+  label,
+  onClick,
+  children,
+}: {
+  label: string;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+      title={label}
+      className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-sm opacity-70 hover:opacity-100"
+    >
+      {children}
+    </button>
   );
 }

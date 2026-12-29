@@ -22,6 +22,8 @@ const queryClient = new QueryClient();
 interface Props {
   projectId: string;
   initialTicket?: OpenTicket | null;
+  initialFull?: boolean;
+  listPath?: string | null;
 }
 
 export default function ClosedSprints(props: Props) {
@@ -33,10 +35,23 @@ export default function ClosedSprints(props: Props) {
   );
 }
 
-function ClosedSprintsInner({ projectId, initialTicket }: Props) {
+function ClosedSprintsInner({
+  projectId,
+  initialTicket,
+  initialFull,
+  listPath,
+}: Props) {
   const { t } = useTranslation();
-  const { ticket, openTicket, closeTicket, dirtyRef } =
-    useOpenTicket(initialTicket);
+  const {
+    ticket,
+    full,
+    openTicket,
+    closeTicket,
+    expand,
+    shrink,
+    backToList,
+    dirtyRef,
+  } = useOpenTicket(initialTicket, { initialFull, listPath });
 
   const { data } = useQuery<BacklogsData>({
     queryKey: ['closedSprints', projectId],
@@ -63,7 +78,9 @@ function ClosedSprintsInner({ projectId, initialTicket }: Props) {
   return (
     <SelectedTicketContext.Provider value={ticket?.id ?? null}>
       <div className="flex items-start">
-        <div className="@container min-w-0 flex-1 px-4 mt-3 text-sm">
+        <div
+          className={`@container min-w-0 flex-1 px-4 mt-3 text-sm ${ticket && full ? 'hidden' : ''}`}
+        >
           {sprints.length === 0 ? (
             <div className="mx-auto mt-8 flex max-w-md items-center justify-center rounded-xl border border-dashed bg-muted/20 p-8 text-muted-foreground">
               {t('message.noClosedSprints')}
@@ -86,6 +103,12 @@ function ClosedSprintsInner({ projectId, initialTicket }: Props) {
             ticket={ticket}
             onClose={closeTicket}
             onOpenTicket={openTicket}
+            full={full}
+            onExpand={expand}
+            onShrink={shrink}
+            onBack={backToList}
+            backLabel={t('action.backToClosedSprints')}
+            crumbs={[t('title.closedSprints')]}
             projectId={projectId}
             dirtyRef={dirtyRef}
           />

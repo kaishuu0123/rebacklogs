@@ -33,7 +33,12 @@
     "actions": "Actions",
     "copyToClipboard": "Copy to Clipboard",
     "copiedToClipboard": "Copied to Clipboard",
-    "cannotCopiedToClipboard": "Cannot copy to Clipboard"
+    "cannotCopiedToClipboard": "Cannot copy to Clipboard",
+    "fullScreen": "Open full screen",
+    "backToPanel": "Back to panel",
+    "backToBacklog": "Back to backlog",
+    "backToSprint": "Back to {{name}}",
+    "backToClosedSprints": "Back to closed sprints"
   },
   "title": {
     "relatedTasks": "Related Tasks",
@@ -55,7 +60,8 @@
     "backlogs": "Backlogs",
     "kanban": "Kanban",
     "openingSprints": "Opening Sprints",
-    "closedSprints": "Closed Sprints"
+    "closedSprints": "Closed Sprints",
+    "backlog": "Backlog"
   },
   "ticket": {
     "title": "Title",
