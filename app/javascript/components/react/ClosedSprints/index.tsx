@@ -2,20 +2,14 @@ import {
   QueryClient,
   QueryClientProvider,
   useQuery,
+  useQueryClient,
 } from '@tanstack/react-query';
-import { ChevronRight } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Toaster } from 'sonner';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from '~/components/ui/tooltip';
 import api from '~/lib/api';
 import { categoryBadgeStyle } from '../shared/colorUtils';
-import KanbanIcon from '../shared/KanbanIcon';
+import SprintHeader from '../shared/SprintHeader';
 import TicketModal from '../shared/TicketModal';
 import type { BacklogsData, Sprint, Story } from '../shared/types';
 
@@ -54,11 +48,6 @@ function ClosedSprintsInner({ projectId }: Props) {
     setStoryModalOpen(true);
   };
 
-  const formatDate = (d: string | null) => {
-    if (!d) return '';
-    return new Date(d).toLocaleDateString('en-ZA');
-  };
-
   return (
     <div className="w-full px-4 mt-3 text-sm">
       {sprints.length === 0 ? (
@@ -73,7 +62,6 @@ function ClosedSprintsInner({ projectId }: Props) {
               sprint={sprint}
               projectId={projectId}
               onOpenStory={openStoryModal}
-              formatDate={formatDate}
             />
           ))}
         </div>
@@ -97,50 +85,25 @@ function ClosedSprintCard({
   sprint,
   projectId,
   onOpenStory,
-  formatDate,
 }: {
   sprint: Sprint;
   projectId: string;
   onOpenStory: (id: number) => void;
-  formatDate: (d: string | null) => string;
 }) {
   const { t } = useTranslation();
-  const doneCount = sprint.stories.filter((s) => s.is_done).length;
-  const totalCount = sprint.stories.length;
-  const progressPct = totalCount > 0 ? (doneCount / totalCount) * 100 : 0;
-  const totalPoints = sprint.stories.reduce(
-    (acc, s) => acc + (s.point ?? 0),
-    0,
-  );
+  const queryClient = useQueryClient();
 
   return (
     <div className="rounded-md border bg-card shadow-card">
-      <div className="flex items-center justify-between border-b px-3 py-2">
-        <div>
-          <h3 className="text-sm font-semibold">{sprint.title}</h3>
-          {sprint.start_datetime && (
-            <p className="inline-flex items-center gap-0.5 text-sm text-muted-foreground">
-              {formatDate(sprint.start_datetime)}
-              <ChevronRight size={12} />
-              {formatDate(sprint.end_datetime)}
-            </p>
-          )}
-        </div>
-        <TooltipProvider delayDuration={300}>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <a
-                href={`/projects/${projectId}/sprints/${sprint.id}/kanban`}
-                aria-label={t('action.viewKanban')}
-                className="h-7 rounded px-2 text-sm text-foreground hover:bg-accent"
-              >
-                <KanbanIcon size={16} />
-              </a>
-            </TooltipTrigger>
-            <TooltipContent>{t('action.viewKanban')}</TooltipContent>
-          </Tooltip>
-        </TooltipProvider>
-      </div>
+      <SprintHeader
+        sprint={sprint}
+        projectId={projectId}
+        onChanged={() =>
+          queryClient.invalidateQueries({
+            queryKey: ['closedSprints', projectId],
+          })
+        }
+      />
 
       <ul className="divide-y">
         {sprint.stories.map((story) => (
@@ -152,23 +115,6 @@ function ClosedSprintCard({
           </li>
         )}
       </ul>
-
-      {sprint.stories.length > 0 && (
-        <div className="border-t bg-muted/20 px-3 py-2 text-sm">
-          <div className="flex items-center justify-between">
-            <span className="font-medium">
-              {doneCount} / {totalCount} ({Math.round(progressPct)}%)
-            </span>
-            <span className="font-medium">{totalPoints.toFixed(1)} pts</span>
-          </div>
-          <div className="mt-1.5 h-1 w-full rounded-full bg-muted">
-            <div
-              className="h-1 rounded-full bg-green-500"
-              style={{ width: `${progressPct}%` }}
-            />
-          </div>
-        </div>
-      )}
     </div>
   );
 }
