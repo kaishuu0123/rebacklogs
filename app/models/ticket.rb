@@ -4,6 +4,7 @@
 #
 #  id                         :bigint           not null, primary key
 #  body                       :text
+#  generation_number          :integer          default(0), not null
 #  is_done                    :boolean          default(FALSE)
 #  point                      :float
 #  sort_order                 :integer
@@ -40,7 +41,9 @@
 
 class Ticket < ApplicationRecord
   include RankedModel
-  has_paper_trail
+  # touch では履歴を作らない(中身のない行が増えるため)
+  has_paper_trail on: %i[create update destroy]
+  include GenerationNumbered
 
   belongs_to :project
   belongs_to :assignee, optional: true, class_name: 'User'
