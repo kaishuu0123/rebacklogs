@@ -35,6 +35,7 @@ ja:
     remove: 削除
     settings: 管理
   message:
+    project_title_mismatch: プロジェクト名が一致しません。
     user_updated: "ユーザーを更新しました。"
     user_destroyed: "ユーザーを削除しました。"
     unknown_role: "その権限はありません。"

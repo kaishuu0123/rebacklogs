@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import api from '~/lib/api';
+import DeleteProject from './DeleteProject';
 
 interface Project {
   id: number;
@@ -217,6 +218,8 @@ export default function GeneralSettings({ projectId }: Props) {
           </form>
         </div>
       </div>
+
+      {project && <DeleteProject projectId={projectId} title={project.title} />}
     </div>
   );
 }
