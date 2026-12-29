@@ -63,6 +63,16 @@ export function useProjectChannel(projectId: string) {
         },
         received(data: ProjectEvent) {
           setLastReceivedAt(new Date());
+          // 開いているパネルにも、一覧の側の変更を反映する
+          if (data.event !== 'comment_updated') {
+            debounceInvalidate(`tickets-${projectId}`, () =>
+              qc.invalidateQueries({
+                predicate: ({ queryKey }) =>
+                  (queryKey[0] === 'stories' || queryKey[0] === 'tasks') &&
+                  queryKey[2] === projectId,
+              }),
+            );
+          }
           switch (data.event) {
             case 'sprint_updated':
               debounceInvalidate(`sprints-${projectId}`, () =>

@@ -9,7 +9,11 @@ import { Toaster } from 'sonner';
 import api from '~/lib/api';
 import { categoryBadgeStyle } from '../shared/colorUtils';
 import SprintHeader from '../shared/SprintHeader';
-import TicketModal from '../shared/TicketModal';
+import {
+  SelectedTicketContext,
+  useIsSelectedTicket,
+} from '../shared/selectedTicket';
+import TicketPanel from '../shared/TicketPanel';
 import type { BacklogsData, Sprint, Story } from '../shared/types';
 import { type OpenTicket, useOpenTicket } from '../shared/useOpenTicket';
 
@@ -57,33 +61,37 @@ function ClosedSprintsInner({ projectId, initialTicket }: Props) {
   };
 
   return (
-    <div className="w-full px-4 mt-3 text-sm">
-      {sprints.length === 0 ? (
-        <div className="mx-auto mt-8 flex max-w-md items-center justify-center rounded-xl border border-dashed bg-muted/20 p-8 text-muted-foreground">
-          {t('message.noClosedSprints')}
+    <SelectedTicketContext.Provider value={ticket?.id ?? null}>
+      <div className="flex items-start">
+        <div className="@container min-w-0 flex-1 px-4 mt-3 text-sm">
+          {sprints.length === 0 ? (
+            <div className="mx-auto mt-8 flex max-w-md items-center justify-center rounded-xl border border-dashed bg-muted/20 p-8 text-muted-foreground">
+              {t('message.noClosedSprints')}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 items-start gap-4 @[35rem]:grid-cols-2">
+              {sprints.map((sprint) => (
+                <ClosedSprintCard
+                  key={sprint.id}
+                  sprint={sprint}
+                  projectId={projectId}
+                  onOpenStory={openStoryModal}
+                />
+              ))}
+            </div>
+          )}
         </div>
-      ) : (
-        <div className="grid grid-cols-2 gap-4">
-          {sprints.map((sprint) => (
-            <ClosedSprintCard
-              key={sprint.id}
-              sprint={sprint}
-              projectId={projectId}
-              onOpenStory={openStoryModal}
-            />
-          ))}
-        </div>
-      )}
-
-      <TicketModal
-        open={ticket !== null}
-        onClose={closeTicket}
-        dirtyRef={dirtyRef}
-        projectId={projectId}
-        ticketType={ticket?.type ?? 'stories'}
-        ticketId={ticket?.id ?? null}
-      />
-    </div>
+        {ticket && (
+          <TicketPanel
+            ticket={ticket}
+            onClose={closeTicket}
+            onOpenTicket={openTicket}
+            projectId={projectId}
+            dirtyRef={dirtyRef}
+          />
+        )}
+      </div>
+    </SelectedTicketContext.Provider>
   );
 }
 
@@ -133,10 +141,12 @@ function StoryRow({
   onOpen: (id: number) => void;
 }) {
   const catColor = story.project_ticket_category?.color ?? null;
+  const isSelected = useIsSelectedTicket(story.id);
 
   return (
     <li
-      className="flex items-center gap-2 px-3 py-2"
+      aria-current={isSelected || undefined}
+      className={`flex items-center gap-2 px-3 py-2${isSelected ? ' ring-2 ring-inset ring-primary' : ''}`}
       style={{ backgroundColor: catColor ?? undefined }}
     >
       <button

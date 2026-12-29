@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { Story, Task, TicketCategory, TicketStatus, User } from '../types';
+import type { Story, TicketCategory, TicketStatus, User } from '../types';
 import PointInput from './PointInput';
 import SidebarCombobox from './SidebarCombobox';
 import type { Ticket, TicketType } from './types';
@@ -12,6 +12,7 @@ export interface NewFields {
 }
 
 export default function TicketFields({
+  layout,
   projectId,
   ticketId,
   ticketType,
@@ -27,6 +28,8 @@ export default function TicketFields({
   onPointSaved,
   tagSection,
 }: {
+  // grid はパネル（2 列）、column は新規作成のモーダル（右の 1 列）
+  layout: 'grid' | 'column';
   projectId: string;
   ticketId: number | null;
   ticketType: TicketType;
@@ -46,30 +49,67 @@ export default function TicketFields({
   const isNew = ticketId === null;
   const storyTicket =
     ticketType === 'stories' ? (ticket as Story | undefined) : null;
-  const taskTicket =
-    ticketType === 'tasks' ? (ticket as Task | undefined) : null;
-  return (
-    <div className="w-44 shrink-0 space-y-3 rounded-lg bg-muted/30 p-3 text-sm">
-      {/* Story link (task only) */}
-      {!isNew && taskTicket?.story && (
-        <div className="space-y-1">
-          <p className="font-medium">{t('title.story')}:</p>
-          <a
-            href={`/${taskTicket.story.ticket_number_with_ticket_prefix}`}
-            className="block truncate rounded border-b border-border text-foreground hover:text-foreground"
-          >
-            <span className="mr-1 rounded border border-border bg-background px-1 font-mono text-sm text-foreground">
-              {taskTicket.story.ticket_number_with_ticket_prefix}
-            </span>
-            {taskTicket.story.title}
-          </a>
-        </div>
-      )}
+  const assigneeField = (
+    <SidebarCombobox
+      label={t('ticket.assignee')}
+      value={
+        isNew ? newFields.assigneeId : (ticket?.assignee_id?.toString() ?? '')
+      }
+      options={[
+        { value: '', label: t('title.unassigned') },
+        ...assignees.map((u) => ({
+          value: u.id.toString(),
+          label: u.username,
+          image: u.image ?? undefined,
+        })),
+      ]}
+      onChange={(val) =>
+        isNew
+          ? setNewAssigneeId(val)
+          : onUpdate({
+              assignee_id: val ? Number(val) : null,
+            })
+      }
+    />
+  );
+  const statusField = (
+    <SidebarCombobox
+      label={t('ticket.status')}
+      value={
+        isNew
+          ? newFields.statusId
+          : (ticket?.project_ticket_status_id?.toString() ?? '')
+      }
+      options={[
+        { value: '', label: '-' },
+        ...statuses.map((s) => ({
+          value: s.id.toString(),
+          label: s.title,
+        })),
+      ]}
+      onChange={(val) =>
+        isNew
+          ? setNewStatusId(val)
+          : onUpdate({
+              project_ticket_status_id: val ? Number(val) : null,
+            })
+      }
+    />
+  );
 
+  return (
+    <div
+      className={
+        layout === 'grid'
+          ? 'grid grid-cols-2 items-start gap-3 rounded-lg bg-muted/30 p-3'
+          : 'w-44 shrink-0 space-y-3 rounded-lg bg-muted/30 p-3 text-sm'
+      }
+    >
       {/* Category (story only) */}
       {ticketType === 'stories' && (
         <SidebarCombobox
           label={t('ticket.category')}
+          badge={layout === 'grid'}
           value={
             isNew
               ? newFields.categoryId
@@ -93,52 +133,17 @@ export default function TicketFields({
         />
       )}
 
-      {/* Assignee */}
-      <SidebarCombobox
-        label={t('ticket.assignee')}
-        value={
-          isNew ? newFields.assigneeId : (ticket?.assignee_id?.toString() ?? '')
-        }
-        options={[
-          { value: '', label: t('title.unassigned') },
-          ...assignees.map((u) => ({
-            value: u.id.toString(),
-            label: u.username,
-            image: u.image ?? undefined,
-          })),
-        ]}
-        onChange={(val) =>
-          isNew
-            ? setNewAssigneeId(val)
-            : onUpdate({
-                assignee_id: val ? Number(val) : null,
-              })
-        }
-      />
-
-      {/* Status */}
-      <SidebarCombobox
-        label={t('ticket.status')}
-        value={
-          isNew
-            ? newFields.statusId
-            : (ticket?.project_ticket_status_id?.toString() ?? '')
-        }
-        options={[
-          { value: '', label: '-' },
-          ...statuses.map((s) => ({
-            value: s.id.toString(),
-            label: s.title,
-          })),
-        ]}
-        onChange={(val) =>
-          isNew
-            ? setNewStatusId(val)
-            : onUpdate({
-                project_ticket_status_id: val ? Number(val) : null,
-              })
-        }
-      />
+      {layout === 'grid' ? (
+        <>
+          {statusField}
+          {assigneeField}
+        </>
+      ) : (
+        <>
+          {assigneeField}
+          {statusField}
+        </>
+      )}
 
       {/* Point (story only) */}
       {ticketType === 'stories' && !isNew && ticketId !== null && (
@@ -151,7 +156,7 @@ export default function TicketFields({
         />
       )}
       {/* Tags */}
-      {!isNew && tagSection}
+      {!isNew && <div className="col-span-2">{tagSection}</div>}
     </div>
   );
 }

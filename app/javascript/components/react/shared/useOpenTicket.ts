@@ -64,10 +64,37 @@ export function useOpenTicket(initial: OpenTicket | null | undefined) {
     return () => window.removeEventListener('popstate', onPopState);
   }, [t]);
 
-  const openTicket = useCallback((next: OpenTicket) => {
-    window.history.pushState({ ticket: next, pushed: true }, '', urlFor(next));
-    setTicket(next);
-  }, []);
+  // 開けたら true。未保存の入力を残したい場合は false
+  const openTicket = useCallback(
+    (next: OpenTicket) => {
+      const current = ticketRef.current;
+      if (current?.id === next.id) return true;
+      if (
+        dirtyRef.current &&
+        !window.confirm(t('message.confirmDiscardChanges'))
+      )
+        return false;
+      dirtyRef.current = false;
+      if (current) {
+        // 戻るで閉じられるように、開いている間は履歴を増やさない
+        window.history.replaceState(
+          { ...currentState(), ticket: next },
+          '',
+          urlFor(next),
+        );
+      } else {
+        window.history.pushState(
+          { ticket: next, pushed: true },
+          '',
+          urlFor(next),
+        );
+      }
+      ticketRef.current = next;
+      setTicket(next);
+      return true;
+    },
+    [t],
+  );
 
   const closeTicket = useCallback(() => {
     // history.back() は非同期なので、2 回呼ばれても 1 つだけ戻る

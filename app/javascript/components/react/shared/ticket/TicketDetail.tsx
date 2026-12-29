@@ -1,6 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Clock, MessageCircle } from 'lucide-react';
-import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { Clock, MessageCircle, Plus } from 'lucide-react';
+import {
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import api from '~/lib/api';
@@ -12,8 +18,10 @@ import type {
   TicketStatus,
   User,
 } from '../types';
+import type { OpenTicket } from '../useOpenTicket';
 import CommentsTab from './CommentsTab';
 import HistoryTab from './HistoryTab';
+import ParentStory from './ParentStory';
 import TicketFields from './TicketFields';
 import TicketForm from './TicketForm';
 import TicketHeader from './TicketHeader';
@@ -21,39 +29,47 @@ import TicketTags from './TicketTags';
 import TicketView from './TicketView';
 import type { Ticket, TicketType } from './types';
 
-export interface TicketDetailProps {
-  open: boolean;
-  onClose: () => void;
+interface Props {
   projectId: string;
   ticketType: TicketType;
-  ticketId: number | null;
+  ticketId: number | null; // null は新規作成
+  ticketNumber?: string;
   storyId?: number | null; // for new task
-  initialEdit?: boolean;
+  editRequest?: number;
+  onClose: () => void;
   onSuccess?: () => void;
+  // 閉じる操作は枠の側にあるので、未保存の入力があるかを知らせる
+  onDirtyChange: (dirty: boolean) => void;
+  closeButton?: ReactNode;
+  onOpenTicket?: (ticket: OpenTicket) => void;
+  onNewTask?: (storyId: number) => void;
 }
 
 export default function TicketDetail({
-  open,
-  onClose,
   projectId,
   ticketType,
   ticketId,
+  ticketNumber,
   storyId,
-  initialEdit,
+  editRequest = 0,
+  onClose,
   onSuccess,
   onDirtyChange,
   closeButton,
-}: TicketDetailProps & {
-  // 閉じる操作は枠の側にあるので、未保存の入力があるかを知らせる
-  onDirtyChange: (dirty: boolean) => void;
-  closeButton: ReactNode;
-}) {
+  onOpenTicket,
+  onNewTask,
+}: Props) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const isNew = ticketId === null;
   const [isEdit, setIsEdit] = useState(isNew);
   const [tab, setTab] = useState<'comments' | 'history'>('comments');
   const [form, setForm] = useState({ title: '', body: '' });
+  // 編集を始めたときの内容。ここから変わっていたら未保存
+  const [baseline, setBaseline] = useState({ title: '', body: '' });
+  const editingRef = useRef(isEdit);
+  editingRef.current = isEdit;
+  const loadedRef = useRef(false);
   const [tagInput, setTagInput] = useState('');
   const [tags, setTags] = useState<string[]>([]);
   const [commentBody, setCommentBody] = useState('');
@@ -62,29 +78,13 @@ export default function TicketDetail({
   const [newStatusId, setNewStatusId] = useState('');
   const titleRef = useRef<HTMLInputElement>(null);
 
-  // Reset state when modal opens
-  useEffect(() => {
-    if (open) {
-      setIsEdit(isNew || (initialEdit ?? false));
-      setTab('comments');
-      setCommentBody('');
-      if (isNew) {
-        setForm({ title: '', body: '' });
-        setTags([]);
-        setNewCategoryId('');
-        setNewAssigneeId('');
-        setNewStatusId('');
-      }
-    }
-  }, [open, isNew, initialEdit]);
-
-  const { data: ticket } = useQuery<Ticket>({
+  const { data: ticket, isError } = useQuery<Ticket>({
     queryKey: [ticketType, ticketId, projectId],
     queryFn: () =>
       api
         .get<Ticket>(`/projects/${projectId}/${ticketType}/${ticketId}`)
         .then((r) => r.data),
-    enabled: open && !isNew,
+    enabled: !isNew,
   });
 
   const isDirty =
@@ -99,16 +99,28 @@ export default function TicketDetail({
           newAssigneeId !== '' ||
           newStatusId !== ''
         );
-      return (
-        form.title !== (ticket?.title ?? '') ||
-        form.body !== (ticket?.body ?? '')
-      );
+      return form.title !== baseline.title || form.body !== baseline.body;
     })();
 
   useEffect(() => {
     onDirtyChange(isDirty);
     return () => onDirtyChange(false);
   }, [isDirty, onDirtyChange]);
+
+  const resetForm = useCallback((source: Ticket) => {
+    const next = { title: source.title, body: source.body ?? '' };
+    setForm(next);
+    setBaseline(next);
+  }, []);
+
+  const startEdit = () => {
+    if (ticket) resetForm(ticket);
+    setIsEdit(true);
+  };
+
+  useEffect(() => {
+    if (editRequest) setIsEdit(true);
+  }, [editRequest]);
 
   const handleCancelEdit = () => {
     if (isDirty && !window.confirm(t('message.confirmDiscardChanges'))) return;
@@ -118,11 +130,12 @@ export default function TicketDetail({
 
   // Sync form when ticket loads
   useEffect(() => {
-    if (ticket) {
-      setForm({ title: ticket.title, body: ticket.body ?? '' });
-      setTags(ticket.tags?.map((t) => t.name) ?? []);
-    }
-  }, [ticket]);
+    if (!ticket) return;
+    // 左の一覧を操作すると読み直しが起きるので、編集中の入力は上書きしない
+    if (!editingRef.current || !loadedRef.current) resetForm(ticket);
+    loadedRef.current = true;
+    setTags(ticket.tags?.map((t) => t.name) ?? []);
+  }, [ticket, resetForm]);
 
   // Focus title on edit
   useEffect(() => {
@@ -135,7 +148,6 @@ export default function TicketDetail({
     queryKey: ['assignees', projectId],
     queryFn: () =>
       api.get<User[]>(`/projects/${projectId}/users`).then((r) => r.data),
-    enabled: open,
   });
 
   const { data: statuses = [] } = useQuery<TicketStatus[]>({
@@ -144,7 +156,6 @@ export default function TicketDetail({
       api
         .get<TicketStatus[]>(`/projects/${projectId}/project_ticket_statuses`)
         .then((r) => r.data),
-    enabled: open,
   });
 
   const { data: categories = [] } = useQuery<TicketCategory[]>({
@@ -155,14 +166,14 @@ export default function TicketDetail({
           `/projects/${projectId}/project_ticket_categories`,
         )
         .then((r) => r.data),
-    enabled: open && ticketType === 'stories',
+    enabled: ticketType === 'stories',
   });
 
   const { data: availableTags = [] } = useQuery<Tag[]>({
     queryKey: ['projectTags', projectId],
     queryFn: () =>
       api.get<Tag[]>(`/projects/${projectId}/project_tags`).then((r) => r.data),
-    enabled: open && !isNew,
+    enabled: !isNew,
   });
 
   const invalidate = () => {
@@ -171,6 +182,7 @@ export default function TicketDetail({
     });
     queryClient.invalidateQueries({ queryKey: ['sprints', projectId] });
     queryClient.invalidateQueries({ queryKey: ['kanban', projectId] });
+    queryClient.invalidateQueries({ queryKey: ['closedSprints', projectId] });
     onSuccess?.();
   };
 
@@ -285,135 +297,195 @@ export default function TicketDetail({
   const displayTicket = isNew ? null : (ticket as Story | Task | undefined);
   const storyTicket =
     ticketType === 'stories' ? (displayTicket as Story | undefined) : null;
+  const taskTicket =
+    ticketType === 'tasks' ? (displayTicket as Task | undefined) : null;
+
+  const editForm = (
+    <TicketForm
+      form={form}
+      setForm={setForm}
+      titleRef={titleRef}
+      isNew={isNew}
+      isCreating={createMutation.isPending}
+      onSubmit={handleSubmit}
+      onCancel={handleCancelEdit}
+    />
+  );
+
+  const fields = (
+    <TicketFields
+      layout={isNew ? 'column' : 'grid'}
+      projectId={projectId}
+      ticketId={ticketId}
+      ticketType={ticketType}
+      ticket={displayTicket}
+      newFields={{
+        categoryId: newCategoryId,
+        assigneeId: newAssigneeId,
+        statusId: newStatusId,
+      }}
+      setNewCategoryId={setNewCategoryId}
+      setNewAssigneeId={setNewAssigneeId}
+      setNewStatusId={setNewStatusId}
+      categories={categories}
+      assignees={assignees}
+      statuses={statuses}
+      onUpdate={(data) => updateFieldMutation.mutate(data)}
+      onPointSaved={invalidate}
+      tagSection={
+        <TicketTags
+          tags={tags}
+          tagInput={tagInput}
+          setTagInput={setTagInput}
+          availableTags={availableTags}
+          onRemove={handleRemoveTag}
+          onAdd={handleAddTag}
+        />
+      }
+    />
+  );
+
+  if (isNew) {
+    return (
+      <div className="flex gap-4 min-w-0">
+        <div className="flex-1 min-w-0 space-y-4 text-sm">{editForm}</div>
+        {fields}
+      </div>
+    );
+  }
+
+  const header = (
+    <TicketHeader
+      ticket={displayTicket ?? undefined}
+      ticketType={ticketType}
+      ticketNumber={ticketNumber ?? ''}
+      isEdit={isEdit}
+      onEdit={startEdit}
+      onDelete={handleDelete}
+      closeButton={closeButton}
+    />
+  );
+
+  if (!displayTicket) {
+    return (
+      <>
+        {header}
+        {isError && (
+          <p className="p-4 text-muted-foreground">{t('message.notFound')}</p>
+        )}
+      </>
+    );
+  }
+
+  const parent = taskTicket?.story;
 
   return (
     <>
-      {/* Ticket number + category badge */}
-      {!isNew && displayTicket && (
-        <TicketHeader
-          ticket={displayTicket}
-          ticketType={ticketType}
-          isEdit={isEdit}
-          onEdit={() => setIsEdit(true)}
-          onDelete={handleDelete}
-          closeButton={closeButton}
-        />
-      )}
+      {header}
+      <div className="space-y-4 p-4">
+        {isEdit ? (
+          editForm
+        ) : (
+          <TicketView
+            ticket={displayTicket}
+            parent={
+              parent && (
+                <ParentStory
+                  story={parent}
+                  onOpen={() =>
+                    onOpenTicket?.({
+                      type: 'stories',
+                      id: parent.id,
+                      number: parent.ticket_number_with_ticket_prefix,
+                    })
+                  }
+                />
+              )
+            }
+          />
+        )}
 
-      <div className="flex gap-4 min-w-0">
-        {/* Main content */}
-        <div className="flex-1 min-w-0 space-y-4 text-sm">
-          {isEdit ? (
-            <TicketForm
-              form={form}
-              setForm={setForm}
-              titleRef={titleRef}
-              isNew={isNew}
-              isCreating={createMutation.isPending}
-              onSubmit={handleSubmit}
-              onCancel={handleCancelEdit}
-            />
-          ) : (
-            <TicketView
-              ticket={displayTicket ?? undefined}
-              ticketType={ticketType}
-            />
-          )}
-
-          {/* Related tasks (story only) */}
-          {!isNew && storyTicket?.tasks && storyTicket.tasks.length > 0 && (
-            <div className="space-y-1">
-              <hr />
-              <div className="py-2 font-medium text-muted-foreground">
+        {storyTicket && (
+          <div className="space-y-1">
+            <div className="flex items-center justify-between">
+              <span className="font-medium text-muted-foreground">
                 {t('title.relatedTasks')}
-              </div>
-              {storyTicket.tasks.map((task) => (
-                <div key={task.id} className="flex items-center gap-2">
-                  <span className="rounded border border-border bg-background px-1 py-0.5 font-mono text-foreground">
-                    {task.ticket_number_with_ticket_prefix}
-                  </span>
-                  <span>{task.title}</span>
-                  <span className="ml-auto text-muted-foreground">
-                    {task.project_ticket_status?.title}
-                  </span>
-                </div>
-              ))}
+              </span>
+              <button
+                type="button"
+                onClick={() => onNewTask?.(storyTicket.id)}
+                className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-md px-2 hover:bg-accent"
+              >
+                <Plus size={14} /> {t('action.addTask')}
+              </button>
             </div>
-          )}
+            {storyTicket.tasks?.map((task) => (
+              <div key={task.id} className="flex items-center gap-2">
+                <span className="shrink-0 rounded border border-border bg-background px-1 py-0.5 font-mono text-foreground">
+                  {task.ticket_number_with_ticket_prefix}
+                </span>
+                <span className="min-w-0 break-words">{task.title}</span>
+                <span className="ml-auto shrink-0 text-muted-foreground">
+                  {task.project_ticket_status?.title}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
 
-          {/* Tabs (comments + history) */}
-          {!isNew && (
-            <div>
-              <hr />
-              <div className="flex gap-2 border-b">
-                <button
-                  type="button"
-                  onClick={() => setTab('comments')}
-                  className={`inline-flex items-center gap-1 px-3 py-2 font-medium ${tab === 'comments' ? 'border-b-2 border-primary text-primary' : 'text-muted-foreground'}`}
-                >
-                  <MessageCircle size={16} /> {t('tab.comment')}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setTab('history')}
-                  className={`inline-flex items-center gap-1 px-3 py-2 text-sm font-medium ${tab === 'history' ? 'border-b-2 border-primary text-primary' : 'text-muted-foreground'}`}
-                >
-                  <Clock size={16} /> {t('tab.history')}
-                </button>
-              </div>
-              <div className="mt-3">
-                {tab === 'comments' && (
-                  <CommentsTab
-                    comments={displayTicket?.comments}
-                    commentBody={commentBody}
-                    setCommentBody={setCommentBody}
-                    onSubmit={() => {
-                      if (commentBody.trim()) {
-                        createCommentMutation.mutate(commentBody.trim());
-                      }
-                    }}
-                    onDelete={(id) => deleteCommentMutation.mutate(id)}
-                    isPending={createCommentMutation.isPending}
-                  />
-                )}
-                {tab === 'history' && (
-                  <HistoryTab histories={displayTicket?.histories} />
-                )}
-              </div>
-            </div>
-          )}
+        {fields}
+
+        {/* Tabs (comments + history) */}
+        <div>
+          <div className="flex gap-2 border-b">
+            <button
+              type="button"
+              onClick={() => setTab('comments')}
+              className={`inline-flex items-center gap-1 px-3 py-2 font-medium ${tab === 'comments' ? 'border-b-2 border-primary text-primary' : 'text-muted-foreground'}`}
+            >
+              <MessageCircle size={16} /> {t('tab.comment')}
+            </button>
+            <button
+              type="button"
+              onClick={() => setTab('history')}
+              className={`inline-flex items-center gap-1 px-3 py-2 text-sm font-medium ${tab === 'history' ? 'border-b-2 border-primary text-primary' : 'text-muted-foreground'}`}
+            >
+              <Clock size={16} /> {t('tab.history')}
+            </button>
+          </div>
+          <div className="mt-3">
+            {tab === 'comments' && (
+              <CommentsTab
+                comments={displayTicket?.comments}
+                commentBody={commentBody}
+                setCommentBody={setCommentBody}
+                onSubmit={() => {
+                  if (commentBody.trim()) {
+                    createCommentMutation.mutate(commentBody.trim());
+                  }
+                }}
+                onDelete={(id) => deleteCommentMutation.mutate(id)}
+                isPending={createCommentMutation.isPending}
+              />
+            )}
+            {tab === 'history' && (
+              <HistoryTab histories={displayTicket?.histories} />
+            )}
+          </div>
         </div>
 
-        {/* Sidebar */}
-        <TicketFields
-          projectId={projectId}
-          ticketId={ticketId}
-          ticketType={ticketType}
-          ticket={displayTicket}
-          newFields={{
-            categoryId: newCategoryId,
-            assigneeId: newAssigneeId,
-            statusId: newStatusId,
-          }}
-          setNewCategoryId={setNewCategoryId}
-          setNewAssigneeId={setNewAssigneeId}
-          setNewStatusId={setNewStatusId}
-          categories={categories}
-          assignees={assignees}
-          statuses={statuses}
-          onUpdate={(data) => updateFieldMutation.mutate(data)}
-          onPointSaved={invalidate}
-          tagSection={
-            <TicketTags
-              tags={tags}
-              tagInput={tagInput}
-              setTagInput={setTagInput}
-              availableTags={availableTags}
-              onRemove={handleRemoveTag}
-              onAdd={handleAddTag}
-            />
-          }
-        />
+        <div className="space-y-0.5 text-xs text-muted-foreground">
+          {displayTicket.created_user && (
+            <p>
+              {t('ticket.createdBy')} {displayTicket.created_user.username}
+            </p>
+          )}
+          {displayTicket.last_updated_user && (
+            <p>
+              {t('ticket.updatedBy')} {displayTicket.last_updated_user.username}
+            </p>
+          )}
+        </div>
       </div>
     </>
   );

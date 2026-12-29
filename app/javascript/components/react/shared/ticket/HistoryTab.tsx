@@ -27,18 +27,18 @@ export default function HistoryTab({ histories }: { histories?: History[] }) {
               {change.attribute === 'body' ? (
                 <div>
                   <p className="font-semibold">{change.attribute}</p>
-                  <pre className="rounded bg-destructive/10 p-2 text-sm">
+                  <pre className="rounded bg-destructive/10 p-2 text-sm whitespace-pre-wrap break-words">
                     {change.before}
                   </pre>
                   <div className="flex justify-center py-1">
                     <ArrowDown size={16} className="text-muted-foreground" />
                   </div>
-                  <pre className="rounded bg-green-50 p-2 text-sm">
+                  <pre className="rounded bg-green-50 p-2 text-sm whitespace-pre-wrap break-words">
                     {change.after}
                   </pre>
                 </div>
               ) : (
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2 break-all">
                   <span className="w-24 font-semibold">{change.attribute}</span>
                   <span className="rounded bg-destructive/10 px-1">
                     {change.before}
