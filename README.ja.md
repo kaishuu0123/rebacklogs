@@ -1,3 +1,7 @@
+<p align="center">
+  <img width="128" height="128" src="public/icon.png" alt="Re:Backlogs">
+</p>
+
 # Re:Backlogs
 
 Re:Backlogs は、Open Source なプロジェクト管理ツールです。

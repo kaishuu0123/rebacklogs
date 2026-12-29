@@ -1,10 +1,4 @@
-import {
-  LayoutListIcon,
-  LogOutIcon,
-  PaletteIcon,
-  SettingsIcon,
-  UserIcon,
-} from 'lucide-react';
+import { LogOutIcon, PaletteIcon, SettingsIcon, UserIcon } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '~/components/ui/button';
@@ -23,6 +17,7 @@ import {
 import { THEME_PREVIEWS } from '~/lib/theme-previews';
 import { getDemoTheme, setDemoTheme } from '~/lib/theme-utils';
 import { cn } from '~/lib/utils';
+import AppIcon from './shared/AppIcon';
 
 type CurrentUser = {
   username: string;
@@ -168,7 +163,7 @@ export default function Header({
           href={rootPath}
           className="flex items-center gap-2 font-bold tracking-tight"
         >
-          <LayoutListIcon size={18} />
+          <AppIcon />
           Re:Backlogs
         </a>
 

@@ -1,3 +1,12 @@
-<svg width="512" height="512" xmlns="http://www.w3.org/2000/svg">
-  <circle cx="256" cy="256" r="256" fill="red"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <rect width="60" height="60" rx="13" fill="#0a0a0a"/>
+  <rect x="8" y="8" width="12" height="12" rx="2" fill="#fff" opacity="0.62"/>
+  <rect x="24" y="8" width="12" height="12" rx="2" fill="#fff" opacity="0.47"/>
+  <rect x="40" y="8" width="12" height="12" rx="2" fill="#fff" opacity="0.32"/>
+  <rect x="8" y="24" width="12" height="12" rx="2" fill="#fff" opacity="0.8"/>
+  <rect x="24" y="24" width="12" height="12" rx="2" fill="#fff" opacity="0.62"/>
+  <rect x="40" y="24" width="12" height="12" rx="2" fill="#fff" opacity="0.47"/>
+  <rect x="8" y="40" width="12" height="12" rx="2" fill="#fff" opacity="1"/>
+  <rect x="24" y="40" width="12" height="12" rx="2" fill="#fff" opacity="0.8"/>
+  <rect x="40" y="40" width="12" height="12" rx="2" fill="#fff" opacity="0.62"/>
 </svg>
