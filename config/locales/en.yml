@@ -87,6 +87,9 @@ en:
         read: "Read"
         write: "Write"
     created:
+      usage: "How to use it"
+      token: "token"
+      basic_auth_html: "Behind Basic authentication, send %{header} instead of Authorization."
       title: "Created \"%{name}\""
       copy_now: "Copy it now. Once you leave this page, the token is never shown again."
       copy: "Copy"
