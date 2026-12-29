@@ -105,6 +105,9 @@
     }
   },
   "message": {
+    "closeSprintTitle": "Close {{title}}?",
+    "closeSprintDescription_one": "{{count}} story is not done. It stays in {{title}} after the sprint is closed.",
+    "closeSprintDescription_other": "{{count}} stories are not done. They stay in {{title}} after the sprint is closed.",
     "doneRatio": "{{done}} / {{total}} ({{percent}}%)",
     "sprintPeriod": "{{from}} – {{to}}",
     "reopenSprintTitle": "Reopen {{title}}?",
