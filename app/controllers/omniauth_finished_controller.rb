@@ -17,11 +17,20 @@ class OmniauthFinishedController < ApplicationController
     # @user.use_gravatar_icon(false)
     # @user.send_confirmation_instructions unless @user.confirmed?
     session.delete(:pending_oauth_user_id)
-    sign_in(@user, bypass: true)
-    redirect_to root_url, notice: t('devise.omniauth_callbacks.success', kind: @provider.capitalize)
+    finish
   end
 
   private
+
+  # 承認待ちの人はログインさせない
+  def finish
+    if @user.pending_approval?
+      redirect_to new_user_session_path, notice: t('devise.registrations.signed_up_but_pending_approval')
+    else
+      sign_in(@user, bypass: true)
+      redirect_to root_url, notice: t('devise.omniauth_callbacks.success', kind: AuthConnection::NAMES.fetch(@provider, @provider))
+    end
+  end
 
   def pending_signup_user_id
     session[:pending_oauth_user_id]

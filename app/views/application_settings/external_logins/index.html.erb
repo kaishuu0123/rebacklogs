@@ -11,6 +11,8 @@
           <tr class="border-b text-left">
             <th scope="col" class="h-9 px-3 font-medium"><%= t('.method') %></th>
             <th scope="col" class="h-9 px-3 font-medium"><%= t('.status') %></th>
+            <th scope="col" class="h-9 px-3 font-medium"><%= t('.new_user_policy') %></th>
+            <th scope="col" class="h-9 px-3 font-medium"><%= t('.link') %></th>
             <th scope="col" class="h-9 px-3"><span class="sr-only"><%= t('.settings') %></span></th>
           </tr>
         </thead>
@@ -28,6 +30,13 @@
                   <span class="ml-2 rounded-full border px-2 py-0.5 text-xs text-muted-foreground"><%= t('.from_environment') %></span>
                 <% end %>
               </td>
+              <% if status == :unset %>
+                <td class="px-3 text-muted-foreground">—</td>
+                <td class="px-3 text-muted-foreground">—</td>
+              <% else %>
+                <td class="px-3"><%= t("application_settings.external_logins.edit.new_user_policies.#{connection.policy}.name") %></td>
+                <td class="px-3"><%= t("application_settings.external_logins.edit.link_#{connection.link_by_email? ? 'on' : 'off'}.name") %></td>
+              <% end %>
               <td class="px-3 text-right">
                 <%= link_to (status == :unset ? t('.set_up') : t('.settings')), edit_application_settings_external_login_path(connection),
                       aria: { label: t('.settings_of', name: connection.name) }, class: 'inline-flex h-8 cursor-pointer items-center rounded-md border border-input bg-background px-3.5 text-sm font-medium hover:bg-accent hover:text-accent-foreground' %>

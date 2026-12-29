@@ -65,7 +65,42 @@
         <p class="sr-only" role="status" data-copy-status></p>
       </div>
 
-      <div class="flex justify-end gap-2 pt-2">
+        <fieldset aria-labelledby="new-user-title" class="space-y-2 pt-2 text-sm">
+          <h2 id="new-user-title" class="text-base font-semibold"><%= t('.new_user_policy') %></h2>
+          <p class="text-muted-foreground"><%= t('.new_user_policy_lead') %></p>
+          <% AuthConnection::NEW_USER_POLICIES.each do |policy| %>
+            <label class="flex cursor-pointer items-start gap-3 rounded-md border p-3 has-checked:border-primary has-checked:ring-1 has-checked:ring-primary">
+              <input type="radio" name="connection[new_user_policy]" value="<%= policy %>" class="mt-0.5 size-4 shrink-0 accent-primary" <%= 'checked' if @connection.policy == policy %>>
+              <span>
+                <span class="block font-medium"><%= t(".new_user_policies.#{policy}.name") %></span>
+                <span class="block text-xs text-muted-foreground"><%= t(".new_user_policies.#{policy}.description") %></span>
+              </span>
+            </label>
+          <% end %>
+        </fieldset>
+
+        <fieldset aria-labelledby="link-title" class="space-y-2 pt-2 text-sm">
+          <h2 id="link-title" class="text-base font-semibold"><%= t('.link') %></h2>
+          <p class="text-muted-foreground"><%= t('.link_lead') %></p>
+          <% { '0' => 'off', '1' => 'on' }.each do |value, key| %>
+            <label class="flex cursor-pointer items-start gap-3 rounded-md border p-3 has-checked:border-primary has-checked:ring-1 has-checked:ring-primary">
+              <input type="radio" name="connection[link_by_email]" value="<%= value %>" class="mt-0.5 size-4 shrink-0 accent-primary" <%= 'checked' if @connection.link_by_email? == (value == '1') %>>
+              <span>
+                <span class="block font-medium"><%= t(".link_#{key}.name") %></span>
+                <span class="block text-xs text-muted-foreground"><%= t(".link_#{key}.description") %></span>
+              </span>
+            </label>
+          <% end %>
+          <div class="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200">
+            <p><%= t('.link_warning') %></p>
+            <%# このサイトのアカウントのメールは確認していないので、先回りして作られることがある %>
+            <% if Setting.registration_method == 'open' %>
+              <p><%= t('.link_warning_open') %></p>
+            <% end %>
+          </div>
+        </fieldset>
+
+        <div class="flex justify-end gap-2 pt-2">
         <%= link_to t('.cancel'), application_settings_external_logins_path, class: 'inline-flex h-9 cursor-pointer items-center rounded-md border border-input bg-background px-3.5 text-sm font-medium hover:bg-accent hover:text-accent-foreground' %>
         <%= submit_tag t('.save'), class: 'h-9 cursor-pointer rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90' %>
       </div>

@@ -3,13 +3,15 @@
 #
 # Table name: auth_connections
 #
-#  id            :bigint           not null, primary key
-#  client_secret :text
-#  enabled       :boolean          default(TRUE), not null
-#  kind          :string           not null
-#  created_at    :datetime         not null
-#  updated_at    :datetime         not null
-#  client_id     :string
+#  id              :bigint           not null, primary key
+#  client_secret   :text
+#  enabled         :boolean          default(TRUE), not null
+#  kind            :string           not null
+#  link_by_email   :boolean          default(FALSE), not null
+#  new_user_policy :string
+#  created_at      :datetime         not null
+#  updated_at      :datetime         not null
+#  client_id       :string
 #
 # Indexes
 #
@@ -24,9 +26,13 @@ class AuthConnection < ApplicationRecord
     'google_oauth2' => %w[GOOGLE_OAUTH_KEY GOOGLE_OAUTH_SECRET]
   }.freeze
 
+  # 初めて来た人の扱い。自動で作る / 承認待ちにする / 作らない
+  NEW_USER_POLICIES = %w[create approval none].freeze
+
   encrypts :client_secret
 
   validates :kind, inclusion: { in: KINDS }, uniqueness: true
+  validates :new_user_policy, inclusion: { in: NEW_USER_POLICIES }, allow_nil: true
   validate :credentials_come_in_pairs
 
   # その種類の接続。まだ保存していなければ、空の 1 行
@@ -53,6 +59,11 @@ class AuthConnection < ApplicationRecord
     enabled? ? :active : :disabled
   end
 
+  # 環境変数だけで使っている接続は、これまでどおりアカウントを作る
+  def policy
+    new_user_policy || (source == :environment ? 'create' : 'none')
+  end
+
   # 管理画面の入力を反映する。ID を空にすると環境変数の値に戻り、
   # シークレットを空のままにすると、保存した値を残す
   def apply(input)
@@ -62,6 +73,8 @@ class AuthConnection < ApplicationRecord
 
     self.client_secret = secret if secret || id.nil?
     self.client_id = id
+    self.new_user_policy = input[:new_user_policy] if input.key?(:new_user_policy)
+    self.link_by_email = input[:link_by_email] == '1' if input.key?(:link_by_email)
   end
 
   # ログイン画面に出して、使える状態か

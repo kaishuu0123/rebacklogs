@@ -11,7 +11,7 @@ class ApplicationSettings::ExternalLoginsController < ApplicationController
   end
 
   def update
-    @connection.apply(params.require(:connection).permit(:enabled, :client_id, :client_secret))
+    @connection.apply(params.require(:connection).permit(:enabled, :client_id, :client_secret, :new_user_policy, :link_by_email))
 
     if @connection.save
       redirect_to application_settings_external_logins_path,

@@ -17,6 +17,9 @@ RSpec.describe OAuthService::GetOAuthUser do
     )
   end
 
+  # DB に値を入れた接続は、決めないと「作らない」になる
+  before { AuthConnection.create!(kind: 'github', client_id: 'id', client_secret: 'secret', new_user_policy: 'create') }
+
   describe 'はじめての外部アカウント' do
     context 'メールが届かないとき' do
       it '仮のメールでユーザーを作り、外部アカウントを紐づける' do
@@ -57,13 +60,63 @@ RSpec.describe OAuthService::GetOAuthUser do
     end
   end
 
-  # メールの一致による紐づけは、接続の設定と一緒に作る。それまでは紐づけない
-  it 'does not link to an existing user by email' do
-    existing = create(:user, email: 'same@example.com')
-  
-    user = described_class.call(auth_hash(email: 'same@example.com', flags: { verified: true }))
-  
-    expect(user).not_to eq(existing)
-    expect(user.email).to start_with(User::TEMP_EMAIL_PREFIX)
+  describe '確認されたメールが届くとき' do
+    it 'すぐに使えるアカウントを作る' do
+      user = described_class.call(auth_hash(email: 'new@example.com'))
+
+      expect(user.email).to eq('new@example.com')
+      expect(user.personal_group).to be_present
+    end
+
+    it '紐づけを切っていれば、同じメールの既存ユーザーには入れない' do
+      existing = create(:user, email: 'same@example.com')
+
+      user = described_class.call(auth_hash(email: 'same@example.com'))
+
+      expect(user).not_to eq(existing)
+      expect(user.email).to start_with(User::TEMP_EMAIL_PREFIX)
+    end
+
+    it '紐づけを入れていれば、大文字小文字を問わず、その人になる' do
+      AuthConnection.for('github').update!(link_by_email: true, new_user_policy: 'none')
+      existing = create(:user, email: 'same@example.com')
+
+      expect(described_class.call(auth_hash(email: 'Same@Example.com'))).to eq(existing)
+    end
+  end
+
+  describe '初めて来た人の扱い' do
+    it '承認待ちにする' do
+      AuthConnection.for('github').update!(new_user_policy: 'approval')
+
+      expect(described_class.call(auth_hash)).to be_pending_approval
+    end
+
+    it '作らないときは、何も残さない' do
+      AuthConnection.for('github').update!(new_user_policy: 'none')
+
+      expect do
+        expect { described_class.call(auth_hash) }.to raise_error(described_class::Refused)
+      end.not_to(change { [User.count, SocialProfile.count] })
+    end
+
+    it '招待リンクがあれば、作らない設定でも 1 人だけ作る' do
+      AuthConnection.for('github').update!(new_user_policy: 'none')
+      token = Invitation.issue!(days: 7, created_by: create(:admin_user)).token
+
+      user = described_class.call(auth_hash, invite_token: token)
+
+      expect(user).not_to be_pending_approval
+      expect { described_class.call(auth_hash(uid: '1002'), invite_token: token) }
+        .to raise_error(described_class::Refused)
+    end
+  end
+
+  it 'ユーザー名は、使える文字にして重ならないようにする' do
+    create(:user, username: 'Octo-Cat')
+
+    user = described_class.call(auth_hash(name: 'octo cat'))
+
+    expect(user.username).to eq('octo-cat-2')
   end
 end
