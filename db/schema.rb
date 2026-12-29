@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_29_000006) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_29_000012) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -40,6 +40,22 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_29_000006) do
     t.bigint "blob_id", null: false
     t.string "variation_digest", null: false
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
+  end
+
+  create_table "auth_connections", force: :cascade do |t|
+    t.string "kind", null: false
+    t.boolean "enabled", default: true, null: false
+    t.string "client_id"
+    t.text "client_secret"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "new_user_policy"
+    t.boolean "link_by_email", default: false, null: false
+    t.jsonb "settings", default: {}, null: false
+    t.boolean "trust_unverified_email", default: false, null: false
+    t.text "sp_certificate"
+    t.text "sp_private_key"
+    t.index ["kind"], name: "index_auth_connections_on_kind", unique: true
   end
 
   create_table "comments", force: :cascade do |t|
@@ -80,6 +96,19 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_29_000006) do
     t.datetime "updated_at", null: false
     t.bigint "personal_user_id"
     t.index ["personal_user_id"], name: "index_groups_on_personal_user_id", unique: true
+  end
+
+  create_table "invitations", force: :cascade do |t|
+    t.string "token_digest", null: false
+    t.datetime "expires_at", null: false
+    t.datetime "used_at"
+    t.bigint "created_by_id"
+    t.bigint "user_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_by_id"], name: "index_invitations_on_created_by_id"
+    t.index ["token_digest"], name: "index_invitations_on_token_digest", unique: true
+    t.index ["user_id"], name: "index_invitations_on_user_id"
   end
 
   create_table "master_ticket_categories", force: :cascade do |t|
@@ -137,6 +166,12 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_29_000006) do
     t.index ["name", "resource_type", "resource_id"], name: "index_roles_on_name_and_resource_type_and_resource_id"
     t.index ["name"], name: "index_roles_on_name"
     t.index ["resource_type", "resource_id"], name: "index_roles_on_resource_type_and_resource_id"
+  end
+
+  create_table "saml_messages", force: :cascade do |t|
+    t.string "key", null: false
+    t.datetime "expires_at", null: false
+    t.index ["key"], name: "index_saml_messages_on_key", unique: true
   end
 
   create_table "settings", force: :cascade do |t|
@@ -274,6 +309,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_29_000006) do
   add_foreign_key "group_users", "groups"
   add_foreign_key "group_users", "users"
   add_foreign_key "groups", "users", column: "personal_user_id"
+  add_foreign_key "invitations", "users", column: "created_by_id", on_delete: :nullify
+  add_foreign_key "invitations", "users", on_delete: :nullify
   add_foreign_key "project_ticket_statuses", "projects"
   add_foreign_key "social_profiles", "users"
   add_foreign_key "sprints", "projects"

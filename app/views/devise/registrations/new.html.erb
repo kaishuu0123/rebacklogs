@@ -21,27 +21,29 @@
           </div>
         <% end %>
 
+        <%= hidden_field_tag :invite, params[:invite] if @invitation %>
+
         <div class="space-y-2">
-          <%= f.label :username, t('activerecord.attributes.user.username', default: 'Username'), class: 'text-sm font-medium' %>
+          <%= f.label :username, t('activerecord.attributes.user.username', default: 'Username'), class: 'block text-sm font-medium' %>
           <%= f.text_field :username, autofocus: true, placeholder: t('.username_placeholder', default: 'Enter username'),
                 class: 'h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring' %>
         </div>
 
         <div class="space-y-2">
-          <%= f.label :email, t('activerecord.attributes.user.email', default: 'Email'), class: 'text-sm font-medium' %>
+          <%= f.label :email, t('activerecord.attributes.user.email', default: 'Email'), class: 'block text-sm font-medium' %>
           <%= f.email_field :email, placeholder: t('.email_placeholder', default: 'Enter email address'),
                 class: 'h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring' %>
         </div>
 
         <div class="space-y-2">
           <% min_len = @minimum_password_length ? " #{t('devise.shared.minimum_password_length', count: @minimum_password_length, default: "(#{@minimum_password_length} characters minimum)")}" : '' %>
-          <%= f.label :password, "#{t('activerecord.attributes.user.password', default: 'Password')}#{min_len}", class: 'text-sm font-medium' %>
+          <%= f.label :password, "#{t('activerecord.attributes.user.password', default: 'Password')}#{min_len}", class: 'block text-sm font-medium' %>
           <%= f.password_field :password, placeholder: t('.password_placeholder', default: 'Enter password'),
                 class: 'h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring' %>
         </div>
 
         <div class="space-y-2">
-          <%= f.label :password_confirmation, t('activerecord.attributes.user.password_confirmation', default: 'Confirm Password'), class: 'text-sm font-medium' %>
+          <%= f.label :password_confirmation, t('activerecord.attributes.user.password_confirmation', default: 'Confirm Password'), class: 'block text-sm font-medium' %>
           <%= f.password_field :password_confirmation, placeholder: t('.password_confirmation_placeholder', default: 'Re-enter password'),
                 class: 'h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring' %>
         </div>

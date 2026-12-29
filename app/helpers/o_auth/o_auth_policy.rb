@@ -6,6 +6,39 @@ module OAuth
                   :description, :other, :credentials, :raw_info
     end
 
+    # トークンは使わないので、持たない
+    class Oidc < OAuthPolicy::Base
+      def initialize(auth)
+        @provider    = auth['provider']
+        @uid         = auth['uid']
+        @name        = auth['info']['name']
+        @nickname    = auth['info']['nickname'].to_s
+        @email       = ''
+        @url         = ''
+        @image_url   = auth['info']['image']
+        @description = ''
+        @credentials = '{}'
+        @raw_info    = auth['extra']['raw_info'].to_json
+        freeze
+      end
+    end
+
+    class Saml < OAuthPolicy::Base
+      def initialize(auth)
+        @provider    = auth['provider']
+        @uid         = auth['uid']
+        @name        = auth['info']['name']
+        @nickname    = ''
+        @email       = ''
+        @url         = ''
+        @image_url   = nil
+        @description = ''
+        @credentials = '{}'
+        @raw_info    = auth['extra']['raw_info'].to_h.to_json
+        freeze
+      end
+    end
+
     class Github < OAuthPolicy::Base
       def initialize(auth)
         @provider    = auth['provider']

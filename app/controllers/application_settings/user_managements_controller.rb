@@ -12,6 +12,8 @@ class ApplicationSettings::UserManagementsController < ApplicationController
   }.freeze
 
   def index
+    @new_invitation_url = session.delete(:new_invitation_url)
+    @invitations = Invitation.usable.includes(:created_by).order(:created_at)
     @query = params[:q].to_s.strip
     @sort = SORTS.key?(params[:sort]) ? params[:sort] : 'username'
     @direction = params[:direction] == 'desc' ? 'desc' : 'asc'

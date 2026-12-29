@@ -74,6 +74,15 @@ Rails.application.routes.draw do
     patch 'user_managements/:id/approve', to: 'user_managements#approve', as: 'user_managements_approve'
     delete 'user_managements/:id/destroy_image', to: 'user_managements#destroy_image',
                                                  as: 'user_managements_destroy_image'
+    resources :invitations, only: [:create, :destroy]
+    patch 'external_logins/site_url', to: 'external_logins#site_url', as: 'site_url'
+    get 'external_logins/saml/certificate', to: 'external_logins#certificate', as: 'external_login_certificate'
+    post 'external_logins/saml/certificate', to: 'external_logins#regenerate_certificate'
+    post 'external_logins/saml/metadata', to: 'external_logins#metadata', as: 'external_login_metadata'
+    post 'external_logins/oidc/test', to: 'external_logins#test', as: 'external_login_test'
+    get 'external_logins/local', to: 'external_logins#edit_local', as: 'local_login'
+    patch 'external_logins/local', to: 'external_logins#update_local'
+    resources :external_logins, only: [:index, :edit, :update], param: :kind
     resources :user_managements, only: [:index, :edit, :update, :destroy]
   end
 

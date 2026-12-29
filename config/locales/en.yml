@@ -41,6 +41,26 @@ en:
     user_settings: User settings
     remove: Remove
     settings: Settings
+  auth_connections:
+    local: Local account
+    certificate_regenerated: "Regenerated the signing key and certificate. Register the new certificate in the provider."
+    certificate_expires: "Certificate expires: %{date}"
+    metadata:
+      ok: "Loaded the metadata."
+      failed: "Could not load the metadata: %{reason}"
+    saved: "Saved the settings for %{name}."
+    site_url_saved: Saved the URL of this site.
+    test:
+      ok: Read the issuer configuration.
+      failed: "Could not read the issuer configuration: %{reason}"
+    errors:
+      sso_url: "Enter the sign-in URL of the provider starting with https://."
+      certificate: "Cannot read the certificate of the provider. Enter it in PEM form."
+      issuer: Enter the issuer URL starting with https://.
+      claim: Enter both the claim name and the value.
+      secret_missing: Enter the client secret.
+      id_missing: Enter the client ID.
+      site_url: Enter the URL of this site like https://example.com.
   application_settings:
     title: Application settings
     common:
@@ -48,21 +68,138 @@ en:
         general_settings: General Settings
         group_managements: Group Managements
         user_managements: User Managements
+        external_logins: External login
     dashboard:
       index:
         title: General Settings
         site_settings: Site Settings
         theme_settings: Theme
         theme_description: Choose a color theme for the entire application.
-        registration: User registration
-        registration_lead: Choose how new people get in.
-        registration_methods:
-          open:
-            name: Open
-            description: Anyone can sign up and start right away. For trial servers.
+    external_logins:
+      saml:
+        sign_requests: "Sign the requests to the provider"
+        sign_requests_note: "Keycloak requires signatures by default. Entra ID and Okta usually do not."
+        our_certificate: "Certificate of Re:Backlogs"
+        certificate_dates: "Created: %{created}  Expires: %{expires}"
+        copy_certificate: "Copy certificate"
+        download_certificate: "Download certificate"
+        private_key: "Private key"
+        private_key_note: "Stored encrypted. Never shown."
+        validity: "Validity"
+        regenerate: "Regenerate"
+        certificate_note: "Re:Backlogs creates the key and certificate when you save with signing on. The certificate is also part of the metadata. When moving to another server, move SECRET_KEY_BASE too, or regenerate there."
+        years:
+          one: "%{count} year"
+          other: "%{count} years"
+        from_idp: "Values from the provider"
+        from_idp_lead: "With the metadata URL of the provider, the two fields below are filled in for you."
+        button_label: "Label of the sign-in button (optional)"
+        metadata_url: "Metadata URL of the provider (optional)"
+        load: "Load"
+        loading: "Reading…"
+        load_failed: "Could not load."
+        metadata_note: "Read again on every save. The list warns when the certificate is about to expire."
+        sso_url: "Sign-in URL of the provider (SSO URL)"
+        certificate: "Certificate of the provider"
+        expires_unknown: "Expiry: shown after loading."
+        to_idp: "Values for the provider"
+        to_idp_lead: "Register these in the provider."
+        entity_id: "Entity ID"
+        acs_url: "Assertion consumer service (ACS) URL"
+        copy: "Copy the %{name}"
+        attributes: "Attributes"
+        attributes_lead: "Which attributes to use for the email address, the name and the username. When empty, common names are tried."
+        email_attribute: "Attribute for the email address"
+        name_attribute: "Attribute for the name"
+        username_attribute: "Attribute for the username (optional)"
+        username_attribute_note: "When empty, username, uid and similar names are tried. For an email-like value, the part before @ is used. Applies to new accounts only."
+      index:
+        idp_examples: Entra ID, Okta, Keycloak and others
+        new_user_policy: New people
+        link: Linking to existing users
+        title: External login
+        local_note: Username and password
+        fixed_by_environment: Fixed by an environment variable
+        lead: Choose how people sign in and what happens to new people. You can set up one connection of each external kind. Changes take effect on save, without restarting the server.
+        method: Method
+        status: Status
+        statuses:
+          active: Enabled
+          disabled: Disabled
+          unset: Not set up
+        from_environment: From environment
+        set_up: Set up
+        settings: Settings
+        settings_of: "Settings for %{name}"
+        environment_note_html: '“From environment” means nothing is saved here and the server''s environment variables (%{key} and so on) are used. Values saved here take precedence.'
+        unset_note: Methods that are not set up have no button on the sign-in page.
+        site_url: URL of this site
+        site_url_note: Used to build the callback URL given to the provider. When empty, the URL you are visiting is used.
+        save: Save
+      edit_local:
+        descriptions:
+          create: Anyone can sign up and start right away. Suited to a trial server.
+          approval: People can sign up, but cannot sign in until an administrator approves them. No email is sent.
+          none: People can sign up only through an invitation link made by an administrator. No email is sent.
+      edit:
+        confirm_regenerate: "After regenerating, nobody can sign in until the new certificate is registered in the provider. Regenerate?"
+        claim_lead_saml: "Only people whose response has this attribute and value get in. Groups are not synced."
+        trust_saml_email: "Treat email addresses from this provider as verified"
+        trust_saml_email_note: "SAML has no way to say whether an email address was verified."
+        button_label: Label of the sign-in button (optional)
+        issuer: Issuer URL
+        test: Test connection
+        testing: Reading…
+        test_failed: Could not run the test.
+        scope: Scope
+        username_attribute: "Claim for the username (optional)"
+        username_attribute_note: "When empty, preferred_username is used. For an email-like value, the part before @ is used. Applies to new accounts only."
+        redirect_uri: Redirect URI
+        redirect_note: Register this value in the client settings of your provider.
+        claim: Limit who can sign in (optional)
+        claim_lead: Only people whose ID token has this claim and value get in. Groups are not synced.
+        claim_name: Claim name
+        claim_value: Value
+        trust_unverified_email: Treat the email as verified even if the provider does not say so
+        trust_unverified_email_note: For providers that do not return email_verified, such as Entra ID.
+        new_user_policy: New people
+        new_user_policy_lead: What happens to someone who signs in this way for the first time.
+        new_user_policies:
+          create:
+            name: Create automatically
           approval:
-            name: Approval
-            description: People can sign up, but cannot sign in until an administrator approves them. No email is sent.
+            name: Hold for approval
+          none:
+            name: Do not create
+        external_descriptions:
+          create: An account is created and can be used right away. Suited to a company IdP.
+          approval: An account is created, but it cannot be used until an administrator approves it.
+          none: Only people who were invited, or found by the linking below, can get in.
+        fixed_by_environment_html: "Fixed by an environment variable (%{key})."
+        link: Linking to existing users
+        link_lead: What happens when someone who already has an account signs in this way.
+        link_off:
+          name: Do not link
+          description: Treated as a separate account.
+        link_on:
+          name: Link when the email matches
+          description: Signs in to the account with the same email address.
+        link_warning: Choose “Link when the email matches” only if the provider controls the email addresses. With a provider where people can claim any address, they could get into someone else's account.
+        link_warning_open: Registration is currently open. This site does not verify email addresses at sign-up, so the link could reach an account someone else created first with that address.
+        breadcrumb: Breadcrumb
+        enabled: Enable this method
+        environment_notice_html: The server's environment variables (%{id_key}, %{secret_key}) are in use. Values saved here take precedence. Clear them to go back to the environment variables.
+        client_id: Client ID
+        client_secret: Client secret
+        from_environment: Using the environment variable
+        secret_saved: Saved. Type only to change it
+        secret_note: Stored encrypted. Never shown again.
+        callback_url: Callback URL
+        copy_callback_url: Copy the callback URL
+        copied: Copied.
+        callback_note: "Register this value in your %{name} OAuth app."
+        cancel: Cancel
+        save: Save
     group_managements:
       index:
         title: Group Managements
@@ -95,6 +232,21 @@ en:
         approve: Approve
         refuse: Refuse
         confirm_refuse: Refuse %{name}? The account will be deleted.
+        invite: Create invitation link
+        invite_lead: One link signs up one person, once. Give it to the person you are inviting.
+        expiry: Expires in
+        days: 'Days: %{days}'
+        create: Create
+        cancel: Cancel
+        new_invitation: Invitation link
+        new_invitation_note: This link is shown only now. Copy it and give it to the person you are inviting.
+        copy: Copy
+        copied: Copied
+        invitations: Unused invitation links
+        expires: Expires %{at}
+        issued_by: Created by %{name}
+        revoke: Revoke
+        confirm_revoke: Revoke this invitation link?
       edit:
         title: User Managements
         choose_image: Choose image
@@ -103,6 +255,11 @@ en:
         cancel: Cancel
         save: Save
   message:
+    invitation_revoked: "The invitation link was revoked."
+    invitation_required: "You need an invitation link to sign up. Ask an administrator."
+    invitation_invalid: "This invitation link cannot be used. It has expired or has already been used."
+    settings_saved: "Saved the settings."
+    external_login_refused: You cannot sign in with this account. Ask an administrator.
     user_approved: "%{name} was approved."
     project_title_mismatch: The project name does not match.
     user_updated: "The user was updated."
