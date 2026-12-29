@@ -7,6 +7,7 @@ import {
   Eye,
   EyeOff,
   HelpCircle,
+  KeyRound,
   LogIn,
   Pencil,
   Search,
@@ -42,6 +43,7 @@ document.addEventListener('DOMContentLoaded', () => {
       Eye,
       EyeOff,
       HelpCircle,
+      KeyRound,
       LogIn,
       Pencil,
       Search,
@@ -176,6 +178,26 @@ document.addEventListener('click', (event) => {
     const show = input.type === 'password';
     input.type = show ? 'text' : 'password';
     reveal.setAttribute('aria-pressed', String(show));
+  }
+});
+
+// 書くアビリティを選ぶと読むアビリティも選び、読むほうを外すと書くほうも外す
+document.addEventListener('change', (event) => {
+  const box = event.target as HTMLInputElement;
+  if (!box.matches('input[type="checkbox"][data-implies]')) return;
+
+  const boxes = [
+    ...(box.form?.querySelectorAll<HTMLInputElement>('input[data-implies]') ??
+      []),
+  ];
+  if (box.checked) {
+    for (const other of boxes) {
+      if (other.value === box.dataset.implies) other.checked = true;
+    }
+  } else {
+    for (const other of boxes) {
+      if (other.dataset.implies === box.value) other.checked = false;
+    }
   }
 });
 

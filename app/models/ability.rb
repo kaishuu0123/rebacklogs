@@ -30,6 +30,7 @@ class Ability
     group_abilities(user)
 
     can :manage, User, id: user.id
+    can :manage, AccessToken, user_id: user.id
   end
 
   # ログインした人全員に公開されたプロジェクトは、読むだけ

@@ -60,6 +60,7 @@ class User < ApplicationRecord
   has_many :tickets, foreign_key: :assignee_id, dependent: :nullify
   has_one_attached :image, dependent: :purge
   has_many :social_profiles, dependent: :destroy
+  has_many :access_tokens, dependent: :delete_all
 
   # emailの登録状況を判定するカスタムvalidatorを使用するためのおまじない。
   validates :email, presence: true, email: true

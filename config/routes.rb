@@ -56,6 +56,10 @@ Rails.application.routes.draw do
     end
   end
 
+  resources :access_tokens, only: [:index, :new, :create, :destroy] do
+    get 'created', on: :collection
+  end
+
   get '/profiles', to: 'profiles#index'
   patch '/profiles', to: 'profiles#update'
   patch '/profiles/update_password', to: 'profiles#update_password'
@@ -75,6 +79,7 @@ Rails.application.routes.draw do
     delete 'user_managements/:id/destroy_image', to: 'user_managements#destroy_image',
                                                  as: 'user_managements_destroy_image'
     resources :invitations, only: [:create, :destroy]
+    resources :access_tokens, only: [:index, :destroy]
     patch 'external_logins/site_url', to: 'external_logins#site_url', as: 'site_url'
     get 'external_logins/saml/certificate', to: 'external_logins#certificate', as: 'external_login_certificate'
     post 'external_logins/saml/certificate', to: 'external_logins#regenerate_certificate'
