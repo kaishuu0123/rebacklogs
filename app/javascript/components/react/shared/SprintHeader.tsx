@@ -13,6 +13,7 @@ import {
 import api from '~/lib/api';
 import KanbanIcon from './KanbanIcon';
 import SprintMenu from './SprintMenu';
+import { formatSprintPeriod, toDate } from './sprintPeriod';
 import type { Sprint } from './types';
 
 interface Props {
@@ -21,8 +22,6 @@ interface Props {
   /** Sprint を変えたあとに、一覧を読み直すために呼ぶ */
   onChanged: () => void;
 }
-
-const toDate = (d: string | null) => (d ? d.substring(0, 10) : null);
 
 export default function SprintHeader({ sprint, projectId, onChanged }: Props) {
   const { t } = useTranslation();
@@ -119,12 +118,7 @@ export default function SprintHeader({ sprint, projectId, onChanged }: Props) {
       <div className="flex min-w-0 items-center gap-2">
         <h3 className="font-semibold truncate">{sprint.title}</h3>
         <span className="text-xs text-muted-foreground shrink-0">
-          {sprint.start_datetime
-            ? t('message.sprintPeriod', {
-                from: toDate(sprint.start_datetime),
-                to: toDate(sprint.end_datetime) ?? '',
-              })
-            : t('message.noPeriodSpecified')}
+          {formatSprintPeriod(t, sprint.start_datetime, sprint.end_datetime)}
         </span>
       </div>
       <div className="flex shrink-0 items-center gap-1">

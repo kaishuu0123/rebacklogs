@@ -26,7 +26,8 @@ interface Props {
   sprint: Sprint;
   projectId: string;
   onEdit: () => void;
-  onChanged: () => void;
+  /** クローズ、再開のあとに呼ぶ。closed は変えたあとの状態 */
+  onChanged: (closed: boolean) => void;
 }
 
 export default function SprintMenu({
@@ -43,7 +44,7 @@ export default function SprintMenu({
       api.patch(`/projects/${projectId}/sprints/${sprint.id}`, {
         closed: true,
       }),
-    onSuccess: onChanged,
+    onSuccess: () => onChanged(true),
     onError: () => toast.error(t('message.failedToCloseSprint')),
   });
 
@@ -54,7 +55,7 @@ export default function SprintMenu({
       }),
     onSuccess: () => {
       setConfirmReopen(false);
-      onChanged();
+      onChanged(false);
     },
     onError: () => toast.error(t('message.failedToOpenSprint')),
   });

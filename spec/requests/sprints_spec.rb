@@ -25,6 +25,34 @@ RSpec.describe 'Sprints', type: :request do
     end
   end
 
+  describe 'GET /projects/:project_id/sprints/:id/kanban' do
+    before { sign_in user }
+
+    # turbo_mount に渡した props を取り出す
+    def kanban_props
+      node = Nokogiri::HTML(response.body).at('[data-controller="turbo-mount-kanban"]')
+      JSON.parse(node['data-turbo-mount-kanban-props-value'])
+    end
+
+    it '期間を含めて描ける' do
+      sprint.update!(start_datetime: '2026-12-21', end_datetime: '2027-01-03')
+
+      get project_sprint_kanban_path(project, sprint)
+
+      expect(response).to have_http_status(:ok)
+      expect(kanban_props['startDatetime']).to start_with('2026-12-21')
+      expect(kanban_props['endDatetime']).to start_with('2027-01-03')
+      expect(kanban_props['closed']).to be false
+    end
+
+    it '期間がなくても描ける' do
+      get project_sprint_kanban_path(project, sprint)
+
+      expect(response).to have_http_status(:ok)
+      expect(kanban_props.values_at('startDatetime', 'endDatetime')).to eq([nil, nil])
+    end
+  end
+
   describe 'POST /projects/:project_id/sprints' do
     let(:valid_params) { { title: 'Sprint 1', project_id: project.id } }
 

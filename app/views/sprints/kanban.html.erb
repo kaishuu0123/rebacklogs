@@ -6,6 +6,9 @@
       projectTitle: @sprint.project.title,
       sprintId: @sprint.id.to_s,
       sprintTitle: @sprint.title,
+      startDatetime: @sprint.start_datetime,
+      endDatetime: @sprint.end_datetime,
+      closed: @sprint.closed,
       isPublic: @sprint.project.is_public
     } %>
   </div>
