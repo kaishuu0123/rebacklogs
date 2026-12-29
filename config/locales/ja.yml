@@ -85,6 +85,7 @@ ja:
       choose_a_file: ファイルを選択 ...
       user_gravatar: Gravatar アイコンを使う
   auth_connections:
+    local: ローカル認証
     certificate_regenerated: "署名の鍵と証明書を作り直しました。新しい証明書を IdP に登録してください。"
     certificate_expires: "証明書の期限：%{date}"
     metadata:
@@ -117,18 +118,6 @@ ja:
         site_settings: サイト設定
         theme_settings: テーマ
         theme_description: アプリケーション全体のカラーテーマを選択します。
-        registration: ユーザー登録
-        registration_lead: 新しい人がどうやって入れるかを決めます。
-        registration_methods:
-          open:
-            name: 自由登録
-            description: だれでも登録して、すぐ使えます。お試し用のサーバー向けです。
-          approval:
-            name: 承認制
-            description: 登録はできますが、管理者が承認するまでログインできません。メールは送りません。
-          invite:
-            name: 招待のみ
-            description: 管理者が作った招待リンクからだけ登録できます。メールは送りません。
     external_logins:
       saml:
         sign_requests: "IdP への要求に署名する"
@@ -170,7 +159,9 @@ ja:
         new_user_policy: 新しい人が来たとき
         link: 既存ユーザーとの紐づけ
         title: 外部ログイン
-        lead: パスワードのほかに使えるログインの方法です。種類ごとに 1 つ設定できます。保存すると、すぐに切り替わります。サーバーの再起動は要りません。
+        local_note: ユーザー名とパスワード
+        fixed_by_environment: 環境変数で固定されています
+        lead: ログインの方法と、新しい人の扱いを決めます。外部ログインは種類ごとに 1 つ設定できます。保存すると、すぐに切り替わります。サーバーの再起動は要りません。
         method: 方法
         status: 状態
         statuses:
@@ -186,6 +177,11 @@ ja:
         site_url: このサイトの URL
         site_url_note: IdP に渡すコールバック URL を作るのに使います。空のときは、いまアクセスしている URL を使います。
         save: 保存
+      edit_local:
+        descriptions:
+          create: だれでも登録して、すぐ使えます。お試し用のサーバー向けです。
+          approval: 登録はできますが、管理者が承認するまでログインできません。メールは送りません。
+          none: 管理者が作った招待リンクからだけ登録できます。メールは送りません。
       edit:
         confirm_regenerate: "作り直すと、IdP に新しい証明書を登録するまで、ログインできなくなります。作り直しますか？"
         claim_lead_saml: "応答にこの属性と値がある人だけを通します。グループの同期はしません。"
@@ -210,13 +206,15 @@ ja:
         new_user_policies:
           create:
             name: 自動で作る
-            description: すぐにアカウントができて、使えます。社内の IdP 向けです。
           approval:
             name: 承認待ちにする
-            description: アカウントはできますが、管理者が承認するまで使えません。
           none:
             name: 作らない
-            description: 先に招待された人と、下の紐づけで見つかった人だけが入れます。
+        external_descriptions:
+          create: すぐにアカウントができて、使えます。社内の IdP 向けです。
+          approval: アカウントはできますが、管理者が承認するまで使えません。
+          none: 先に招待された人と、下の紐づけで見つかった人だけが入れます。
+        fixed_by_environment_html: "環境変数で固定されています（%{key}）。"
         link: 既存ユーザーとの紐づけ
         link_lead: すでにアカウントがある人が、この方法でログインしたときの扱いです。
         link_off:
@@ -226,7 +224,7 @@ ja:
           name: メールが一致したら紐づける
           description: 同じメールアドレスのアカウントに、そのままログインします。
         link_warning: 「メールが一致したら紐づける」は、メールアドレスを IdP 側で管理しているときだけ選んでください。利用者がメールを自由に名乗れる IdP で選ぶと、他人のアカウントに入れてしまいます。
-        link_warning_open: いまは自由登録です。このサイトは登録のときにメールアドレスを確認しないので、他人のメールアドレスで先に作られたアカウントに紐づくことがあります。
+        link_warning_open: いまはローカル認証で、だれでも登録できます。このサイトは登録のときにメールアドレスを確認しないので、他人のメールアドレスで先に作られたアカウントに紐づくことがあります。
         breadcrumb: パンくず
         enabled: この方法を有効にする
         environment_notice_html: いまは、サーバーの環境変数（%{id_key}、%{secret_key}）の値を使っています。ここに値を入れて保存すると、こちらが優先されます。空に戻すと、環境変数の値に戻ります。

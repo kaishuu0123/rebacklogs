@@ -44,9 +44,6 @@ class AuthConnection < ApplicationRecord
     'google_oauth2' => %w[GOOGLE_OAUTH_KEY GOOGLE_OAUTH_SECRET]
   }.freeze
 
-  # 初めて来た人の扱い。自動で作る / 承認待ちにする / 作らない
-  NEW_USER_POLICIES = %w[create approval none].freeze
-
   # SAML の要求に署名する証明書の期限(年)
   CERTIFICATE_YEARS = [1, 3, 5, 10].freeze
   DEFAULT_CERTIFICATE_YEARS = 10
@@ -61,7 +58,7 @@ class AuthConnection < ApplicationRecord
   store_accessor :settings, *SETTINGS
 
   validates :kind, inclusion: { in: KINDS }, uniqueness: true
-  validates :new_user_policy, inclusion: { in: NEW_USER_POLICIES }, allow_nil: true
+  validates :new_user_policy, inclusion: { in: NewUserPolicy::VALUES }, allow_nil: true
   validate :credentials_come_in_pairs
   validate :issuer_is_https
   validate :claim_comes_in_pairs
@@ -180,9 +177,14 @@ class AuthConnection < ApplicationRecord
     enabled? ? :active : :disabled
   end
 
-  # 環境変数だけで使っている接続は、これまでどおりアカウントを作る
+  # 初めて来た人の扱い。環境変数の指定がいちばん優先
+  # どちらもなければ、環境変数だけで使っている接続は、これまでどおりアカウントを作る
   def policy
-    new_user_policy || (source == :environment ? 'create' : 'none')
+    fixed_policy || new_user_policy || (source == :environment ? 'create' : 'none')
+  end
+
+  def fixed_policy
+    NewUserPolicy.fixed(kind)
   end
 
   # 管理画面の入力を反映する。ID を空にすると環境変数の値に戻り、
@@ -195,7 +197,7 @@ class AuthConnection < ApplicationRecord
 
     self.client_secret = secret if secret || id.nil?
     self.client_id = id
-    self.new_user_policy = input[:new_user_policy] if input.key?(:new_user_policy)
+    self.new_user_policy = input[:new_user_policy] if input.key?(:new_user_policy) && !fixed_policy
     self.link_by_email = input[:link_by_email] == '1' if input.key?(:link_by_email)
     self.trust_unverified_email = input[:trust_unverified_email] == '1' if input.key?(:trust_unverified_email)
     SETTINGS.each { |key| public_send("#{key}=", input[key].to_s.strip.presence) if input.key?(key) }

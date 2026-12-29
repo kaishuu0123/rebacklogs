@@ -52,7 +52,7 @@
       <%= render 'devise/shared/omniauth_links' %>
     </div>
 
-    <% if devise_mapping.registerable? && Setting.registration_method != 'invite' %>
+    <% if devise_mapping.registerable? && NewUserPolicy.local != 'none' %>
       <p class="text-center text-sm text-muted-foreground">
         <%= t('.no_account') %>
         <%= link_to t('devise.shared.links.sign_up'), new_registration_path(resource_name),

@@ -27,9 +27,8 @@ class Setting < RailsSettings::Base
 
   field :installed, type: :boolean, default: false
 
-  # 新しい人の入り方。メールは送らない
-  REGISTRATION_METHODS = %w[open approval invite].freeze
-  field :registration_method, type: :string, default: 'open'
+  # ローカル認証で新しい人が来たときの扱い。空なら、だれでも登録できる(NewUserPolicy)
+  field :local_new_user_policy, type: :string, default: ''
 
   field :site_title, type: :string, default: ''
 
