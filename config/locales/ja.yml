@@ -19,7 +19,7 @@ ja:
         ticket_prefix: チケットプレフィックス
         is_public: 公開プロジェクト
       user:
-        username: ユーザ名
+        username: ユーザー名
         email: メールアドレス
         image: プロフィール画像
       group:
@@ -35,6 +35,10 @@ ja:
     remove: 削除
     settings: 管理
   message:
+    user_updated: "ユーザーを更新しました。"
+    user_destroyed: "ユーザーを削除しました。"
+    unknown_role: "その権限はありません。"
+    last_system_admin: "最後のシステム管理者は、削除することも権限を下げることもできません。"
     cannot_delete_sole_admin: "ほかに管理者がいないため削除できません。先に次の管理者を決めるか、削除してください: %{names}"
     last_group_admin: 最後のグループ管理者は、外すことも役割を下げることもできません。
     last_project_admin: 最後のプロジェクト管理者は、外すことも役割を下げることもできません。
@@ -74,11 +78,12 @@ ja:
       choose_a_file: ファイルを選択 ...
       user_gravatar: Gravatar アイコンを使う
   application_settings:
+    title: アプリケーション設定
     common:
       sidebar:
         general_settings: 一般設定
         group_managements: グループ管理
-        user_managements: ユーザ管理
+        user_managements: ユーザー管理
     dashboard:
       index:
         title: 一般設定
@@ -88,22 +93,36 @@ ja:
     group_managements:
       index:
         title: グループ管理
-        create_group: グループを作成
-      new:
-        create: グループを作成
-      show:
-        title: グループ管理
-        add_user: 追加
-        select_user: ユーザを選択...
-        users: ユーザ一覧
-        add_users_to_group: ユーザをグループに追加
+        show_personal: 個人グループも表示
+        group: グループ
+        kind: 種類
+        members: 人数
+        admins: グループ管理者
+        projects: プロジェクト
+        created_at: 作成日
+        people: "%{total} 人"
+        count: "%{total} グループ"
+        empty: グループはありません。
+        note: システム管理者には、すべてのグループが見えます。ほかの人に見えるのは、自分が入っているグループだけです（ヘッダーのメニュー →「グループ」）。
     user_managements:
       index:
-        title: ユーザ管理
+        title: ユーザー管理
+        search: 名前かメールで探す
+        user: ユーザー
+        role: 役割
+        created_at: 登録日
+        edit: "%{name} を編集"
+        delete: "%{name} を削除"
+        confirm_delete: "%{name} を削除しますか？元に戻せません。"
+        empty: 見つかりません。
+        count: "%{total} 人"
       edit:
-        title: ユーザ管理
-        current_image: 現在の画像
+        title: ユーザー管理
+        choose_image: 画像を選ぶ
+        remove_image: 画像を外す
         role: 権限
+        cancel: キャンセル
+        save: 保存
   installer:
     index:
       username: 管理者ユーザ名
