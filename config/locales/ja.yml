@@ -38,6 +38,7 @@ ja:
     invitation_revoked: "招待リンクを取り消しました。"
     invitation_required: "登録には招待リンクが必要です。管理者に確認してください。"
     invitation_invalid: "この招待リンクは使えません。期限が切れたか、すでに使われています。"
+    external_login_refused: このアカウントではログインできません。管理者に確認してください。
     user_approved: "%{name} を承認しました。"
     project_title_mismatch: プロジェクト名が一致しません。
     user_updated: "ユーザーを更新しました。"
@@ -117,6 +118,8 @@ ja:
             description: 管理者が作った招待リンクからだけ登録できます。メールは送りません。
     external_logins:
       index:
+        new_user_policy: 新しい人が来たとき
+        link: 既存ユーザーとの紐づけ
         title: 外部ログイン
         lead: パスワードのほかに使えるログインの方法です。種類ごとに 1 つ設定できます。保存すると、すぐに切り替わります。サーバーの再起動は要りません。
         method: 方法
@@ -135,6 +138,28 @@ ja:
         site_url_note: IdP に渡すコールバック URL を作るのに使います。空のときは、いまアクセスしている URL を使います。
         save: 保存
       edit:
+        new_user_policy: 新しい人が来たとき
+        new_user_policy_lead: この方法で、はじめてログインした人の扱いです。
+        new_user_policies:
+          create:
+            name: 自動で作る
+            description: すぐにアカウントができて、使えます。社内の IdP 向けです。
+          approval:
+            name: 承認待ちにする
+            description: アカウントはできますが、管理者が承認するまで使えません。
+          none:
+            name: 作らない
+            description: 先に招待された人と、下の紐づけで見つかった人だけが入れます。
+        link: 既存ユーザーとの紐づけ
+        link_lead: すでにアカウントがある人が、この方法でログインしたときの扱いです。
+        link_off:
+          name: しない
+          description: 別のアカウントとして扱います。
+        link_on:
+          name: メールが一致したら紐づける
+          description: 同じメールアドレスのアカウントに、そのままログインします。
+        link_warning: 「メールが一致したら紐づける」は、メールアドレスを IdP 側で管理しているときだけ選んでください。利用者がメールを自由に名乗れる IdP で選ぶと、他人のアカウントに入れてしまいます。
+        link_warning_open: いまは自由登録です。このサイトは登録のときにメールアドレスを確認しないので、他人のメールアドレスで先に作られたアカウントに紐づくことがあります。
         breadcrumb: パンくず
         enabled: この方法を有効にする
         environment_notice_html: いまは、サーバーの環境変数（%{id_key}、%{secret_key}）の値を使っています。ここに値を入れて保存すると、こちらが優先されます。空に戻すと、環境変数の値に戻ります。

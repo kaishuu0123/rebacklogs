@@ -76,6 +76,8 @@ en:
             description: People can sign up only through an invitation link made by an administrator. No email is sent.
     external_logins:
       index:
+        new_user_policy: New people
+        link: Linking to existing users
         title: External login
         lead: Ways to sign in besides a password. One connection per kind. Changes apply as soon as you save; no restart is needed.
         method: Method
@@ -94,6 +96,28 @@ en:
         site_url_note: Used to build the callback URL given to the provider. When empty, the URL you are visiting is used.
         save: Save
       edit:
+        new_user_policy: New people
+        new_user_policy_lead: What happens to someone who signs in this way for the first time.
+        new_user_policies:
+          create:
+            name: Create automatically
+            description: The account is created and usable right away. For an in-house provider.
+          approval:
+            name: Hold for approval
+            description: The account is created, but cannot be used until an administrator approves it.
+          none:
+            name: Do not create
+            description: Only invited people and people found by the linking below get in.
+        link: Linking to existing users
+        link_lead: What happens when someone who already has an account signs in this way.
+        link_off:
+          name: Do not link
+          description: Treated as a separate account.
+        link_on:
+          name: Link when the email matches
+          description: Signs in to the account with the same email address.
+        link_warning: Choose “Link when the email matches” only if the provider controls the email addresses. With a provider where people can claim any address, they could get into someone else's account.
+        link_warning_open: Registration is currently open. This site does not verify email addresses at sign-up, so the link could reach an account someone else created first with that address.
         breadcrumb: Breadcrumb
         enabled: Enable this method
         environment_notice_html: The server's environment variables (%{id_key}, %{secret_key}) are in use. Values saved here take precedence. Clear them to go back to the environment variables.
@@ -166,6 +190,7 @@ en:
     invitation_revoked: "The invitation link was revoked."
     invitation_required: "You need an invitation link to sign up. Ask an administrator."
     invitation_invalid: "This invitation link cannot be used. It has expired or has already been used."
+    external_login_refused: You cannot sign in with this account. Ask an administrator.
     user_approved: "%{name} was approved."
     project_title_mismatch: The project name does not match.
     user_updated: "The user was updated."
