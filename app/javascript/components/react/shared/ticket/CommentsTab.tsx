@@ -1,6 +1,6 @@
-import Editor from '@monaco-editor/react';
 import { Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import MarkdownEditor from '../editor/MarkdownEditor';
 import MarkdownContent from '../MarkdownContent';
 import type { Comment } from '../types';
 
@@ -29,39 +29,12 @@ export default function CommentsTab({
         }}
         className="space-y-2"
       >
-        <div className="relative rounded-md border border-border overflow-hidden focus-within:ring-2 focus-within:ring-ring pr-2">
-          {!commentBody && (
-            <div className="pointer-events-none absolute left-[10px] top-2 text-sm text-muted-foreground z-10">
-              {t('message.leaveAComment')}
-            </div>
-          )}
-          <Editor
-            height="120px"
-            language="markdown"
-            value={commentBody}
-            onChange={(v) => setCommentBody(v ?? '')}
-            options={{
-              minimap: { enabled: false },
-              lineNumbers: 'off',
-              wordWrap: 'on',
-              tabSize: 2,
-              insertSpaces: true,
-              scrollBeyondLastLine: false,
-              renderLineHighlight: 'none',
-              overviewRulerLanes: 0,
-              scrollbar: { vertical: 'hidden', alwaysConsumeMouseWheel: false },
-              fontFamily:
-                'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
-              fontSize: 13,
-              lineHeight: 20,
-              padding: { top: 8, bottom: 8 },
-              glyphMargin: false,
-              folding: false,
-              lineDecorationsWidth: 10,
-              lineNumbersMinChars: 0,
-            }}
-          />
-        </div>
+        <MarkdownEditor
+          height={120}
+          placeholder={t('message.leaveAComment')}
+          value={commentBody}
+          onChange={setCommentBody}
+        />
         <div className="flex justify-end">
           <button
             type="submit"

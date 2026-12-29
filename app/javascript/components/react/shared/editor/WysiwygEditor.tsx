@@ -1,0 +1,141 @@
+import type { Editor } from '@milkdown/kit/core';
+import {
+  toggleEmphasisCommand,
+  toggleLinkCommand,
+  toggleStrongCommand,
+  wrapInBulletListCommand,
+  wrapInHeadingCommand,
+} from '@milkdown/kit/preset/commonmark';
+import { callCommand, getMarkdown, replaceAll } from '@milkdown/kit/utils';
+import { Bold, Heading, Italic, Link, List } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { createEditor, focusEditor } from './milkdown';
+import { preserveMarkdown } from './preserveMarkdown';
+
+export default function WysiwygEditor({
+  value,
+  onChange,
+  autoFocus,
+  height,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  autoFocus: boolean;
+  height: number;
+}) {
+  const { t } = useTranslation();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [editor, setEditor] = useState<Editor | null>(null);
+  const originalRef = useRef(value);
+  const serializedRef = useRef('');
+  // この部品から最後に外へ出した内容。違う値が来たら、外で変えられた
+  const emittedRef = useRef(value);
+  const valueRef = useRef(value);
+  valueRef.current = value;
+  const onChangeRef = useRef(onChange);
+  onChangeRef.current = onChange;
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: 作るのは開いたときだけ
+  useEffect(() => {
+    const root = document.createElement('div');
+    rootRef.current?.append(root);
+    let ready = false;
+    let disposed = false;
+    const created = createEditor(root, valueRef.current, (serialize) => {
+      if (!ready) return;
+      const next = preserveMarkdown(
+        originalRef.current,
+        serializedRef.current,
+        serialize(),
+      );
+      emittedRef.current = next;
+      onChangeRef.current(next);
+    });
+    created.then((instance) => {
+      if (disposed) return;
+      originalRef.current = valueRef.current;
+      serializedRef.current = instance.action(getMarkdown());
+      ready = true;
+      setEditor(instance);
+      if (autoFocus) focusEditor(instance);
+    });
+    return () => {
+      disposed = true;
+      created.then((instance) => instance.destroy());
+      root.remove();
+    };
+  }, []);
+
+  // コメントを送って空にしたときなど
+  useEffect(() => {
+    if (!editor || value === emittedRef.current) return;
+    emittedRef.current = value;
+    originalRef.current = value;
+    // 入れ替えの通知が出ても、元の文章として扱われるようにする
+    serializedRef.current = '';
+    editor.action(replaceAll(value, true));
+    serializedRef.current = editor.action(getMarkdown());
+  }, [editor, value]);
+
+  const run = (command: Parameters<typeof callCommand>) => {
+    if (!editor) return;
+    editor.action(callCommand(...command));
+    focusEditor(editor);
+  };
+
+  const addLink = () => {
+    const href = window.prompt(t('message.enterUrl'));
+    if (href) run([toggleLinkCommand.key, { href }]);
+  };
+
+  const tools = [
+    {
+      label: t('editor.bold'),
+      icon: Bold,
+      onClick: () => run([toggleStrongCommand.key]),
+    },
+    {
+      label: t('editor.italic'),
+      icon: Italic,
+      onClick: () => run([toggleEmphasisCommand.key]),
+    },
+    {
+      label: t('editor.heading'),
+      icon: Heading,
+      onClick: () => run([wrapInHeadingCommand.key, 2]),
+    },
+    {
+      label: t('editor.list'),
+      icon: List,
+      onClick: () => run([wrapInBulletListCommand.key]),
+    },
+    { label: t('editor.link'), icon: Link, onClick: addLink },
+  ];
+
+  return (
+    <>
+      <div className="flex gap-0.5 border-b bg-muted/30 px-1 py-0.5">
+        {tools.map(({ label, icon: Icon, onClick }) => (
+          <button
+            key={label}
+            type="button"
+            aria-label={label}
+            title={label}
+            // 選択している範囲を保つ
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={onClick}
+            className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded hover:bg-accent"
+          >
+            <Icon size={14} />
+          </button>
+        ))}
+      </div>
+      <div
+        ref={rootRef}
+        style={{ height }}
+        className="wysiwyg prose prose-sm max-w-none overflow-y-auto px-3 text-sm"
+      />
+    </>
+  );
+}

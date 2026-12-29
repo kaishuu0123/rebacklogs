@@ -1,26 +1,21 @@
 import Editor from '@monaco-editor/react';
-import { useTranslation } from 'react-i18next';
 
-// 説明の入力欄
-export default function BodyEditor({
+// Markdown をそのまま書く欄
+export default function SourceEditor({
   value,
   onChange,
-  autoFocus = false,
+  autoFocus,
+  height,
 }: {
   value: string;
   onChange: (value: string) => void;
-  autoFocus?: boolean;
+  autoFocus: boolean;
+  height: number;
 }) {
-  const { t } = useTranslation();
   return (
-    <div className="relative rounded-md border border-input overflow-hidden focus-within:ring-1 focus-within:ring-ring pr-2">
-      {!value && (
-        <div className="pointer-events-none absolute left-[10px] top-2 text-sm text-muted-foreground z-10">
-          {t('message.leaveADescription')}
-        </div>
-      )}
+    <div className="pr-2">
       <Editor
-        height="240px"
+        height={height}
         language="markdown"
         value={value}
         onChange={(v) => onChange(v ?? '')}
