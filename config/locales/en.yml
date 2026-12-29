@@ -42,6 +42,7 @@ en:
     remove: Remove
     settings: Settings
   auth_connections:
+    certificate_regenerated: "Regenerated the signing key and certificate. Register the new certificate in the provider."
     certificate_expires: "Certificate expires: %{date}"
     metadata:
       ok: "Loaded the metadata."
@@ -87,6 +88,20 @@ en:
             description: People can sign up only through an invitation link made by an administrator. No email is sent.
     external_logins:
       saml:
+        sign_requests: "Sign the requests to the provider"
+        sign_requests_note: "Keycloak requires signatures by default. Entra ID and Okta usually do not."
+        our_certificate: "Certificate of Re:Backlogs"
+        certificate_dates: "Created: %{created}  Expires: %{expires}"
+        copy_certificate: "Copy certificate"
+        download_certificate: "Download certificate"
+        private_key: "Private key"
+        private_key_note: "Stored encrypted. Never shown."
+        validity: "Validity"
+        regenerate: "Regenerate"
+        certificate_note: "Re:Backlogs creates the key and certificate when you save with signing on. The certificate is also part of the metadata. When moving to another server, move SECRET_KEY_BASE too, or regenerate there."
+        years:
+          one: "%{count} year"
+          other: "%{count} years"
         from_idp: "Values from the provider"
         from_idp_lead: "With the metadata URL of the provider, the two fields below are filled in for you."
         button_label: "Label of the sign-in button (optional)"
@@ -129,6 +144,7 @@ en:
         site_url_note: Used to build the callback URL given to the provider. When empty, the URL you are visiting is used.
         save: Save
       edit:
+        confirm_regenerate: "After regenerating, nobody can sign in until the new certificate is registered in the provider. Regenerate?"
         claim_lead_saml: "Only people whose response has this attribute and value get in. Groups are not synced."
         trust_saml_email: "Treat email addresses from this provider as verified"
         trust_saml_email_note: "SAML has no way to say whether an email address was verified."

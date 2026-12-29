@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_29_000011) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_29_000012) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -53,6 +53,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_29_000011) do
     t.boolean "link_by_email", default: false, null: false
     t.jsonb "settings", default: {}, null: false
     t.boolean "trust_unverified_email", default: false, null: false
+    t.text "sp_certificate"
+    t.text "sp_private_key"
     t.index ["kind"], name: "index_auth_connections_on_kind", unique: true
   end
 

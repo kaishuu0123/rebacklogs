@@ -84,6 +84,7 @@ ja:
       choose_a_file: ファイルを選択 ...
       user_gravatar: Gravatar アイコンを使う
   auth_connections:
+    certificate_regenerated: "署名の鍵と証明書を作り直しました。新しい証明書を IdP に登録してください。"
     certificate_expires: "証明書の期限：%{date}"
     metadata:
       ok: "メタデータを読み込みました。"
@@ -129,6 +130,20 @@ ja:
             description: 管理者が作った招待リンクからだけ登録できます。メールは送りません。
     external_logins:
       saml:
+        sign_requests: "IdP への要求に署名する"
+        sign_requests_note: "Keycloak は、初期設定のままだと署名を求めます。Entra ID と Okta では、ふつう要りません。"
+        our_certificate: "Re:Backlogs の証明書"
+        certificate_dates: "作成：%{created}　期限：%{expires}"
+        copy_certificate: "証明書をコピー"
+        download_certificate: "証明書をダウンロード"
+        private_key: "秘密の鍵"
+        private_key_note: "暗号化して保存しています。画面には出しません。"
+        validity: "期限"
+        regenerate: "作り直す"
+        certificate_note: "鍵と証明書は、署名を入れて保存すると Re:Backlogs が作ります。証明書は「IdP に登録する値」のメタデータにも入ります。別のサーバーへ移すときは、SECRET_KEY_BASE も一緒に移すか、移した先で作り直します。"
+        years:
+          one: "%{count} 年"
+          other: "%{count} 年"
         from_idp: "IdP から受け取る値"
         from_idp_lead: "IdP のメタデータの URL を入れると、下の 2 つは自動で埋まります。"
         button_label: "ログイン画面のボタンの名前（任意）"
@@ -171,6 +186,7 @@ ja:
         site_url_note: IdP に渡すコールバック URL を作るのに使います。空のときは、いまアクセスしている URL を使います。
         save: 保存
       edit:
+        confirm_regenerate: "作り直すと、IdP に新しい証明書を登録するまで、ログインできなくなります。作り直しますか？"
         claim_lead_saml: "応答にこの属性と値がある人だけを通します。グループの同期はしません。"
         trust_saml_email: "この IdP のメールアドレスを、確認済みとして扱う"
         trust_saml_email_note: "SAML には、メールを確認したかどうかの印がありません。"

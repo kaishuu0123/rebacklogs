@@ -65,6 +65,48 @@
   <p class="sr-only" role="status" data-copy-status></p>
 </section>
 
+<section aria-labelledby="signing-title" class="space-y-3 pt-2 text-sm">
+    <div class="flex items-center justify-between gap-4">
+      <div>
+        <h2 id="signing-title" class="text-base font-semibold"><%= t('.sign_requests') %></h2>
+        <p id="signing-note" class="text-muted-foreground"><%= t('.sign_requests_note') %></p>
+      </div>
+      <label class="flex cursor-pointer items-center">
+        <input type="hidden" name="connection[sign_requests]" value="0">
+        <input type="checkbox" name="connection[sign_requests]" value="1" role="switch" class="peer sr-only" aria-labelledby="signing-title" aria-describedby="signing-note" <%= 'checked' if connection.sign_requests? %>>
+        <span aria-hidden="true" class="relative h-5 w-9 shrink-0 rounded-full bg-input transition-colors after:absolute after:top-0.5 after:left-0.5 after:size-4 after:rounded-full after:bg-background after:transition-transform peer-checked:bg-primary peer-checked:after:translate-x-4 peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2"></span>
+      </label>
+    </div>
+
+    <% if (certificate = AuthConnection.for('saml').sp_certificate_object) %>
+      <div class="space-y-3 rounded-lg border p-3">
+        <div class="flex flex-wrap items-center gap-3">
+          <p class="font-medium"><%= t('.our_certificate') %></p>
+          <p class="text-muted-foreground"><%= t('.certificate_dates', created: l(certificate.not_before.to_date), expires: l(certificate.not_after.to_date)) %></p>
+          <div class="ml-auto flex gap-2">
+            <button type="button" class="inline-flex h-9 cursor-pointer items-center rounded-md border border-input bg-background px-3.5 text-sm font-medium hover:bg-accent hover:text-accent-foreground" data-copy="<%= certificate.to_pem %>" data-copied="<%= t('application_settings.external_logins.edit.copied') %>"><%= t('.copy_certificate') %></button>
+            <%= link_to t('.download_certificate'), application_settings_external_login_certificate_path, class: 'inline-flex h-9 cursor-pointer items-center rounded-md border border-input bg-background px-3.5 text-sm font-medium hover:bg-accent hover:text-accent-foreground' %>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <p class="font-medium"><%= t('.private_key') %></p>
+          <p class="text-muted-foreground"><%= t('.private_key_note') %></p>
+          <%# 設定のフォームの中にあるので、form 属性で別のフォームに送る %>
+          <div class="ml-auto flex items-center gap-2">
+            <label for="certificate_years" class="text-muted-foreground"><%= t('.validity') %></label>
+            <select id="certificate_years" name="years" form="regenerate-certificate" class="h-9 rounded-md border border-input bg-background px-2 text-sm">
+              <% AuthConnection::CERTIFICATE_YEARS.each do |years| %>
+                <option value="<%= years %>" <%= 'selected' if years == AuthConnection::DEFAULT_CERTIFICATE_YEARS %>><%= t('.years', count: years) %></option>
+              <% end %>
+            </select>
+            <button type="submit" form="regenerate-certificate" class="inline-flex h-9 cursor-pointer items-center rounded-md border border-input bg-background px-3.5 text-sm font-medium hover:bg-accent hover:text-accent-foreground border-destructive/40 text-destructive hover:text-destructive"><%= t('.regenerate') %></button>
+          </div>
+        </div>
+      </div>
+    <% end %>
+    <p class="text-xs text-muted-foreground"><%= t('.certificate_note') %></p>
+  </section>
+
 <section aria-labelledby="attributes-title" class="space-y-3 pt-2 text-sm">
   <div>
     <h2 id="attributes-title" class="text-base font-semibold"><%= t('.attributes') %></h2>

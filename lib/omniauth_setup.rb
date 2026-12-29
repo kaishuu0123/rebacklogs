@@ -42,9 +42,13 @@ module OmniauthSetup
       email: connection.email_attribute.present? ? [connection.email_attribute] : AuthConnection::EMAIL_ATTRIBUTES,
       name: connection.name_attribute.present? ? [connection.name_attribute] : AuthConnection::NAME_ATTRIBUTES
     }
+    sign = connection.sign_requests? && connection.sp_private_key.present?
+    options[:certificate] = (connection.sp_certificate if sign)
+    options[:private_key] = (connection.sp_private_key if sign)
     # ライブラリの初期値は SHA1 と、audience がなくても通す設定
     options[:security] = OneLogin::RubySaml::Settings::DEFAULTS[:security].merge(
       strict_audience_validation: true,
+      authn_requests_signed: sign,
       digest_method: XMLSecurity::Document::SHA256,
       signature_method: XMLSecurity::Document::RSA_SHA256
     )

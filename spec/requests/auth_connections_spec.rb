@@ -59,4 +59,19 @@ RSpec.describe 'External login connections', type: :request do
     expect(stored).not_to include('very-secret')
     expect(AuthConnection.for('github').client_secret).to eq('very-secret')
   end
+
+  it 'asks for the secret again after moving to another SECRET_KEY_BASE' do
+    connection = AuthConnection.create!(kind: 'github', client_id: 'id', client_secret: 'secret')
+    other = ActiveRecord::Encryption::Encryptor.new.encrypt('secret', key_provider: ActiveRecord::Encryption::DerivedSecretKeyProvider.new('another'))
+    AuthConnection.connection.execute("UPDATE auth_connections SET client_secret = #{AuthConnection.connection.quote(other)}")
+
+    get new_user_session_path
+    expect(response).to have_http_status(:ok)
+
+    connection = AuthConnection.for('github')
+    expect(connection.status).to eq(:unset)
+    connection.apply(enabled: '1', client_id: 'id', client_secret: 'new-secret')
+    connection.save!
+    expect(AuthConnection.for('github').client_secret).to eq('new-secret')
+  end
 end

@@ -245,6 +245,60 @@ RSpec.describe 'Signing in through SAML', type: :request do
     end
   end
 
+  describe 'signing our requests' do
+    before do
+      connection.generate_certificate
+      connection.update!(sign_requests: '1')
+    end
+
+    it 'signs them with the key we created' do
+      post '/users/auth/saml'
+
+      query = URI.parse(response.headers['Location']).query
+      signed, signature = query.split('&Signature=')
+      key = connection.sp_certificate_object.public_key
+      expect(key.verify('SHA256', Base64.decode64(CGI.unescape(signature)), signed)).to be(true)
+    end
+
+    it 'puts the certificate, never the key, in the metadata' do
+      get '/users/auth/saml/metadata'
+
+      body = connection.sp_certificate.gsub(/-----[A-Z ]+-----|\s/, '')
+      expect(response.body.gsub(/\s/, '')).to include(body)
+      expect(response.body).not_to include('PRIVATE KEY')
+    end
+
+    it 'lets an administrator download and replace the certificate' do
+      OmniAuth.config.request_validation_phase = nil
+      ActionController::Base.allow_forgery_protection = false
+      sign_in create(:admin_user)
+
+      get application_settings_external_login_certificate_path
+      expect(response.body).to eq(connection.sp_certificate)
+
+      post application_settings_external_login_certificate_path, params: { years: '1' }
+      certificate = AuthConnection.for('saml').sp_certificate_object
+      expect(certificate.not_after).to be_within(2.days).of(1.year.from_now)
+    end
+
+    it 'does not keep the key in clear text' do
+      stored = ActiveRecord::Base.connection.select_value("SELECT sp_private_key FROM auth_connections WHERE kind = 'saml'")
+
+      expect(stored).not_to include('PRIVATE KEY')
+    end
+  end
+
+  it 'creates the key when signing is turned on' do
+    OmniAuth.config.request_validation_phase = nil
+    ActionController::Base.allow_forgery_protection = false
+    sign_in create(:admin_user)
+
+    patch application_settings_external_login_path('saml'),
+          params: { connection: { enabled: '1', sign_requests: '1', idp_sso_url: connection.idp_sso_url, idp_cert: connection.idp_cert } }
+
+    expect(AuthConnection.for('saml').sp_private_key).to include('PRIVATE KEY')
+  end
+
   it 'reads https URLs only' do
     expect { SamlMetadata.load('http://idp.example.com/metadata') }.to raise_error(SamlMetadata::Unreadable)
   end

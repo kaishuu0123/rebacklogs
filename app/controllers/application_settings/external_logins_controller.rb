@@ -2,6 +2,7 @@ class ApplicationSettings::ExternalLoginsController < ApplicationController
   authorize_resource class: false
 
   before_action :set_connection, only: %i[edit update]
+  before_action :set_saml, only: %i[certificate regenerate_certificate]
 
   def index
     @connections = AuthConnection::KINDS.map { |kind| AuthConnection.for(kind) }
@@ -14,6 +15,8 @@ class ApplicationSettings::ExternalLoginsController < ApplicationController
     @connection.apply(params.require(:connection).permit(
         :enabled, :client_id, :client_secret, :new_user_policy, :link_by_email, :trust_unverified_email, *AuthConnection::SETTINGS
       ))
+
+    @connection.generate_certificate if @connection.saml? && @connection.sign_requests? && @connection.sp_private_key.blank?
 
     if reload_metadata && @connection.save
       redirect_to application_settings_external_logins_path,
@@ -32,6 +35,22 @@ class ApplicationSettings::ExternalLoginsController < ApplicationController
     else
       redirect_to application_settings_external_logins_path, alert: t('auth_connections.errors.site_url'), status: :see_other
     end
+  end
+
+  # 署名の証明書を配る。秘密の鍵は出さない
+  def certificate
+    return head :not_found if @connection.sp_certificate.blank?
+
+    send_data @connection.sp_certificate, filename: 'rebacklogs-saml.pem', type: 'application/x-pem-file'
+  end
+
+  def regenerate_certificate
+    years = params[:years].to_i
+    raise ActionController::BadRequest unless AuthConnection::CERTIFICATE_YEARS.include?(years)
+
+    @connection.generate_certificate(years)
+    @connection.save!
+    redirect_to edit_application_settings_external_login_path('saml'), notice: t('auth_connections.certificate_regenerated'), status: :see_other
   end
 
   # IdP のメタデータを読んで、フォームを埋める値を返す
@@ -53,6 +72,10 @@ class ApplicationSettings::ExternalLoginsController < ApplicationController
   end
 
   private
+
+  def set_saml
+    @connection = AuthConnection.for('saml')
+  end
 
   # メタデータの URL があるときは、保存のたびに読み直す。切るときは読まない
   def reload_metadata
