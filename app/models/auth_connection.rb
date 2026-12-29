@@ -10,6 +10,8 @@
 #  link_by_email          :boolean          default(FALSE), not null
 #  new_user_policy        :string
 #  settings               :jsonb            not null
+#  sp_certificate         :text
+#  sp_private_key         :text
 #  trust_unverified_email :boolean          default(FALSE), not null
 #  created_at             :datetime         not null
 #  updated_at             :datetime         not null
@@ -45,11 +47,16 @@ class AuthConnection < ApplicationRecord
   # 初めて来た人の扱い。自動で作る / 承認待ちにする / 作らない
   NEW_USER_POLICIES = %w[create approval none].freeze
 
+  # SAML の要求に署名する証明書の期限(年)
+  CERTIFICATE_YEARS = [1, 3, 5, 10].freeze
+  DEFAULT_CERTIFICATE_YEARS = 10
+
   encrypts :client_secret
+  encrypts :sp_private_key
 
   SETTINGS = %i[
     issuer scope button_label claim_name claim_value
-    idp_metadata_url idp_sso_url idp_cert idp_entity_id email_attribute name_attribute
+    idp_metadata_url idp_sso_url idp_cert idp_entity_id email_attribute name_attribute sign_requests
   ].freeze
   store_accessor :settings, *SETTINGS
 
@@ -67,6 +74,44 @@ class AuthConnection < ApplicationRecord
 
   def self.available
     KINDS.map { |kind| self.for(kind) }.select(&:available?)
+  end
+
+  # SECRET_KEY_BASE の違う DB を持ってくると読めない。画面は落とさず、未設定にして入れ直してもらう
+  def client_secret
+    super
+  rescue ActiveRecord::Encryption::Errors::Decryption
+    nil
+  end
+
+  def sp_private_key
+    super
+  rescue ActiveRecord::Encryption::Errors::Decryption
+    nil
+  end
+
+  def sign_requests?
+    sign_requests == '1'
+  end
+
+  # 署名の鍵と証明書を作り直す
+  def generate_certificate(years = DEFAULT_CERTIFICATE_YEARS)
+    discard_unreadable(:sp_private_key)
+    key = OpenSSL::PKey::RSA.new(2048)
+    certificate = OpenSSL::X509::Certificate.new
+    certificate.version = 2
+    certificate.serial = SecureRandom.random_number(2**62)
+    certificate.subject = certificate.issuer = OpenSSL::X509::Name.parse('/CN=Re:Backlogs')
+    certificate.public_key = key.public_key
+    certificate.not_before = 1.minute.ago
+    certificate.not_after = years.years.from_now
+    certificate.sign(key, 'SHA256')
+
+    self.sp_private_key = key.to_pem
+    self.sp_certificate = certificate.to_pem
+  end
+
+  def sp_certificate_object
+    OpenSSL::X509::Certificate.new(sp_certificate) if sp_certificate.present?
   end
 
   def name
@@ -143,6 +188,7 @@ class AuthConnection < ApplicationRecord
   # 管理画面の入力を反映する。ID を空にすると環境変数の値に戻り、
   # シークレットを空のままにすると、保存した値を残す
   def apply(input)
+    discard_unreadable(:client_secret)
     self.enabled = input[:enabled] == '1'
     id = input[:client_id].to_s.strip.presence
     secret = input[:client_secret].to_s.strip.presence
@@ -175,6 +221,11 @@ class AuthConnection < ApplicationRecord
   end
 
   private
+
+  # 読めない値が残っていると、上書きの比較で落ちる。書き換える前に捨てる
+  def discard_unreadable(name)
+    update_columns(name => nil) if persisted? && read_attribute_before_type_cast(name).present? && public_send(name).nil?
+  end
 
   # 使うのに必要な値がそろっているか
   def configured?
