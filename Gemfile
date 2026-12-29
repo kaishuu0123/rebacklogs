@@ -110,3 +110,6 @@ gem 'rails_semantic_logger'
 
 gem 'gravatar_image_tag'
 gem 'kaminari', '~> 1.2'
+
+# /mcp (MCP サーバー)。公式の Ruby SDK
+gem 'mcp', '~> 1.15'

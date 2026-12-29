@@ -23,6 +23,9 @@
     <p class="text-xs text-muted-foreground">API</p>
     <pre class="overflow-x-auto rounded-lg bg-zinc-900 px-3 py-2.5 text-xs text-zinc-100"><code>curl -H "Authorization: Bearer &lt;<%= t('.token') %>&gt;" \
   <%= Setting.site_url.presence || request.base_url %>/api/v1/projects</code></pre>
+    <p class="pt-1 text-xs text-muted-foreground">MCP (Claude Code)</p>
+    <pre class="overflow-x-auto rounded-lg bg-zinc-900 px-3 py-2.5 text-xs text-zinc-100"><code>claude mcp add --transport http rebacklogs <%= Setting.site_url.presence || request.base_url %>/mcp \
+  --header "Authorization: Bearer &lt;<%= t('.token') %>&gt;"</code></pre>
     <p class="text-xs text-muted-foreground"><%= t('.basic_auth_html', header: tag.code("X-Rebacklogs-Token: <#{t('.token')}>")) %></p>
   </div>
 
