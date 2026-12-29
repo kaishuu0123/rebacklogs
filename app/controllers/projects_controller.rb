@@ -8,6 +8,7 @@ class ProjectsController < ApplicationController
     :users,
     :groups, :add_group, :update_group, :delete_group,
     :delete_image,
+    :destroy,
     :project_tags
   ]
 
@@ -97,7 +98,15 @@ class ProjectsController < ApplicationController
     redirect_to(root_path, alert: t('message.ticket_not_found', ticket_number: ticket_number, default: "Ticket #{ticket_number} not Found"))
   end
 
+  # 取り違えないように、プロジェクト名を打ってもらう
   def destroy
+    unless params[:confirm_title] == @project.title
+      return render json: { error: t('message.project_title_mismatch') }, status: :unprocessable_content
+    end
+
+    @project.destroy_with_contents!
+
+    head :no_content
   end
 
   def closed_sprints

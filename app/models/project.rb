@@ -37,6 +37,24 @@ class Project < ApplicationRecord
     end
   }
 
+  # 中身ごと消す。コールバックを通すと、消すそばから通知と履歴が増えるので、まとめて消す
+  def destroy_with_contents!
+    transaction do
+      mine = Ticket.unscoped.where(project_id: id)
+      ticket_ids = mine.pluck(:id)
+      Comment.where(ticket_id: ticket_ids).delete_all
+      TagTicket.where(ticket_id: ticket_ids).or(TagTicket.where(tag_id: tags.select(:id))).delete_all
+      PaperTrail::Version.where(item_type: 'Ticket', item_id: ticket_ids).delete_all
+      # タスクはストーリーを参照しているので、先に外す
+      Ticket.unscoped.where(ticket_id: ticket_ids).update_all(ticket_id: nil)
+      mine.delete_all
+      [Tag, Sprint, ProjectTicketStatus, ProjectTicketCategory, GroupProject].each do |model|
+        model.where(project_id: id).delete_all
+      end
+      reload.destroy!
+    end
+  end
+
   def project_image_url
     if image.present?
       base64 = Base64.strict_encode64(image.download)

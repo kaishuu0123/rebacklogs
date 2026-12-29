@@ -88,6 +88,7 @@ en:
         cancel: Cancel
         save: Save
   message:
+    project_title_mismatch: The project name does not match.
     user_updated: "The user was updated."
     user_destroyed: "The user was deleted."
     unknown_role: "Unknown role."

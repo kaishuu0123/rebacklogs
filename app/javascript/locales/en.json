@@ -117,7 +117,16 @@
       "currentImage": "Current Image"
     },
     "members": "Members",
-    "groups": "Groups"
+    "groups": "Groups",
+    "deleteProject": {
+      "title": "Delete project",
+      "lead": "All tickets, sprints and comments are deleted with it. This cannot be undone.",
+      "confirmTitle": "Delete “{{name}}”?",
+      "typeName": "To confirm, type the project name “{{name}}”",
+      "cancel": "Cancel",
+      "submit": "Delete",
+      "failed": "Could not delete the project."
+    }
   },
   "message": {
     "readOnly": "You are viewing this project as a viewer. It is read-only.",

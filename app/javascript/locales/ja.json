@@ -116,7 +116,16 @@
       "currentImage": "現在のイメージ"
     },
     "members": "メンバー",
-    "groups": "グループ"
+    "groups": "グループ",
+    "deleteProject": {
+      "title": "プロジェクトを削除",
+      "lead": "チケット、Sprint、コメントもすべて消えます。元に戻せません。",
+      "confirmTitle": "「{{name}}」を削除しますか？",
+      "typeName": "確認のため、プロジェクト名「{{name}}」を入力してください",
+      "cancel": "キャンセル",
+      "submit": "削除する",
+      "failed": "プロジェクトを削除できませんでした。"
+    }
   },
   "message": {
     "readOnly": "プロジェクト閲覧者として開いています。読むだけです。",
