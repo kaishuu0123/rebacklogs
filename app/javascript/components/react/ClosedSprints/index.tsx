@@ -50,7 +50,7 @@ function ClosedSprintsInner({
     expand,
     shrink,
     backToList,
-    dirtyRef,
+    draftRef,
   } = useOpenTicket(initialTicket, { initialFull, listPath });
 
   const { data } = useQuery<BacklogsData>({
@@ -110,7 +110,7 @@ function ClosedSprintsInner({
             backLabel={t('action.backToClosedSprints')}
             crumbs={[t('title.closedSprints')]}
             projectId={projectId}
-            dirtyRef={dirtyRef}
+            draftRef={draftRef}
           />
         )}
       </div>

@@ -1,4 +1,4 @@
-import { Ellipsis, Pencil, Trash2 } from 'lucide-react';
+import { Ellipsis, Trash2 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -16,8 +16,6 @@ export default function TicketHeader({
   ticket,
   ticketType,
   ticketNumber,
-  isEdit,
-  onEdit,
   onDelete,
   full = false,
   leading,
@@ -26,8 +24,6 @@ export default function TicketHeader({
   ticket: Ticket | undefined; // 読み込み中は undefined
   ticketType: TicketType;
   ticketNumber: string;
-  isEdit: boolean;
-  onEdit: () => void;
   onDelete: () => void;
   full?: boolean;
   // 全画面では、左に戻る入口とパンくずを出す
@@ -62,15 +58,6 @@ export default function TicketHeader({
         </>
       )}
       <div className="ml-auto flex shrink-0 items-center gap-2 text-muted-foreground">
-        {ticket && !isEdit && (
-          <button
-            type="button"
-            onClick={onEdit}
-            className="inline-flex items-center gap-1 h-6 cursor-pointer rounded bg-primary px-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
-          >
-            <Pencil size={14} /> {t('action.edit')}
-          </button>
-        )}
         {ticket && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>

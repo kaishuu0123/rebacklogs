@@ -37,7 +37,12 @@
     "backToPanel": "パネルに戻す",
     "backToBacklog": "バックログに戻る",
     "backToSprint": "{{name}} に戻る",
-    "backToClosedSprints": "クローズされた Sprint に戻る"
+    "backToClosedSprints": "クローズされた Sprint に戻る",
+    "editTitle": "タイトルを編集",
+    "editBody": "編集",
+    "copyDraft": "編集中の文章をコピー",
+    "backToEdit": "編集に戻る",
+    "discard": "破棄する"
   },
   "title": {
     "relatedTasks": "関連するタスク",
@@ -167,7 +172,10 @@
     "historyIsEmpty": "更新履歴はありません",
     "tagInput": "タグを入力してください",
     "publicProject": "これは公開プロジェクトです。メンバーではないユーザはチケットへのコメントのみ許可されています。",
-    "addGroup": "プロジェクトに追加したいグループ名を数文字入力してください。ユーザを追加したい場合にはユーザ名を入力してください。"
+    "addGroup": "プロジェクトに追加したいグループ名を数文字入力してください。ユーザを追加したい場合にはユーザ名を入力してください。",
+    "addDescription": "説明文なし。ここを押して説明を追加",
+    "discardTitle": "編集中の内容を破棄しますか？",
+    "discardDescription": "編集中の内容は保存されていません。破棄すると元に戻せません。"
   },
   "sync": {
     "unavailable": "同期不可",

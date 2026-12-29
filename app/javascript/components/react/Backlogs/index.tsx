@@ -73,7 +73,7 @@ function BacklogsInner({
     expand,
     shrink,
     backToList,
-    dirtyRef,
+    draftRef,
   } = useOpenTicket(initialTicket, { initialFull, listPath });
   const [newStoryOpen, setNewStoryOpen] = useState(false);
   const [activeId, setActiveId] = useState<number | null>(null);
@@ -380,7 +380,7 @@ function BacklogsInner({
             backLabel={t('action.backToBacklog')}
             crumbs={[projectTitle, t('title.backlog')]}
             projectId={projectId}
-            dirtyRef={dirtyRef}
+            draftRef={draftRef}
             onSuccess={() =>
               qc.invalidateQueries({ queryKey: ['sprints', projectId] })
             }
