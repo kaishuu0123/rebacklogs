@@ -75,6 +75,8 @@ Rails.application.routes.draw do
     delete 'user_managements/:id/destroy_image', to: 'user_managements#destroy_image',
                                                  as: 'user_managements_destroy_image'
     resources :invitations, only: [:create, :destroy]
+    patch 'external_logins/site_url', to: 'external_logins#site_url', as: 'site_url'
+    resources :external_logins, only: [:index, :edit, :update], param: :kind
     resources :user_managements, only: [:index, :edit, :update, :destroy]
   end
 

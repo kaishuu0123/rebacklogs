@@ -1,32 +1,22 @@
 <%- if devise_mapping.omniauthable? && (controller_name == 'sessions' || controller_name == 'registrations') %>
   <%# 未設定の方法は、ボタンを出さない %>
-  <% providers = AuthConnection.available.map { |connection| connection.kind.to_sym } %>
-  <%- if providers.any? %>
+  <% connections = AuthConnection.available %>
+  <%- if connections.any? %>
     <div class="relative my-2">
       <div class="absolute inset-0 flex items-center">
         <span class="w-full border-t border-border"></span>
       </div>
       <div class="relative flex justify-center text-xs">
-        <span class="bg-card px-2 text-muted-foreground">or</span>
+        <span class="bg-card px-2 text-muted-foreground"><%= t('devise.shared.links.or') %></span>
       </div>
     </div>
 
     <div class="space-y-2">
-      <%- providers.each do |provider| %>
+      <%- connections.each do |connection| %>
         <%
-          case provider
-          when :github
-            provider_label = 'GitHub'
-          when :google_oauth2
-            provider_label = 'Google'
-          else
-            provider_label = OmniAuth::Utils.camelize(provider.to_s)
-          end
-          if controller_name == 'sessions'
-            label = t('devise.shared.links.sign_in_with_provider', provider: provider_label, default: "Sign in with #{provider_label}")
-          else
-            label = t('devise.shared.links.sign_up_with_provider', provider: provider_label, default: "Sign up with #{provider_label}")
-          end
+          provider = connection.kind.to_sym
+          key = controller_name == 'sessions' ? 'sign_in_with_provider' : 'sign_up_with_provider'
+          label = t("devise.shared.links.#{key}", provider: connection.name)
         %>
         <%= button_to omniauth_authorize_path(resource_name, provider),
               method: :post,

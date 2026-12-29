@@ -41,6 +41,13 @@ en:
     user_settings: User settings
     remove: Remove
     settings: Settings
+  auth_connections:
+    saved: "Saved the settings for %{name}."
+    site_url_saved: Saved the URL of this site.
+    errors:
+      secret_missing: Enter the client secret.
+      id_missing: Enter the client ID.
+      site_url: Enter the URL of this site like https://example.com.
   application_settings:
     title: Application settings
     common:
@@ -48,6 +55,7 @@ en:
         general_settings: General Settings
         group_managements: Group Managements
         user_managements: User Managements
+        external_logins: External login
     dashboard:
       index:
         title: General Settings
@@ -66,6 +74,40 @@ en:
           invite:
             name: Invitation only
             description: People can sign up only through an invitation link made by an administrator. No email is sent.
+    external_logins:
+      index:
+        title: External login
+        lead: Ways to sign in besides a password. One connection per kind. Changes apply as soon as you save; no restart is needed.
+        method: Method
+        status: Status
+        statuses:
+          active: Enabled
+          disabled: Disabled
+          unset: Not set up
+        from_environment: From environment
+        set_up: Set up
+        settings: Settings
+        settings_of: "Settings for %{name}"
+        environment_note_html: '“From environment” means nothing is saved here and the server''s environment variables (%{key} and so on) are used. Values saved here take precedence.'
+        unset_note: Methods that are not set up have no button on the sign-in page.
+        site_url: URL of this site
+        site_url_note: Used to build the callback URL given to the provider. When empty, the URL you are visiting is used.
+        save: Save
+      edit:
+        breadcrumb: Breadcrumb
+        enabled: Enable this method
+        environment_notice_html: The server's environment variables (%{id_key}, %{secret_key}) are in use. Values saved here take precedence. Clear them to go back to the environment variables.
+        client_id: Client ID
+        client_secret: Client secret
+        from_environment: Using the environment variable
+        secret_saved: Saved. Type only to change it
+        secret_note: Stored encrypted. Never shown again.
+        callback_url: Callback URL
+        copy_callback_url: Copy the callback URL
+        copied: Copied.
+        callback_note: "Register this value in your %{name} OAuth app."
+        cancel: Cancel
+        save: Save
     group_managements:
       index:
         title: Group Managements

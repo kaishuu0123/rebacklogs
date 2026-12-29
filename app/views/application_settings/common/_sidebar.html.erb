@@ -1,7 +1,8 @@
 <% items = [
      ['settings', t('.general_settings'), application_settings_path, controller_name == 'dashboard'],
      ['users', t('.group_managements'), application_settings_group_managements_path, controller_name.in?(%w[group_managements groups])],
-     ['user', t('.user_managements'), application_settings_user_managements_path, controller_name == 'user_managements']
+     ['user', t('.user_managements'), application_settings_user_managements_path, controller_name == 'user_managements'],
+     ['log-in', t('.external_logins'), application_settings_external_logins_path, controller_name == 'external_logins']
    ] %>
 <nav class="w-56 shrink-0 border-r bg-sidebar p-4" aria-label="<%= t('application_settings.title') %>">
   <p class="px-3 pb-2 text-xs text-muted-foreground"><%= t('application_settings.title') %></p>

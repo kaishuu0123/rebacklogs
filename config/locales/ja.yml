@@ -82,6 +82,13 @@ ja:
       change_password: パスワード変更
       choose_a_file: ファイルを選択 ...
       user_gravatar: Gravatar アイコンを使う
+  auth_connections:
+    saved: "%{name} の設定を保存しました。"
+    site_url_saved: このサイトの URL を保存しました。
+    errors:
+      secret_missing: クライアントシークレットを入れてください。
+      id_missing: クライアント ID を入れてください。
+      site_url: このサイトの URL は、https://example.com の形で入れてください。
   application_settings:
     title: アプリケーション設定
     common:
@@ -89,6 +96,7 @@ ja:
         general_settings: 一般設定
         group_managements: グループ管理
         user_managements: ユーザー管理
+        external_logins: 外部ログイン
     dashboard:
       index:
         title: 一般設定
@@ -107,6 +115,40 @@ ja:
           invite:
             name: 招待のみ
             description: 管理者が作った招待リンクからだけ登録できます。メールは送りません。
+    external_logins:
+      index:
+        title: 外部ログイン
+        lead: パスワードのほかに使えるログインの方法です。種類ごとに 1 つ設定できます。保存すると、すぐに切り替わります。サーバーの再起動は要りません。
+        method: 方法
+        status: 状態
+        statuses:
+          active: 有効
+          disabled: 無効
+          unset: 未設定
+        from_environment: 環境変数の値
+        set_up: 設定する
+        settings: 設定
+        settings_of: "%{name} の設定"
+        environment_note_html: 「環境変数の値」は、管理画面に値がなく、サーバーの環境変数（%{key} など）を使っている状態です。管理画面で値を入れると、そちらが優先されます。
+        unset_note: 未設定の方法は、ログイン画面にボタンが出ません。
+        site_url: このサイトの URL
+        site_url_note: IdP に渡すコールバック URL を作るのに使います。空のときは、いまアクセスしている URL を使います。
+        save: 保存
+      edit:
+        breadcrumb: パンくず
+        enabled: この方法を有効にする
+        environment_notice_html: いまは、サーバーの環境変数（%{id_key}、%{secret_key}）の値を使っています。ここに値を入れて保存すると、こちらが優先されます。空に戻すと、環境変数の値に戻ります。
+        client_id: クライアント ID
+        client_secret: クライアントシークレット
+        from_environment: 環境変数の値を使用中
+        secret_saved: 保存済み。変えるときだけ入力
+        secret_note: 暗号化して保存します。画面には出しません。
+        callback_url: コールバック URL
+        copy_callback_url: コールバック URL をコピー
+        copied: コピーしました。
+        callback_note: "%{name} の OAuth アプリの設定に、この値を登録します。"
+        cancel: キャンセル
+        save: 保存
     group_managements:
       index:
         title: グループ管理
