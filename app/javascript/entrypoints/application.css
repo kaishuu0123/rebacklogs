@@ -192,7 +192,7 @@
   height: 8px;
 }
 .kanban-scroll::-webkit-scrollbar-thumb {
-  background: color-mix(in oklab, var(--muted-foreground) 40%, transparent);
+  background: color-mix(in oklab, var(--muted-foreground) 60%, transparent);
   border-radius: 4px;
 }
 @supports not selector(::-webkit-scrollbar) {
@@ -200,7 +200,7 @@
     scrollbar-width: thin;
     scrollbar-color: color-mix(
         in oklab,
-        var(--muted-foreground) 40%,
+        var(--muted-foreground) 60%,
         transparent
       )
       transparent;
