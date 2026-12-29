@@ -35,6 +35,7 @@ ja:
     remove: 削除
     settings: 管理
   message:
+    user_approved: "%{name} を承認しました。"
     project_title_mismatch: プロジェクト名が一致しません。
     user_updated: "ユーザーを更新しました。"
     user_destroyed: "ユーザーを削除しました。"
@@ -91,6 +92,15 @@ ja:
         site_settings: サイト設定
         theme_settings: テーマ
         theme_description: アプリケーション全体のカラーテーマを選択します。
+        registration: ユーザー登録
+        registration_lead: 新しい人がどうやって入れるかを決めます。
+        registration_methods:
+          open:
+            name: 自由登録
+            description: だれでも登録して、すぐ使えます。お試し用のサーバー向けです。
+          approval:
+            name: 承認制
+            description: 登録はできますが、管理者が承認するまでログインできません。メールは送りません。
     group_managements:
       index:
         title: グループ管理
@@ -117,6 +127,12 @@ ja:
         confirm_delete: "%{name} を削除しますか？元に戻せません。"
         empty: 見つかりません。
         count: "%{total} 人"
+        status: 状態
+        active: 有効
+        pending: 承認待ち
+        approve: 承認する
+        refuse: 断る
+        confirm_refuse: "%{name} の登録を断りますか？アカウントは削除されます。"
       edit:
         title: ユーザー管理
         choose_image: 画像を選ぶ

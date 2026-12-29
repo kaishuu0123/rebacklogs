@@ -1,5 +1,5 @@
 Rails.application.routes.draw do
-  devise_for :users, controllers: { omniauth_callbacks: 'omniauth_callbacks', registrations: 'account_deletions' }
+  devise_for :users, controllers: { omniauth_callbacks: 'omniauth_callbacks', registrations: 'registrations' }
   # OmniAuth認証後、email入力を求める処理のため。
   match '/users/:id/finish_signup' => 'omniauth_finished#finish_signup', via: %i[get patch], as: :finish_signup
 
@@ -71,6 +71,7 @@ Rails.application.routes.draw do
     # 詳細と操作は、利用者向けのグループ画面をそのまま使う
     get 'group_managements/:id', to: '/groups#show', as: 'group_management', defaults: { admin: '1' }
 
+    patch 'user_managements/:id/approve', to: 'user_managements#approve', as: 'user_managements_approve'
     delete 'user_managements/:id/destroy_image', to: 'user_managements#destroy_image',
                                                  as: 'user_managements_destroy_image'
     resources :user_managements, only: [:index, :edit, :update, :destroy]
