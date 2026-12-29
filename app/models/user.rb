@@ -224,16 +224,4 @@ class User < ApplicationRecord
   # def reset_confirmation!
   #   self.update_column(:confirmed_at, nil)
   # end
-
-  # Userモデル経由でcurrent_userを参照できるようにする。
-  def self.current_user=(user)
-    # Set current user in Thread.
-    Thread.current[:current_user] = user
-  end
-
-  # Userモデル経由でcurrent_userを参照する。
-  def self.current_user
-    # Get current user from Thread.
-    Thread.current[:current_user]
-  end
 end
