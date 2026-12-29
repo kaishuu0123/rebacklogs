@@ -1,5 +1,7 @@
 {
   "action": {
+    "showAllSprints_one": "Show {{count}} more sprint",
+    "showAllSprints_other": "Show {{count}} more sprints",
     "save": "Save",
     "saveChanges": "Save Changes",
     "openSidebar": "Open sidebar",

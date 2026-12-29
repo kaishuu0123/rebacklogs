@@ -1,5 +1,6 @@
 {
   "action": {
+    "showAllSprints": "ほか {{count}} 本をすべて見る",
     "save": "保存",
     "saveChanges": "保存する",
     "openSidebar": "サイドバーを開く",
