@@ -101,6 +101,34 @@ RSpec.describe 'Signing in through SAML', type: :request do
     expect(signed_in?).to be(true)
   end
 
+  describe 'the username' do
+    let(:attributes) do
+      { 'email' => ['hanako@example.com'], 'name' => ['山田 花子'], 'uid' => ['hyamada@corp.example.com'], 'staffId' => ['s001'] }
+    end
+
+    it 'comes from a common attribute, without the part after the @' do
+      answer(saml_response(start))
+
+      expect(User.last.username).to eq('hyamada')
+    end
+
+    it 'comes from the chosen attribute' do
+      connection.update!(username_attribute: 'staffId')
+
+      answer(saml_response(start))
+
+      expect(User.last.username).to eq('s001')
+    end
+
+    it 'falls back when the chosen attribute is not sent' do
+      connection.update!(username_attribute: 'missing')
+
+      answer(saml_response(start))
+
+      expect(User.last.username).to eq('hanako')
+    end
+  end
+
   it 'asks for the email unless the administrator trusts the provider' do
     connection.update!(trust_unverified_email: false, link_by_email: true)
     existing = create(:user, email: 'taro@example.com')

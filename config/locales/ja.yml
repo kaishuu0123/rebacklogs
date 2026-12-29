@@ -151,9 +151,11 @@ ja:
         acs_url: "応答の受け取り先（ACS URL）"
         copy: "%{name}をコピー"
         attributes: "項目の対応"
-        attributes_lead: "IdP から届く属性のうち、どれをメールと名前に使うかを決めます。空なら、よく使われる名前を順に探します。"
+        attributes_lead: "IdP から届く属性のうち、どれをメール、名前、ユーザー名に使うかを決めます。空なら、よく使われる名前を順に探します。"
         email_attribute: "メールアドレスの属性"
         name_attribute: "名前の属性"
+        username_attribute: "ユーザー名の属性（任意）"
+        username_attribute_note: "空なら、username や uid などを順に探します。メールの形の値は、@ より前を使います。新しく作る人にだけ使います。"
       index:
         idp_examples: Entra ID、Okta、Keycloak など
         new_user_policy: 新しい人が来たとき
@@ -193,6 +195,8 @@ ja:
         testing: 読み込んでいます…
         test_failed: 試せませんでした。
         scope: スコープ
+        username_attribute: "ユーザー名の項目（任意）"
+        username_attribute_note: "空なら preferred_username を使います。メールの形の値は、@ より前を使います。新しく作る人にだけ使います。"
         redirect_uri: リダイレクト URI
         redirect_note: IdP のクライアントの設定に、この値を登録します。
         claim: ログインできる人を絞る（任意）

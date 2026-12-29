@@ -101,8 +101,9 @@ module OAuthService
 
     # ユーザー名に使える文字だけにして、重ならないようにする
     def available_username
-      candidates = [@auth.info.nickname, @auth.info.name, verified_email.to_s.split('@').first]
-      base = candidates.map { |value| value.to_s.gsub(/[^a-zA-Z0-9_-]+/, '-').gsub(/\A-+|-+\z/, '') }
+      candidates = [@connection.username_from(@auth), @auth.info.name, verified_email]
+      # メールの形の値は、@ より前だけを使う
+      base = candidates.map { |value| value.to_s.split('@').first.to_s.gsub(/[^a-zA-Z0-9_-]+/, '-').gsub(/\A-+|-+\z/, '') }
                        .find(&:present?) || 'user'
 
       name = base

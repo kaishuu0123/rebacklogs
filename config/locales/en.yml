@@ -108,9 +108,11 @@ en:
         acs_url: "Assertion consumer service (ACS) URL"
         copy: "Copy the %{name}"
         attributes: "Attributes"
-        attributes_lead: "Which attributes to use for the email address and the name. When empty, common names are tried."
+        attributes_lead: "Which attributes to use for the email address, the name and the username. When empty, common names are tried."
         email_attribute: "Attribute for the email address"
         name_attribute: "Attribute for the name"
+        username_attribute: "Attribute for the username (optional)"
+        username_attribute_note: "When empty, username, uid and similar names are tried. For an email-like value, the part before @ is used. Applies to new accounts only."
       index:
         idp_examples: Entra ID, Okta, Keycloak and others
         new_user_policy: New people
@@ -150,6 +152,8 @@ en:
         testing: Reading…
         test_failed: Could not run the test.
         scope: Scope
+        username_attribute: "Claim for the username (optional)"
+        username_attribute_note: "When empty, preferred_username is used. For an email-like value, the part before @ is used. Applies to new accounts only."
         redirect_uri: Redirect URI
         redirect_note: Register this value in the client settings of your provider.
         claim: Limit who can sign in (optional)
