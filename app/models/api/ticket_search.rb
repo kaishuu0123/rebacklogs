@@ -16,7 +16,7 @@ class Api::TicketSearch
     page = [filters[:page].to_i, 1].max
     total = scope.count
     tickets = scope.includes(:project, :project_ticket_status, :assignee)
-                   .order(:project_id, :ticket_number).offset((page - 1) * PER_PAGE).limit(PER_PAGE)
+                   .order(created_at: :desc, id: :desc).offset((page - 1) * PER_PAGE).limit(PER_PAGE)
 
     { total: total, page: page, per_page: PER_PAGE, tickets: tickets.map { |ticket| Api::Presenter.ticket_summary(ticket) } }
   end

@@ -26,10 +26,13 @@ class Api::Reader
     )
   end
 
-  def sprints(prefix, closed: false)
+  # 新しい順。closed を指定しなければ、閉じたものも返す
+  def sprints(prefix, closed: nil)
     session.require!('projects:read')
     project = session.project!(prefix)
-    sprints = ActiveModel::Type::Boolean.new.cast(closed) ? project.sprints.closed : project.sprints.opening
+    sprints = project.sprints.reorder(created_at: :desc, id: :desc)
+    closed = ActiveModel::Type::Boolean.new.cast(closed)
+    sprints = sprints.where(closed: closed) unless closed.nil?
 
     { sprints: sprints.map { |sprint| Api::Presenter.sprint(sprint) } }
   end
