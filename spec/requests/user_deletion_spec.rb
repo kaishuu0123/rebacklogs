@@ -57,6 +57,15 @@ RSpec.describe 'ユーザーの削除と役割の変更', type: :request do
     end
   end
 
+  it '個人設定の見出しに、置き換え前の文字が残らない' do
+    sign_in user
+
+    get edit_user_registration_path(locale: 'ja'), headers: { 'Accept-Language' => 'ja' }
+
+    expect(response.body).to include('アカウント設定')
+    expect(response.body).not_to include('%{')
+  end
+
   describe '役割の変更' do
     before { sign_in admin }
 
