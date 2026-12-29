@@ -2,8 +2,9 @@
 class AccountDeletionsController < Devise::RegistrationsController
   # Devise は削除の結果を見ずにログアウトするので、断られる場合を先に扱う
   def destroy
-    return super if resource.comments.none?
+    reason = resource.deletion_blocker
+    return super unless reason
 
-    redirect_to edit_user_registration_path, alert: t('message.cannot_delete_user_with_comments'), status: :see_other
+    redirect_to edit_user_registration_path, alert: reason, status: :see_other
   end
 end

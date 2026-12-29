@@ -41,11 +41,14 @@ class ApplicationSettings::GroupManagementsController < ApplicationController
   end
 
   def destroy
-    @group.destroy
+    destroyed = @group.destroy
 
     respond_to do |format|
-      format.html { redirect_to application_settings_group_managements_path, notice: 'Group was successfully destroyed.' }
-      format.json { render :show, status: :ok, location: @group }
+      format.html do
+        flash_key = destroyed ? { notice: 'Group was successfully destroyed.' } : { alert: @group.errors.full_messages.first }
+        redirect_to application_settings_group_managements_path, **flash_key, status: :see_other
+      end
+      format.json { head destroyed ? :no_content : :unprocessable_content }
     end
   end
 
@@ -65,11 +68,15 @@ class ApplicationSettings::GroupManagementsController < ApplicationController
   end
 
   def remove_user
-    @group.users.destroy(User.find(params[:user_id]))
+    link = @group.group_users.find_by!(user_id: params[:user_id])
+    removed = link.destroy
 
     respond_to do |format|
-      format.html { redirect_to application_settings_group_management_path(@group), notice: 'Group was successfully updated.' }
-      format.json { render :show, status: :ok, location: @group }
+      format.html do
+        flash_key = removed ? { notice: 'Group was successfully updated.' } : { alert: link.errors.full_messages.first }
+        redirect_to application_settings_group_management_path(@group), **flash_key, status: :see_other
+      end
+      format.json { head removed ? :no_content : :unprocessable_content }
     end
   end
 

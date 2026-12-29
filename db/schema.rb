@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_29_000002) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_29_000005) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -57,6 +57,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_29_000002) do
     t.bigint "project_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "role", default: 20, null: false
     t.index ["group_id", "project_id"], name: "index_group_projects_on_group_id_and_project_id", unique: true
     t.index ["group_id"], name: "index_group_projects_on_group_id"
     t.index ["project_id"], name: "index_group_projects_on_project_id"
@@ -67,6 +68,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_29_000002) do
     t.bigint "group_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "role", default: 10, null: false
     t.index ["group_id", "user_id"], name: "index_group_users_on_group_id_and_user_id", unique: true
     t.index ["group_id"], name: "index_group_users_on_group_id"
     t.index ["user_id"], name: "index_group_users_on_user_id"
@@ -76,6 +78,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_29_000002) do
     t.string "name", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "personal_user_id"
+    t.index ["personal_user_id"], name: "index_groups_on_personal_user_id", unique: true
   end
 
   create_table "master_ticket_categories", force: :cascade do |t|
@@ -268,6 +272,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_29_000002) do
   add_foreign_key "group_projects", "projects"
   add_foreign_key "group_users", "groups"
   add_foreign_key "group_users", "users"
+  add_foreign_key "groups", "users", column: "personal_user_id"
   add_foreign_key "project_ticket_statuses", "projects"
   add_foreign_key "social_profiles", "users"
   add_foreign_key "sprints", "projects"

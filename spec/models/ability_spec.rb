@@ -4,12 +4,12 @@ require 'cancan/matchers'
 RSpec.describe Ability, type: :model do
   let(:user)    { create(:user) }
   let(:group)   { create(:group).tap { |g| g.users << user } }
-  let(:project) { create(:project).tap { |p| p.groups << group } }
+  let(:project) { create(:project).tap { |p| p.group_projects.create!(group: group, role: :project_admin) } }
 
   # group → project の関連を Ability 生成前に確立する
   subject(:ability) { project; Ability.new(user) }
 
-  describe 'developer ロール（デフォルト）' do
+  describe 'system_member ロール（デフォルト）' do
     it '自身が属するプロジェクトを管理できる' do
       expect(ability).to be_able_to(:manage, project)
     end
@@ -44,13 +44,18 @@ RSpec.describe Ability, type: :model do
       expect(ability).not_to be_able_to(:manage, other_user)
     end
 
-    it '自身が属するグループを管理できる' do
-      expect(ability).to be_able_to(:manage, group)
+    it 'グループ管理者は、名前の変更とメンバーの出し入れができる' do
+      expect(ability).to be_able_to(:manage_members, group)
+      expect(ability).to be_able_to(:update, group)
     end
 
-    it 'グループの読み取りはできる' do
-      other_group = create(:group)
-      expect(ability).to be_able_to(:read, other_group)
+    it '入っていないグループは見えない' do
+      expect(ability).not_to be_able_to(:read, create(:group))
+    end
+
+    it '個人グループは、管理者でも変えられない' do
+      expect(ability).not_to be_able_to(:manage_members, user.personal_group)
+      expect(ability).not_to be_able_to(:destroy, user.personal_group)
     end
   end
 

@@ -5,6 +5,7 @@
 # Table name: group_users
 #
 #  id         :bigint           not null, primary key
+#  role       :integer          default("group_member"), not null
 #  created_at :datetime         not null
 #  updated_at :datetime         not null
 #  group_id   :bigint

@@ -33,6 +33,7 @@ class User < ApplicationRecord
     skip_create_default_group == false
   }
   after_create_commit :assign_default_role
+  after_update_commit -> { personal_group&.update!(name: username) }, if: :saved_change_to_username?
 
   attr_writer :login
 
@@ -48,8 +49,11 @@ class User < ApplicationRecord
   validates_format_of :username, with: /^[a-zA-Z0-9_-]*$/, multiline: true
   validate :validate_username
 
-  # 消せないときに他の関連を先に消さないよう、最初に置く
+  # 消せないときに他の関連を先に消さないよう、最初に確かめる
+  before_destroy :ensure_deletable
   has_many :comments, dependent: :restrict_with_error
+  has_one :personal_group, class_name: 'Group', foreign_key: :personal_user_id, inverse_of: :personal_user,
+                           dependent: :destroy
   has_many :group_users, dependent: :destroy
   has_many :groups, through: :group_users
   has_many :tickets, foreign_key: :assignee_id, dependent: :nullify
@@ -58,6 +62,14 @@ class User < ApplicationRecord
 
   # emailの登録状況を判定するカスタムvalidatorを使用するためのおまじない。
   validates :email, presence: true, email: true
+
+  def ensure_deletable
+    reason = deletion_blocker
+    return unless reason
+
+    errors.add(:base, reason)
+    throw :abort
+  end
 
   def validate_username
     return unless User.where(email: username).exists?
@@ -80,7 +92,45 @@ class User < ApplicationRecord
   end
 
   def create_default_group
-    groups.create(name: username)
+    personal_group!
+  end
+
+  # 個人グループ。なければ作る
+  def personal_group!
+    personal_group || transaction do
+      group = create_personal_group!(name: username)
+      group.group_users.create!(user: self, role: :group_admin)
+      groups.reset
+      group
+    end
+  end
+
+  # 削除できない理由。削除できるときは nil
+  def deletion_blocker
+    return I18n.t('message.cannot_delete_user_with_comments') if comments.exists?
+
+    names = sole_admin_projects.map(&:title) + sole_admin_groups.map(&:name)
+    I18n.t('message.cannot_delete_sole_admin', names: names.join(', ')) if names.any?
+  end
+
+  # 自分のほかにプロジェクト管理者がいないプロジェクト
+  def sole_admin_projects
+    links = GroupProject.project_admin.joins(group: :group_users)
+    mine = links.where(group_users: { user_id: id }).select(:project_id)
+    others = links.where.not(group_users: { user_id: id }).select(:project_id)
+    Project.where(id: mine).where.not(id: others)
+  end
+
+  # 自分のほかにグループ管理者がいないグループ(個人グループは除く)
+  def sole_admin_groups
+    mine = GroupUser.group_admin.where(user_id: id).select(:group_id)
+    others = GroupUser.group_admin.where.not(user_id: id).select(:group_id)
+    Group.where(id: mine, personal_user_id: nil).where.not(id: others)
+  end
+
+  # このグループをプロジェクトに足せるか。人(個人グループ)はだれでも、ほかは入っているグループだけ
+  def can_add_to_project?(group)
+    has_role?(:system_admin) || group.personal? || GroupUser.exists?(group_id: group.id, user_id: id)
   end
 
   # ユーザ作成時に呼び出される Gravatar アイコンを設定するフック
