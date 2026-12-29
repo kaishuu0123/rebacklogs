@@ -248,7 +248,7 @@ function HeaderButton({
       onClick={onClick}
       aria-label={label}
       title={label}
-      className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-sm opacity-70 hover:opacity-100"
+      className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted-foreground hover:bg-accent hover:text-foreground"
     >
       {children}
     </button>

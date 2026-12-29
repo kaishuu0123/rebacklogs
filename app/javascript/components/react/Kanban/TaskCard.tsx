@@ -1,6 +1,7 @@
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { CircleUser, GripVertical, Pencil } from 'lucide-react';
+import { Pencil } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useIsSelectedTicket } from '../shared/selectedTicket';
 import type { Task, User } from '../shared/types';
@@ -39,14 +40,17 @@ export default function TaskCard({
       <div
         ref={setNodeRef}
         style={style}
-        className="mb-2 rounded border-2 border-dashed border-primary/30 bg-primary/5 overflow-hidden"
+        className="mb-2 rounded-md border-2 border-dashed border-primary/30 bg-primary/5"
       >
-        <div className="px-2.5 py-2 space-y-1.5 invisible">
-          <div className="font-mono text-sm">
-            {task.ticket_number_with_ticket_prefix}
-          </div>
-          <div className="text-sm leading-snug break-words">{task.title}</div>
-          <div className="text-sm">-</div>
+        <div className="invisible">
+          <TaskCardBody
+            task={task}
+            number={
+              <span className={numberClass}>
+                {task.ticket_number_with_ticket_prefix}
+              </span>
+            }
+          />
         </div>
       </div>
     );
@@ -58,13 +62,12 @@ export default function TaskCard({
       style={style}
       {...attributes}
       {...listeners}
-      className={`group/card mb-2 cursor-grab rounded border bg-card shadow-md overflow-hidden${isSelected ? ' ring-2 ring-primary' : ''}`}
+      className={`group/card relative mb-2 cursor-grab rounded-md border bg-card shadow-[0_2px_6px_rgba(0,0,0,0.08)]${isSelected ? ' ring-2 ring-primary' : ''}`}
       aria-current={isSelected || undefined}
     >
-      <div className="px-2.5 py-2">
-        {/* Row 1: handle + ticket number + pencil */}
-        <div className="flex items-center gap-1">
-          <GripVertical size={14} className="text-muted-foreground/30" />
+      <TaskCardBody
+        task={task}
+        number={
           <button
             type="button"
             onClick={(e) => {
@@ -72,49 +75,68 @@ export default function TaskCard({
               onOpenModal(task.story_id, task.id);
             }}
             onPointerDown={(e) => e.stopPropagation()}
-            className="cursor-pointer rounded border border-border bg-background px-1 py-0.5 font-mono text-sm text-foreground"
+            className={`cursor-pointer ${numberClass}`}
           >
             {task.ticket_number_with_ticket_prefix}
           </button>
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              onOpenModalAsEdit(task.story_id, task.id);
-            }}
-            onPointerDown={(e) => e.stopPropagation()}
-            className="ml-auto cursor-pointer opacity-0 transition-opacity group-hover/card:opacity-40 hover:!opacity-100"
-          >
-            <Pencil size={14} />
-          </button>
-        </div>
-        {/* Row 2: title */}
-        <div className="mt-2 text-sm leading-snug break-words">
-          {task.is_done ? <s>{task.title}</s> : task.title}
-        </div>
-        {/* Row 3: assignee */}
-        <div className="mt-1.5 flex justify-end">
-          {task.assignee ? (
-            <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
-              {task.assignee.image && (
-                <img
-                  src={task.assignee.image}
-                  alt={task.assignee.username}
-                  width={24}
-                  height={24}
-                  className="rounded"
-                />
-              )}
-              {task.assignee.username}
-            </span>
-          ) : (
-            <span className="flex items-center gap-1.5 text-sm text-muted-foreground/50">
-              <CircleUser size={16} className="opacity-40" />
-              {t('title.unassigned')}
-            </span>
-          )}
-        </div>
+        }
+      />
+      <button
+        type="button"
+        aria-label={t('action.editTitle')}
+        onClick={(e) => {
+          e.stopPropagation();
+          onOpenModalAsEdit(task.story_id, task.id);
+        }}
+        onPointerDown={(e) => e.stopPropagation()}
+        className="absolute top-2 right-2 cursor-pointer opacity-0 transition-opacity group-hover/card:opacity-40 hover:!opacity-100 focus-visible:opacity-100"
+      >
+        <Pencil size={14} />
+      </button>
+    </div>
+  );
+}
+
+const numberClass =
+  'shrink-0 rounded-md border border-border bg-background px-1.5 py-px font-mono text-xs text-muted-foreground';
+
+// カードの中身。ドラッグ中の写しでも使う
+export function TaskCardBody({
+  task,
+  number,
+}: {
+  task: Task;
+  number: ReactNode;
+}) {
+  const { t } = useTranslation();
+  return (
+    <div className="flex flex-col items-start gap-1 px-2.5 py-2 text-[13px]">
+      {number}
+      <div className="leading-snug break-words">
+        {task.is_done ? <s>{task.title}</s> : task.title}
       </div>
+      {task.assignee ? (
+        <span className="flex items-center gap-1.5 text-xs font-medium">
+          {task.assignee.image && (
+            <img
+              src={task.assignee.image}
+              alt=""
+              width={16}
+              height={16}
+              className="rounded-full"
+            />
+          )}
+          {task.assignee.username}
+        </span>
+      ) : (
+        <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          <span
+            aria-hidden="true"
+            className="h-4 w-4 rounded-full border border-dashed border-muted-foreground/60"
+          />
+          {t('title.unassigned')}
+        </span>
+      )}
     </div>
   );
 }

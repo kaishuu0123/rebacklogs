@@ -65,7 +65,8 @@
     "kanban": "カンバン",
     "openingSprints": "進行中の Sprint",
     "closedSprints": "クローズされた Sprint",
-    "backlog": "バックログ"
+    "backlog": "バックログ",
+    "description": "説明"
   },
   "ticket": {
     "title": "タイトル",

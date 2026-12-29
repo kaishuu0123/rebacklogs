@@ -20,7 +20,7 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
-import { CircleUser, GripVertical, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Toaster, toast } from 'sonner';
@@ -45,7 +45,7 @@ import TicketModal from '../shared/TicketModal';
 import TicketPanel from '../shared/TicketPanel';
 import type { Story, Task, TicketStatus, User } from '../shared/types';
 import { type OpenTicket, useOpenTicket } from '../shared/useOpenTicket';
-import TaskCard from './TaskCard';
+import TaskCard, { TaskCardBody } from './TaskCard';
 
 const queryClient = new QueryClient();
 
@@ -373,7 +373,7 @@ function KanbanInner({
           className={`min-w-0 flex-1 text-sm ${ticket && full ? 'hidden' : ''}`}
         >
           {/* Top bar */}
-          <div className="sticky top-0 z-10 flex items-center gap-3 bg-background px-4 py-3">
+          <div className="sticky top-0 z-10 flex items-center gap-2 bg-background px-5 py-3.5">
             <div
               className={`flex min-w-0 items-center gap-1.5 text-sm ${ticket ? 'max-xl:shrink-0' : ''}`}
             >
@@ -388,12 +388,12 @@ function KanbanInner({
                 /
               </span>
               <h1
-                className={`truncate font-semibold ${ticket ? 'max-xl:max-w-32' : ''}`}
+                className={`truncate text-[15px] font-semibold ${ticket ? 'max-xl:max-w-32' : ''}`}
               >
                 {sprint.title}
               </h1>
               <span
-                className={`ml-1 shrink-0 text-xs text-muted-foreground ${hiddenWhenNarrow}`}
+                className={`ml-1 shrink-0 text-[13px] text-muted-foreground ${hiddenWhenNarrow}`}
               >
                 {formatSprintPeriod(
                   t,
@@ -445,10 +445,10 @@ function KanbanInner({
             onDragOver={handleDragOver}
             onDragEnd={handleDragEnd}
           >
-            <div className="px-4 pb-3">
+            <div className="px-5 pb-3">
               {/* 盤面の中で縦横に送る。横のスクロールバーと見出しの行が、いつも画面内にある。
               7.75rem はアプリのヘッダー、上のバー、下の余白の合計 */}
-              <div className="kanban-scroll max-h-[calc(100vh-7.75rem)] overflow-auto rounded-md border">
+              <div className="kanban-scroll max-h-[calc(100vh-7.75rem)] overflow-auto rounded-lg border">
                 <table
                   className="w-full border-collapse text-sm"
                   style={{
@@ -461,7 +461,7 @@ function KanbanInner({
                       {statuses.map((status) => (
                         <th
                           key={status.id}
-                          className="sticky top-0 z-10 bg-[color-mix(in_oklab,var(--muted)_30%,var(--background))] px-3 py-2 text-left text-sm font-medium text-muted-foreground shadow-[inset_-1px_-1px_0_var(--border)] last:shadow-[inset_0_-1px_0_var(--border)]"
+                          className="sticky top-0 z-10 bg-[color-mix(in_oklab,var(--muted)_30%,var(--background))] px-3 py-[9px] text-left text-[13px] font-medium text-muted-foreground shadow-[inset_-1px_-1px_0_var(--border)] last:shadow-[inset_0_-1px_0_var(--border)]"
                         >
                           {status.title}
                         </th>
@@ -500,49 +500,15 @@ function KanbanInner({
 
             <DragOverlay dropAnimation={null}>
               {activeTask && (
-                <div className="mb-2 cursor-grabbing rounded border bg-card shadow-xl overflow-hidden opacity-95">
-                  <div className="px-2.5 py-2 space-y-1.5">
-                    {/* Row 1: handle + ticket number */}
-                    <div className="flex items-center gap-1">
-                      <GripVertical
-                        size={12}
-                        className="text-muted-foreground/30"
-                      />
-                      <span className="rounded border border-border bg-background px-1 py-0.5 font-mono text-sm text-foreground">
+                <div className="cursor-grabbing rounded-md border bg-card shadow-xl opacity-95">
+                  <TaskCardBody
+                    task={activeTask}
+                    number={
+                      <span className="shrink-0 rounded-md border border-border bg-background px-1.5 py-px font-mono text-xs text-muted-foreground">
                         {activeTask.ticket_number_with_ticket_prefix}
                       </span>
-                    </div>
-                    {/* Row 2: title */}
-                    <div className="text-sm leading-snug break-words">
-                      {activeTask.is_done ? (
-                        <s>{activeTask.title}</s>
-                      ) : (
-                        activeTask.title
-                      )}
-                    </div>
-                    {/* Row 3: assignee */}
-                    <div className="flex justify-end">
-                      {activeTask.assignee ? (
-                        <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
-                          {activeTask.assignee.image && (
-                            <img
-                              src={activeTask.assignee.image}
-                              alt={activeTask.assignee.username}
-                              width={24}
-                              height={24}
-                              className="rounded"
-                            />
-                          )}
-                          {activeTask.assignee.username}
-                        </span>
-                      ) : (
-                        <span className="flex items-center gap-1.5 text-sm text-muted-foreground/50">
-                          <CircleUser size={16} className="opacity-40" />
-                          {t('title.unassigned')}
-                        </span>
-                      )}
-                    </div>
-                  </div>
+                    }
+                  />
                 </div>
               )}
             </DragOverlay>
@@ -628,18 +594,18 @@ function StoryRows({
       <tr>
         <td
           colSpan={statuses.length || 1}
-          className="border-b py-2 pr-3 pl-[15px]"
+          className="h-10 border-b py-1 pr-3 pl-3"
           // カテゴリ色の帯。border だと、固定した見出しの行の上に重なって描かれる
           style={{ boxShadow: `inset 3px 0 0 ${catColor ?? 'transparent'}` }}
         >
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
             <TooltipProvider delayDuration={300}>
               <Tooltip>
                 <TooltipTrigger asChild>
                   <button
                     type="button"
                     onClick={() => onNewTask(story.id)}
-                    className="flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded border border-primary text-primary hover:bg-primary/10"
+                    className="flex h-[26px] w-[26px] shrink-0 cursor-pointer items-center justify-center rounded-lg border border-border hover:bg-accent"
                   >
                     <Plus size={12} />
                   </button>
@@ -650,15 +616,15 @@ function StoryRows({
             <button
               type="button"
               onClick={() => onOpenStoryModal(story.id)}
-              className={`flex cursor-pointer items-center gap-1 rounded text-left${isSelected ? ' ring-2 ring-primary ring-offset-2' : ''}`}
+              className={`flex cursor-pointer items-center gap-1.5 rounded text-left${isSelected ? ' ring-2 ring-primary ring-offset-2' : ''}`}
               aria-current={isSelected || undefined}
             >
-              <span className="rounded border border-border bg-background px-1 py-0.5 font-mono text-sm text-foreground">
+              <span className="shrink-0 rounded-md border border-border bg-background px-1.5 py-px font-mono text-xs text-foreground">
                 {story.ticket_number_with_ticket_prefix}
               </span>
               {story.project_ticket_category && (
                 <span
-                  className="rounded px-1.5 py-0.5 text-sm font-medium"
+                  className="rounded-md px-1.5 py-px text-xs"
                   style={catBadgeStyle}
                 >
                   {story.project_ticket_category.title}
@@ -726,11 +692,11 @@ function DroppableCell({
   return (
     <td
       ref={setNodeRef}
-      className={`border-r px-1.5 py-2 align-top last:border-r-0 ${
+      className={`border-r px-2 pt-2 align-top last:border-r-0 ${
         isOver ? 'bg-primary/5' : 'bg-background'
       }`}
     >
-      <div className="min-h-[100px]">
+      <div className="min-h-[134px]">
         <SortableContext
           items={tasks.map((t) => t.id)}
           strategy={verticalListSortingStrategy}

@@ -61,7 +61,7 @@ export default function TagInput({
             if (e.key === 'Escape') setOpen(false);
           }}
           placeholder={t('message.tagInput')}
-          className="h-7 w-full rounded-md border border-border bg-background px-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          className="h-[34px] w-full rounded-lg border border-border bg-background px-2 text-[13px] placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
         />
       </PopoverTrigger>
       {(filtered.length > 0 || canCreate) && (

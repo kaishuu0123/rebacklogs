@@ -101,8 +101,8 @@ export default function TicketFields({
     <div
       className={
         layout === 'column'
-          ? 'w-44 shrink-0 space-y-3 rounded-lg bg-muted/30 p-3 text-sm'
-          : `grid ${layout === 'grid' ? 'grid-cols-2' : 'grid-cols-1'} items-start gap-3 rounded-lg bg-muted/30 p-3`
+          ? 'w-44 shrink-0 space-y-2.5 rounded-[10px] bg-muted/30 p-3 text-sm'
+          : `grid ${layout === 'grid' ? 'grid-cols-2' : 'grid-cols-1'} items-start gap-2.5 rounded-[10px] bg-muted/30 p-3`
       }
     >
       {/* Category (story only) */}
