@@ -63,6 +63,9 @@ en:
           approval:
             name: Approval
             description: People can sign up, but cannot sign in until an administrator approves them. No email is sent.
+          invite:
+            name: Invitation only
+            description: People can sign up only through an invitation link made by an administrator. No email is sent.
     group_managements:
       index:
         title: Group Managements
@@ -95,6 +98,21 @@ en:
         approve: Approve
         refuse: Refuse
         confirm_refuse: Refuse %{name}? The account will be deleted.
+        invite: Create invitation link
+        invite_lead: One link signs up one person, once. Give it to the person you are inviting.
+        expiry: Expires in
+        days: 'Days: %{days}'
+        create: Create
+        cancel: Cancel
+        new_invitation: Invitation link
+        new_invitation_note: This link is shown only now. Copy it and give it to the person you are inviting.
+        copy: Copy
+        copied: Copied
+        invitations: Unused invitation links
+        expires: Expires %{at}
+        issued_by: Created by %{name}
+        revoke: Revoke
+        confirm_revoke: Revoke this invitation link?
       edit:
         title: User Managements
         choose_image: Choose image
@@ -103,6 +121,9 @@ en:
         cancel: Cancel
         save: Save
   message:
+    invitation_revoked: "The invitation link was revoked."
+    invitation_required: "You need an invitation link to sign up. Ask an administrator."
+    invitation_invalid: "This invitation link cannot be used. It has expired or has already been used."
     user_approved: "%{name} was approved."
     project_title_mismatch: The project name does not match.
     user_updated: "The user was updated."

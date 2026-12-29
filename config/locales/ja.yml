@@ -35,6 +35,9 @@ ja:
     remove: 削除
     settings: 管理
   message:
+    invitation_revoked: "招待リンクを取り消しました。"
+    invitation_required: "登録には招待リンクが必要です。管理者に確認してください。"
+    invitation_invalid: "この招待リンクは使えません。期限が切れたか、すでに使われています。"
     user_approved: "%{name} を承認しました。"
     project_title_mismatch: プロジェクト名が一致しません。
     user_updated: "ユーザーを更新しました。"
@@ -101,6 +104,9 @@ ja:
           approval:
             name: 承認制
             description: 登録はできますが、管理者が承認するまでログインできません。メールは送りません。
+          invite:
+            name: 招待のみ
+            description: 管理者が作った招待リンクからだけ登録できます。メールは送りません。
     group_managements:
       index:
         title: グループ管理
@@ -133,6 +139,21 @@ ja:
         approve: 承認する
         refuse: 断る
         confirm_refuse: "%{name} の登録を断りますか？アカウントは削除されます。"
+        invite: 招待リンクを作る
+        invite_lead: 1 本のリンクで登録できるのは 1 人、1 回だけです。招きたい本人に渡してください。
+        expiry: 期限
+        days: "%{days} 日"
+        create: 作る
+        cancel: キャンセル
+        new_invitation: 招待リンク
+        new_invitation_note: このリンクは、いまだけ表示されます。コピーして、招きたい人に渡してください。
+        copy: コピー
+        copied: コピーしました
+        invitations: 使われていない招待リンク
+        expires: 期限 %{at}
+        issued_by: 作った人 %{name}
+        revoke: 取り消す
+        confirm_revoke: この招待リンクを取り消しますか？
       edit:
         title: ユーザー管理
         choose_image: 画像を選ぶ

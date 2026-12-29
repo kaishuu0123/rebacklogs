@@ -74,6 +74,7 @@ Rails.application.routes.draw do
     patch 'user_managements/:id/approve', to: 'user_managements#approve', as: 'user_managements_approve'
     delete 'user_managements/:id/destroy_image', to: 'user_managements#destroy_image',
                                                  as: 'user_managements_destroy_image'
+    resources :invitations, only: [:create, :destroy]
     resources :user_managements, only: [:index, :edit, :update, :destroy]
   end
 

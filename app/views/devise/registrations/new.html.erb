@@ -21,6 +21,8 @@
           </div>
         <% end %>
 
+        <%= hidden_field_tag :invite, params[:invite] if @invitation %>
+
         <div class="space-y-2">
           <%= f.label :username, t('activerecord.attributes.user.username', default: 'Username'), class: 'text-sm font-medium' %>
           <%= f.text_field :username, autofocus: true, placeholder: t('.username_placeholder', default: 'Enter username'),
@@ -50,7 +52,8 @@
               class: 'mt-2 h-10 w-full cursor-pointer rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90' %>
       <% end %>
 
-      <%= render 'devise/shared/omniauth_links' %>
+      <%# 外部アカウントで招待を使う道は、外部ログインの改修で作る %>
+      <%= render 'devise/shared/omniauth_links' unless @invitation %>
     </div>
   </div>
 </div>

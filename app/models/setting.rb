@@ -28,7 +28,7 @@ class Setting < RailsSettings::Base
   field :installed, type: :boolean, default: false
 
   # 新しい人の入り方。メールは送らない
-  REGISTRATION_METHODS = %w[open approval].freeze
+  REGISTRATION_METHODS = %w[open approval invite].freeze
   field :registration_method, type: :string, default: 'open'
 
   field :site_title, type: :string, default: ''

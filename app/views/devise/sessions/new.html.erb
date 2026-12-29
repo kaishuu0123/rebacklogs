@@ -2,7 +2,7 @@
   <div class="w-full max-w-sm space-y-6">
     <div class="space-y-2 text-center">
       <h1 class="text-2xl font-bold"><%= t('.sign_in_title', app_name: 'Re:Backlogs', default: 'Sign in to Re:Backlogs') %></h1>
-      <% if devise_mapping.registerable? %>
+      <% if devise_mapping.registerable? && Setting.registration_method != 'invite' %>
         <p class="text-sm text-muted-foreground">
           <%= t('.no_account', default: "Don't have an account?") %>
           <%= link_to t('devise.shared.links.sign_up', default: 'Sign Up'), new_registration_path(resource_name),
