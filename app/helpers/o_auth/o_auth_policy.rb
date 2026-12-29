@@ -23,6 +23,22 @@ module OAuth
       end
     end
 
+    class Saml < OAuthPolicy::Base
+      def initialize(auth)
+        @provider    = auth['provider']
+        @uid         = auth['uid']
+        @name        = auth['info']['name']
+        @nickname    = ''
+        @email       = ''
+        @url         = ''
+        @image_url   = nil
+        @description = ''
+        @credentials = '{}'
+        @raw_info    = auth['extra']['raw_info'].to_h.to_json
+        freeze
+      end
+    end
+
     class Github < OAuthPolicy::Base
       def initialize(auth)
         @provider    = auth['provider']

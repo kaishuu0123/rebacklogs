@@ -84,12 +84,18 @@ ja:
       choose_a_file: ファイルを選択 ...
       user_gravatar: Gravatar アイコンを使う
   auth_connections:
+    certificate_expires: "証明書の期限：%{date}"
+    metadata:
+      ok: "メタデータを読み込みました。"
+      failed: "メタデータを読み込めませんでした: %{reason}"
     saved: "%{name} の設定を保存しました。"
     site_url_saved: このサイトの URL を保存しました。
     test:
       ok: 発行元の設定を読めました。
       failed: "発行元の設定を読めませんでした: %{reason}"
     errors:
+      sso_url: "IdP のログイン URL は、https:// で始まる形で入れてください。"
+      certificate: "IdP の証明書を読めません。PEM の形で入れてください。"
       issuer: 発行元の URL は、https:// で始まる形で入れてください。
       claim: 項目の名前と値は、両方入れてください。
       secret_missing: クライアントシークレットを入れてください。
@@ -122,6 +128,27 @@ ja:
             name: 招待のみ
             description: 管理者が作った招待リンクからだけ登録できます。メールは送りません。
     external_logins:
+      saml:
+        from_idp: "IdP から受け取る値"
+        from_idp_lead: "IdP のメタデータの URL を入れると、下の 2 つは自動で埋まります。"
+        button_label: "ログイン画面のボタンの名前（任意）"
+        metadata_url: "IdP メタデータの URL（任意）"
+        load: "読み込む"
+        loading: "読み込んでいます…"
+        load_failed: "読み込めませんでした。"
+        metadata_note: "保存するときにも読み直します。証明書の期限が近づいたら、一覧に出します。"
+        sso_url: "IdP のログイン URL（SSO URL）"
+        certificate: "IdP の証明書"
+        expires_unknown: "期限：読み込むと、ここに出ます。"
+        to_idp: "IdP に登録する値"
+        to_idp_lead: "IdP 側の設定に、この値を登録します。"
+        entity_id: "エンティティ ID"
+        acs_url: "応答の受け取り先（ACS URL）"
+        copy: "%{name}をコピー"
+        attributes: "項目の対応"
+        attributes_lead: "IdP から届く属性のうち、どれをメールと名前に使うかを決めます。空なら、よく使われる名前を順に探します。"
+        email_attribute: "メールアドレスの属性"
+        name_attribute: "名前の属性"
       index:
         idp_examples: Entra ID、Okta、Keycloak など
         new_user_policy: 新しい人が来たとき
@@ -144,6 +171,9 @@ ja:
         site_url_note: IdP に渡すコールバック URL を作るのに使います。空のときは、いまアクセスしている URL を使います。
         save: 保存
       edit:
+        claim_lead_saml: "応答にこの属性と値がある人だけを通します。グループの同期はしません。"
+        trust_saml_email: "この IdP のメールアドレスを、確認済みとして扱う"
+        trust_saml_email_note: "SAML には、メールを確認したかどうかの印がありません。"
         button_label: ログイン画面のボタンの名前（任意）
         issuer: 発行元（Issuer）の URL
         test: 接続を試す

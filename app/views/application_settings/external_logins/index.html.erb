@@ -19,13 +19,16 @@
         <tbody>
           <% @connections.each do |connection| %>
             <tr class="border-b last:border-b-0">
-              <th scope="row" class="h-15 px-3 text-left font-medium"><%= connection.name %><% if connection.oidc? %><span class="block text-xs font-normal text-muted-foreground"><%= t('.idp_examples') %></span><% end %></th>
+              <th scope="row" class="h-15 px-3 text-left font-medium"><%= connection.name %><% if connection.idp? %><span class="block text-xs font-normal text-muted-foreground"><%= t('.idp_examples') %></span><% end %></th>
               <td class="px-3 whitespace-nowrap">
                 <% status = connection.status %>
                 <span class="inline-flex items-center gap-1.5 <%= status == :active ? 'text-green-800 dark:text-green-400' : 'text-muted-foreground' %>">
                   <span class="size-2 rounded-full <%= status == :active ? 'bg-green-600' : 'bg-muted-foreground/60' %>" aria-hidden="true"></span>
                   <%= t(".statuses.#{status}") %>
                 </span>
+                <% if connection.saml? && (expires_at = connection.idp_cert_expires_at) && expires_at < 30.days.from_now %>
+                  <span class="block text-xs text-destructive"><%= t('auth_connections.certificate_expires', date: l(expires_at.to_date)) %></span>
+                <% end %>
                 <% if status != :unset && connection.source == :environment %>
                   <span class="ml-2 rounded-full border px-2 py-0.5 text-xs text-muted-foreground"><%= t('.from_environment') %></span>
                 <% end %>

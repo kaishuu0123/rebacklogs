@@ -262,6 +262,9 @@ GEM
     omniauth-rails_csrf_protection (2.0.1)
       actionpack (>= 4.2)
       omniauth (~> 2.0)
+    omniauth-saml (2.2.5)
+      omniauth (~> 2.1)
+      ruby-saml (~> 1.18)
     omniauth_openid_connect (0.9.0)
       omniauth (>= 1.9, < 3)
       openid_connect (~> 2.2)
@@ -431,6 +434,9 @@ GEM
       rubocop (>= 1.89.0, < 2.0)
       rubocop-ast (>= 1.44.0, < 2.0)
     ruby-progressbar (1.13.0)
+    ruby-saml (1.18.1)
+      nokogiri (>= 1.13.10)
+      rexml
     securerandom (0.4.1)
     semantic_logger (6.0.0)
       concurrent-ruby (~> 1.0)
@@ -523,6 +529,7 @@ DEPENDENCIES
   omniauth-github (~> 2.0)
   omniauth-google-oauth2 (~> 1.2)
   omniauth-rails_csrf_protection
+  omniauth-saml (~> 2.2)
   omniauth_openid_connect (~> 0.9)
   paper_trail (~> 17.0)
   pg (~> 1.1)

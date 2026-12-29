@@ -1,5 +1,8 @@
 # refs: https://qiita.com/mnishiguchi/items/e15bbef61287f84b546e
 class OmniauthCallbacksController < Devise::OmniauthCallbacksController
+  # SAML の応答は IdP からの POST で、こちらのトークンは載らない。応答の署名と、要求の番号で確かめる
+  skip_before_action :verify_authenticity_token, only: %i[saml failure]
+
   # いくつプロバイダーを利用しようが処理は共通しているので本メソッドをエイリアスとして流用。
   def callback_for_all_providers
     auth = request.env['omniauth.auth']
@@ -7,7 +10,7 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
     auth.provider = auth.provider.to_s if auth
     return redirect_to new_user_session_path, alert: t('message.external_login_refused') unless auth && available?(auth)
 
-    user = OAuthService::GetOAuthUser.call(auth, invite_token: request.env.dig('omniauth.params', 'invite'))
+    user = OAuthService::GetOAuthUser.call(auth, invite_token: invite_token(auth))
     provider_name = AuthConnection::NAMES.fetch(auth.provider)
 
     if !user.email_verified?
@@ -25,10 +28,18 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
   end
 
   alias oidc callback_for_all_providers
+  alias saml callback_for_all_providers
   alias github callback_for_all_providers
   alias google_oauth2 callback_for_all_providers
 
   private
+
+  # SAML はセッションが届かないので、招待リンクは RelayState で往復させる
+  def invite_token(auth)
+    return params[:RelayState] if auth.provider == 'saml'
+
+    request.env.dig('omniauth.params', 'invite')
+  end
 
   # 行き来している間に切られた接続では、入れない
   def available?(auth)

@@ -42,12 +42,18 @@ en:
     remove: Remove
     settings: Settings
   auth_connections:
+    certificate_expires: "Certificate expires: %{date}"
+    metadata:
+      ok: "Loaded the metadata."
+      failed: "Could not load the metadata: %{reason}"
     saved: "Saved the settings for %{name}."
     site_url_saved: Saved the URL of this site.
     test:
       ok: Read the issuer configuration.
       failed: "Could not read the issuer configuration: %{reason}"
     errors:
+      sso_url: "Enter the sign-in URL of the provider starting with https://."
+      certificate: "Cannot read the certificate of the provider. Enter it in PEM form."
       issuer: Enter the issuer URL starting with https://.
       claim: Enter both the claim name and the value.
       secret_missing: Enter the client secret.
@@ -80,6 +86,27 @@ en:
             name: Invitation only
             description: People can sign up only through an invitation link made by an administrator. No email is sent.
     external_logins:
+      saml:
+        from_idp: "Values from the provider"
+        from_idp_lead: "With the metadata URL of the provider, the two fields below are filled in for you."
+        button_label: "Label of the sign-in button (optional)"
+        metadata_url: "Metadata URL of the provider (optional)"
+        load: "Load"
+        loading: "Reading…"
+        load_failed: "Could not load."
+        metadata_note: "Read again on every save. The list warns when the certificate is about to expire."
+        sso_url: "Sign-in URL of the provider (SSO URL)"
+        certificate: "Certificate of the provider"
+        expires_unknown: "Expiry: shown after loading."
+        to_idp: "Values for the provider"
+        to_idp_lead: "Register these in the provider."
+        entity_id: "Entity ID"
+        acs_url: "Assertion consumer service (ACS) URL"
+        copy: "Copy the %{name}"
+        attributes: "Attributes"
+        attributes_lead: "Which attributes to use for the email address and the name. When empty, common names are tried."
+        email_attribute: "Attribute for the email address"
+        name_attribute: "Attribute for the name"
       index:
         idp_examples: Entra ID, Okta, Keycloak and others
         new_user_policy: New people
@@ -102,6 +129,9 @@ en:
         site_url_note: Used to build the callback URL given to the provider. When empty, the URL you are visiting is used.
         save: Save
       edit:
+        claim_lead_saml: "Only people whose response has this attribute and value get in. Groups are not synced."
+        trust_saml_email: "Treat email addresses from this provider as verified"
+        trust_saml_email_note: "SAML has no way to say whether an email address was verified."
         button_label: Label of the sign-in button (optional)
         issuer: Issuer URL
         test: Test connection

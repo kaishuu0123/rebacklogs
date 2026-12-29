@@ -19,7 +19,7 @@
           label = connection.button_label.presence || t("devise.shared.links.#{key}", provider: connection.short_name)
         %>
         <%# 招待リンクから来たときは、トークンを持って行く %>
-        <%= button_to omniauth_authorize_path(resource_name, provider, **(@invitation ? { invite: params[:invite] } : {})),
+        <%= button_to omniauth_authorize_path(resource_name, provider, **(@invitation ? { (provider == :saml ? :RelayState : :invite) => params[:invite] } : {})),
               method: :post,
               form_class: 'w-full',
               class: 'flex h-10 w-full items-center justify-center gap-2 rounded-md border border-input bg-background px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground' do %>
