@@ -66,8 +66,9 @@ Rails.application.routes.draw do
         resources :sprints, only: :index
       end
       resources :sprints, only: :show
-      resources :tickets, only: [:index, :show], param: :number do
+      resources :tickets, only: [:index, :show, :create, :update], param: :number do
         get 'history', on: :member
+        post 'comments', on: :member, action: :comment
       end
     end
   end

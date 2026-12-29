@@ -31,16 +31,22 @@ class Api::TicketHistory
     end
   end
 
+  # { 列 => [前, 後] } を、外向けの形にする
+  def describe(changes)
+    FIELDS.filter_map do |column, (name, model, label)|
+      before, after = changes[column]
+      next if before == after
+
+      { field: name, before: value(before, model, label), after: value(after, model, label) }
+    end
+  end
+
   private
 
   def changes_between(before, after)
     return [] unless before
 
-    FIELDS.filter_map do |column, (name, model, label)|
-      next if before[column] == after[column]
-
-      { field: name, before: value(before[column], model, label), after: value(after[column], model, label) }
-    end
+    describe(FIELDS.keys.index_with { |column| [before[column], after[column]] })
   end
 
   def value(raw, model, label)
