@@ -1,6 +1,6 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { CalendarCheck, DoorOpen, MoreHorizontal, Pencil } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { Button } from '~/components/ui/button';
@@ -20,7 +20,7 @@ import {
   DropdownMenuTrigger,
 } from '~/components/ui/dropdown-menu';
 import api from '~/lib/api';
-import type { Sprint } from './types';
+import type { Sprint, TicketStatus } from './types';
 
 interface Props {
   sprint: Sprint;
@@ -38,13 +38,30 @@ export default function SprintMenu({
 }: Props) {
   const { t } = useTranslation();
   const [confirmReopen, setConfirmReopen] = useState(false);
+  const [confirmClose, setConfirmClose] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const cancelCloseRef = useRef<HTMLButtonElement>(null);
+  const unfinished = sprint.stories.filter((s) => !s.is_done);
+
+  // 確認の一覧に出すステータス名。確認を開いたときだけ取りに行く
+  const { data: statuses = [] } = useQuery<TicketStatus[]>({
+    queryKey: ['ticketStatuses', projectId],
+    queryFn: () =>
+      api
+        .get<TicketStatus[]>(`/projects/${projectId}/project_ticket_statuses`)
+        .then((r) => r.data),
+    enabled: confirmClose,
+  });
 
   const closeMutation = useMutation({
     mutationFn: () =>
       api.patch(`/projects/${projectId}/sprints/${sprint.id}`, {
         closed: true,
       }),
-    onSuccess: () => onChanged(true),
+    onSuccess: () => {
+      setConfirmClose(false);
+      onChanged(true);
+    },
     onError: () => toast.error(t('message.failedToCloseSprint')),
   });
 
@@ -60,8 +77,14 @@ export default function SprintMenu({
     onError: () => toast.error(t('message.failedToOpenSprint')),
   });
 
-  const doneCount = sprint.stories.filter((s) => s.is_done).length;
+  // 未完了のストーリーがあるときだけ、確認を出す
+  const requestClose = () => {
+    if (unfinished.length > 0) setConfirmClose(true);
+    else closeMutation.mutate();
+  };
+
   const totalCount = sprint.stories.length;
+  const doneCount = totalCount - unfinished.length;
   const progressPct = totalCount > 0 ? (doneCount / totalCount) * 100 : 0;
   const totalPoints = sprint.stories.reduce(
     (acc, s) => acc + (s.point ?? 0),
@@ -73,6 +96,7 @@ export default function SprintMenu({
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <button
+            ref={triggerRef}
             type="button"
             aria-label={t('action.actions')}
             className="shrink-0 inline-flex h-7 w-7 items-center justify-center rounded text-muted-foreground hover:bg-accent hover:text-foreground"
@@ -107,13 +131,83 @@ export default function SprintMenu({
               {t('action.openSprint')}
             </DropdownMenuItem>
           ) : (
-            <DropdownMenuItem onClick={() => closeMutation.mutate()}>
+            <DropdownMenuItem onClick={requestClose}>
               <CalendarCheck size={14} />
               {t('action.closeSprint')}
             </DropdownMenuItem>
           )}
         </DropdownMenuContent>
       </DropdownMenu>
+
+      <Dialog open={confirmClose} onOpenChange={setConfirmClose}>
+        <DialogContent
+          hideCloseButton
+          className="max-w-md"
+          onOpenAutoFocus={(e) => {
+            e.preventDefault();
+            cancelCloseRef.current?.focus();
+          }}
+          onCloseAutoFocus={(e) => {
+            e.preventDefault();
+            triggerRef.current?.focus();
+          }}
+        >
+          <DialogHeader>
+            <DialogTitle className="leading-snug">
+              {t('message.closeSprintTitle', { title: sprint.title })}
+            </DialogTitle>
+            <DialogDescription>
+              {t('message.closeSprintDescription', {
+                count: unfinished.length,
+                title: sprint.title,
+              })}
+            </DialogDescription>
+          </DialogHeader>
+          {/* 件数が多いときに、キーボードでも送れるように焦点を当てられる */}
+          <ul
+            // biome-ignore lint/a11y/noNoninteractiveTabindex: スクロールする領域
+            tabIndex={0}
+            className="max-h-64 min-w-0 divide-y overflow-y-auto rounded-md border text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            {unfinished.map((story) => {
+              const status = statuses.find(
+                (s) => s.id === story.project_ticket_status_id,
+              );
+              return (
+                <li
+                  key={story.id}
+                  className="flex items-center gap-2 px-2 py-2"
+                >
+                  <span className="shrink-0 rounded border border-border px-1 py-0.5 font-mono text-xs">
+                    {story.ticket_number_with_ticket_prefix}
+                  </span>
+                  <span className="min-w-0 flex-1 truncate">{story.title}</span>
+                  {status && (
+                    <span className="shrink-0 rounded-full border border-border px-2 py-0.5 text-xs">
+                      {status.title}
+                    </span>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button
+              ref={cancelCloseRef}
+              variant="outline"
+              onClick={() => setConfirmClose(false)}
+            >
+              {t('action.cancel')}
+            </Button>
+            <Button
+              onClick={() => closeMutation.mutate()}
+              disabled={closeMutation.isPending}
+            >
+              {t('action.closeSprint')}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={confirmReopen} onOpenChange={setConfirmReopen}>
         <DialogContent hideCloseButton className="max-w-md">

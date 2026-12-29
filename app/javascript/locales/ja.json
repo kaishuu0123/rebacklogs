@@ -104,6 +104,8 @@
     }
   },
   "message": {
+    "closeSprintTitle": "{{title}} をクローズしますか？",
+    "closeSprintDescription": "未完了のストーリーが {{count}} 件あります。クローズしても、ストーリーは {{title}} に入ったまま残ります。",
     "doneRatio": "{{done}} / {{total}}（{{percent}}%）",
     "sprintPeriod": "{{from}} 〜 {{to}}",
     "reopenSprintTitle": "{{title}} を再開しますか？",
