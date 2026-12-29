@@ -10,6 +10,8 @@ import {
   useState,
 } from 'react';
 import { useTranslation } from 'react-i18next';
+import DiscardDialog from './DiscardDialog';
+import { askDiscard } from './discard';
 import TicketModal from './TicketModal';
 import TicketDetail from './ticket/TicketDetail';
 import type { OpenTicket } from './useOpenTicket';
@@ -19,7 +21,7 @@ interface Props {
   onClose: () => void;
   onOpenTicket: (ticket: OpenTicket) => void;
   projectId: string;
-  dirtyRef: { current: boolean };
+  draftRef: { current: string | null };
   // 増えるたびに編集の状態にする（カードの鉛筆）
   editRequest?: number;
   onSuccess?: () => void;
@@ -37,7 +39,7 @@ export default function TicketPanel({
   onClose,
   onOpenTicket,
   projectId,
-  dirtyRef,
+  draftRef,
   editRequest = 0,
   onSuccess,
   full,
@@ -53,18 +55,20 @@ export default function TicketPanel({
   const openerRef = useRef<HTMLElement | null>(null);
   const [newTaskStoryId, setNewTaskStoryId] = useState<number | null>(null);
 
-  const handleDirtyChange = useCallback(
-    (dirty: boolean) => {
-      dirtyRef.current = dirty;
+  const handleDraftChange = useCallback(
+    (draft: string | null) => {
+      draftRef.current = draft;
     },
-    [dirtyRef],
+    [draftRef],
   );
 
-  const closeWithConfirm = useCallback(() => {
-    if (dirtyRef.current && !window.confirm(t('message.confirmDiscardChanges')))
-      return;
+  const closeWithConfirm = useCallback(async () => {
+    if (draftRef.current !== null) {
+      if (!(await askDiscard(draftRef.current))) return;
+      draftRef.current = null;
+    }
     onClose();
-  }, [dirtyRef, onClose, t]);
+  }, [draftRef, onClose]);
 
   // 開いたらパネルにフォーカスを移し、開いた元を覚えておく
   // biome-ignore lint/correctness/useExhaustiveDependencies: チケットが替わるたびに移す
@@ -99,7 +103,7 @@ export default function TicketPanel({
     };
     // モーダルと違って画面のほかの場所を操作できるので、移動する前にも確かめる
     const onBeforeUnload = (e: BeforeUnloadEvent) => {
-      if (dirtyRef.current) e.preventDefault();
+      if (draftRef.current !== null) e.preventDefault();
     };
     document.addEventListener('keydown', onKeyDown);
     window.addEventListener('beforeunload', onBeforeUnload);
@@ -107,7 +111,7 @@ export default function TicketPanel({
       document.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('beforeunload', onBeforeUnload);
     };
-  }, [closeWithConfirm, dirtyRef, full]);
+  }, [closeWithConfirm, draftRef, full]);
 
   // ページの見出しが流れた分だけ伸ばし、いつも画面の下端まで届くようにする
   useEffect(() => {
@@ -163,7 +167,7 @@ export default function TicketPanel({
         editRequest={editRequest}
         onClose={onClose}
         onSuccess={onSuccess}
-        onDirtyChange={handleDirtyChange}
+        onDraftChange={handleDraftChange}
         onOpenTicket={onOpenTicket}
         onNewTask={setNewTaskStoryId}
         full={full}
@@ -211,6 +215,7 @@ export default function TicketPanel({
           )
         }
       />
+      <DiscardDialog />
       <TicketModal
         open={newTaskStoryId !== null}
         onClose={() => setNewTaskStoryId(null)}

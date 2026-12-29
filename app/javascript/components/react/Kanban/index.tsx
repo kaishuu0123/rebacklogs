@@ -100,7 +100,7 @@ function KanbanInner({
     expand,
     shrink,
     backToList,
-    dirtyRef,
+    draftRef,
   } = useOpenTicket(initialTicket, { initialFull, listPath });
   const [editRequest, setEditRequest] = useState({ id: 0, count: 0 });
   const [newTaskStoryId, setNewTaskStoryId] = useState<number | null>(null);
@@ -356,7 +356,7 @@ function KanbanInner({
     const found = (
       type === 'stories' ? stories : stories.flatMap((s) => s.tasks ?? [])
     ).find((t) => t.id === id);
-    if (!found) return false;
+    if (!found) return Promise.resolve(false);
     return openTicket({
       type,
       id,
@@ -480,12 +480,13 @@ function KanbanInner({
                         openById('tasks', taskId);
                       }}
                       onOpenTaskModalAsEdit={(taskId) => {
-                        if (openById('tasks', taskId)) {
+                        openById('tasks', taskId).then((opened) => {
+                          if (!opened) return;
                           setEditRequest((prev) => ({
                             id: taskId,
                             count: prev.count + 1,
                           }));
-                        }
+                        });
                       }}
                       onNewTask={setNewTaskStoryId}
                       onOpenStoryModal={(storyId) =>
@@ -583,7 +584,7 @@ function KanbanInner({
             backLabel={t('action.backToSprint', { name: sprint.title })}
             crumbs={[projectTitle, sprint.title]}
             projectId={projectId}
-            dirtyRef={dirtyRef}
+            draftRef={draftRef}
             editRequest={editRequest.id === ticket.id ? editRequest.count : 0}
             onSuccess={() =>
               qc.invalidateQueries({

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { askDiscard } from './discard';
 import type { TicketType } from './ticket/types';
 
 export interface OpenTicket {
@@ -31,7 +31,6 @@ export function useOpenTicket(
   initial: OpenTicket | null | undefined,
   options: { initialFull?: boolean; listPath?: string | null } = {},
 ) {
-  const { t } = useTranslation();
   const [ticket, setTicket] = useState<OpenTicket | null>(initial ?? null);
   const [full, setFull] = useState(Boolean(options.initialFull));
   const ticketRef = useRef(ticket);
@@ -42,14 +41,16 @@ export function useOpenTicket(
   const [listPath] = useState(
     () => options.listPath ?? window.location.pathname,
   );
-  const dirtyRef = useRef(false);
+  // 編集中で保存していない文章。なければ null
+  const draftRef = useRef<string | null>(null);
   const closingRef = useRef(false);
 
-  const confirmDiscard = useCallback(
-    () =>
-      !dirtyRef.current || window.confirm(t('message.confirmDiscardChanges')),
-    [t],
-  );
+  const confirmDiscard = useCallback(async () => {
+    if (draftRef.current === null) return true;
+    if (!(await askDiscard(draftRef.current))) return false;
+    draftRef.current = null;
+    return true;
+  }, []);
 
   const show = useCallback((next: OpenTicket | null, nextFull: boolean) => {
     ticketRef.current = next;
@@ -80,13 +81,19 @@ export function useOpenTicket(
       // 閉じる操作から戻ったときは、確認を済ませている
       if (closingRef.current) {
         closingRef.current = false;
-      } else if (current && current.id !== next?.id && !confirmDiscard()) {
+      } else if (
+        current &&
+        current.id !== next?.id &&
+        draftRef.current !== null
+      ) {
+        // いったん元に戻してから聞き、捨てるなら改めて戻る
         const wasFull = fullRef.current;
         window.history.pushState(
           { ticket: current, pushed: true, full: wasFull },
           '',
           urlFor(current, wasFull, listPath),
         );
+        confirmDiscard().then((ok) => ok && window.history.back());
         return;
       }
       show(next, Boolean(next && state.full));
@@ -97,11 +104,11 @@ export function useOpenTicket(
 
   // 開けたら true。未保存の入力を残したい場合は false
   const openTicket = useCallback(
-    (next: OpenTicket) => {
+    async (next: OpenTicket) => {
+      if (ticketRef.current?.id === next.id) return true;
+      // 捨てる文章がなければ、待たずに開く
+      if (draftRef.current !== null && !(await confirmDiscard())) return false;
       const current = ticketRef.current;
-      if (current?.id === next.id) return true;
-      if (!confirmDiscard()) return false;
-      dirtyRef.current = false;
       const nextFull = Boolean(current) && fullRef.current;
       const url = urlFor(next, nextFull, listPath);
       if (current) {
@@ -169,9 +176,8 @@ export function useOpenTicket(
   }, [show, listPath]);
 
   // 全画面から一覧へ。ブラウザの戻るで全画面に戻れるように、履歴を積む
-  const backToList = useCallback(() => {
-    if (!confirmDiscard()) return;
-    dirtyRef.current = false;
+  const backToList = useCallback(async () => {
+    if (draftRef.current !== null && !(await confirmDiscard())) return;
     window.history.pushState(
       { ticket: null, full: false },
       '',
@@ -188,6 +194,6 @@ export function useOpenTicket(
     expand,
     shrink,
     backToList,
-    dirtyRef,
+    draftRef,
   };
 }

@@ -1,12 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Clock, MessageCircle, Plus } from 'lucide-react';
-import {
-  type ReactNode,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import api from '~/lib/api';
@@ -29,6 +23,7 @@ import TicketHeader from './TicketHeader';
 import TicketTags from './TicketTags';
 import TicketView from './TicketView';
 import type { Ticket, TicketType } from './types';
+import { useFieldEdit } from './useFieldEdit';
 
 interface Props {
   projectId: string;
@@ -39,8 +34,8 @@ interface Props {
   editRequest?: number;
   onClose: () => void;
   onSuccess?: () => void;
-  // 閉じる操作は枠の側にあるので、未保存の入力があるかを知らせる
-  onDirtyChange: (dirty: boolean) => void;
+  // 閉じる操作は枠の側にあるので、未保存の文章を知らせる。なければ null
+  onDraftChange: (draft: string | null) => void;
   full?: boolean;
   leading?: ReactNode;
   trailing?: ReactNode;
@@ -57,7 +52,7 @@ export default function TicketDetail({
   editRequest = 0,
   onClose,
   onSuccess,
-  onDirtyChange,
+  onDraftChange,
   full = false,
   leading,
   trailing,
@@ -67,14 +62,8 @@ export default function TicketDetail({
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const isNew = ticketId === null;
-  const [isEdit, setIsEdit] = useState(isNew);
   const [tab, setTab] = useState<'comments' | 'history'>('comments');
-  const [form, setForm] = useState({ title: '', body: '' });
-  // 編集を始めたときの内容。ここから変わっていたら未保存
-  const [baseline, setBaseline] = useState({ title: '', body: '' });
-  const editingRef = useRef(isEdit);
-  editingRef.current = isEdit;
-  const loadedRef = useRef(false);
+  const [form, setForm] = useState({ title: '', body: '' }); // 新規作成の入力
   const [tagInput, setTagInput] = useState('');
   const [tags, setTags] = useState<string[]>([]);
   const [commentBody, setCommentBody] = useState('');
@@ -92,62 +81,48 @@ export default function TicketDetail({
     enabled: !isNew,
   });
 
-  const isDirty =
-    isEdit &&
-    (() => {
-      if (isNew)
-        return (
-          form.title.trim() !== '' ||
-          form.body.trim() !== '' ||
-          tags.length > 0 ||
-          newCategoryId !== '' ||
-          newAssigneeId !== '' ||
-          newStatusId !== ''
-        );
-      return form.title !== baseline.title || form.body !== baseline.body;
-    })();
+  const titleEdit = useFieldEdit(ticket?.title ?? '');
+  const bodyEdit = useFieldEdit(ticket?.body ?? '');
+
+  const newDraft =
+    isNew &&
+    (form.title.trim() !== '' ||
+      form.body.trim() !== '' ||
+      tags.length > 0 ||
+      newCategoryId !== '' ||
+      newAssigneeId !== '' ||
+      newStatusId !== '')
+      ? `${form.title}\n\n${form.body}`
+      : null;
+  const editDrafts = [titleEdit.draft, bodyEdit.draft].filter(
+    (d) => d !== null,
+  );
+  const draft = isNew
+    ? newDraft
+    : editDrafts.length > 0
+      ? editDrafts.join('\n\n')
+      : null;
 
   useEffect(() => {
-    onDirtyChange(isDirty);
-    return () => onDirtyChange(false);
-  }, [isDirty, onDirtyChange]);
-
-  const resetForm = useCallback((source: Ticket) => {
-    const next = { title: source.title, body: source.body ?? '' };
-    setForm(next);
-    setBaseline(next);
-  }, []);
-
-  const startEdit = () => {
-    if (ticket) resetForm(ticket);
-    setIsEdit(true);
-  };
+    onDraftChange(draft);
+    return () => onDraftChange(null);
+  }, [draft, onDraftChange]);
 
   useEffect(() => {
-    if (editRequest) setIsEdit(true);
-  }, [editRequest]);
+    if (ticket) setTags(ticket.tags?.map((t) => t.name) ?? []);
+  }, [ticket]);
 
-  const handleCancelEdit = () => {
-    if (isDirty && !window.confirm(t('message.confirmDiscardChanges'))) return;
-    if (isNew) onClose();
-    else setIsEdit(false);
-  };
-
-  // Sync form when ticket loads
+  // カードの鉛筆。チケットを読み込んでから、タイトルの編集を始める
+  const handledEditRequest = useRef(0);
   useEffect(() => {
-    if (!ticket) return;
-    // 左の一覧を操作すると読み直しが起きるので、編集中の入力は上書きしない
-    if (!editingRef.current || !loadedRef.current) resetForm(ticket);
-    loadedRef.current = true;
-    setTags(ticket.tags?.map((t) => t.name) ?? []);
-  }, [ticket, resetForm]);
+    if (!ticket || handledEditRequest.current === editRequest) return;
+    handledEditRequest.current = editRequest;
+    if (editRequest) titleEdit.begin();
+  }, [ticket, editRequest, titleEdit]);
 
-  // Focus title on edit
   useEffect(() => {
-    if (isEdit) {
-      setTimeout(() => titleRef.current?.focus(), 50);
-    }
-  }, [isEdit]);
+    if (isNew) setTimeout(() => titleRef.current?.focus(), 50);
+  }, [isNew]);
 
   const { data: assignees = [] } = useQuery<User[]>({
     queryKey: ['assignees', projectId],
@@ -201,12 +176,21 @@ export default function TicketDetail({
     onError: () => toast.error(t('message.failedToCreate')),
   });
 
+  // タイトルか説明の保存。返ってきた内容をすぐ出してから、編集を終える
   const updateMutation = useMutation({
-    mutationFn: (data: object) =>
-      api.patch(`/projects/${projectId}/${ticketType}/${ticketId}`, data),
-    onSuccess: () => {
+    mutationFn: (data: { title: string } | { body: string }) =>
+      api.patch<Ticket>(
+        `/projects/${projectId}/${ticketType}/${ticketId}`,
+        data,
+      ),
+    onSuccess: (response, data) => {
+      queryClient.setQueryData(
+        [ticketType, ticketId, projectId],
+        response.data,
+      );
       invalidate();
-      setIsEdit(false);
+      if ('title' in data) titleEdit.close();
+      else bodyEdit.close();
     },
     onError: () => toast.error(t('message.failedToUpdate')),
   });
@@ -261,18 +245,12 @@ export default function TicketDetail({
       ...form,
       tags: tags.map((name) => ({ name })),
     };
-    if (isNew && ticketType === 'tasks' && storyId) {
-      payload.story_id = storyId;
-    }
-    if (isNew) {
-      if (newCategoryId)
-        payload.project_ticket_category_id = Number(newCategoryId);
-      if (newAssigneeId) payload.assignee_id = Number(newAssigneeId);
-      if (newStatusId) payload.project_ticket_status_id = Number(newStatusId);
-      createMutation.mutate(payload);
-    } else {
-      updateMutation.mutate(payload);
-    }
+    if (ticketType === 'tasks' && storyId) payload.story_id = storyId;
+    if (newCategoryId)
+      payload.project_ticket_category_id = Number(newCategoryId);
+    if (newAssigneeId) payload.assignee_id = Number(newAssigneeId);
+    if (newStatusId) payload.project_ticket_status_id = Number(newStatusId);
+    createMutation.mutate(payload);
   };
 
   const saveTags = (nextTags: string[]) => {
@@ -304,18 +282,6 @@ export default function TicketDetail({
     ticketType === 'stories' ? (displayTicket as Story | undefined) : null;
   const taskTicket =
     ticketType === 'tasks' ? (displayTicket as Task | undefined) : null;
-
-  const editForm = (
-    <TicketForm
-      form={form}
-      setForm={setForm}
-      titleRef={titleRef}
-      isNew={isNew}
-      isCreating={createMutation.isPending}
-      onSubmit={handleSubmit}
-      onCancel={handleCancelEdit}
-    />
-  );
 
   const fields = (
     <TicketFields
@@ -353,7 +319,16 @@ export default function TicketDetail({
   if (isNew) {
     return (
       <div className="flex gap-4 min-w-0">
-        <div className="flex-1 min-w-0 space-y-4 text-sm">{editForm}</div>
+        <div className="flex-1 min-w-0 space-y-4 text-sm">
+          <TicketForm
+            form={form}
+            setForm={setForm}
+            titleRef={titleRef}
+            isCreating={createMutation.isPending}
+            onSubmit={handleSubmit}
+            onCancel={onClose}
+          />
+        </div>
         {fields}
       </div>
     );
@@ -364,8 +339,6 @@ export default function TicketDetail({
       ticket={displayTicket ?? undefined}
       ticketType={ticketType}
       ticketNumber={ticketNumber ?? ''}
-      isEdit={isEdit}
-      onEdit={startEdit}
       onDelete={handleDelete}
       full={full}
       leading={leading}
@@ -408,28 +381,32 @@ export default function TicketDetail({
               </span>
             </div>
           )}
-          {isEdit ? (
-            editForm
-          ) : (
-            <TicketView
-              ticket={displayTicket}
-              large={full}
-              parent={
-                parent && (
-                  <ParentStory
-                    story={parent}
-                    onOpen={() =>
-                      onOpenTicket?.({
-                        type: 'stories',
-                        id: parent.id,
-                        number: parent.ticket_number_with_ticket_prefix,
-                      })
-                    }
-                  />
-                )
-              }
-            />
-          )}
+          <TicketView
+            ticket={displayTicket}
+            large={full}
+            title={titleEdit}
+            body={bodyEdit}
+            onSave={(field, value) =>
+              updateMutation.mutate(
+                field === 'title' ? { title: value } : { body: value },
+              )
+            }
+            isSaving={updateMutation.isPending}
+            parent={
+              parent && (
+                <ParentStory
+                  story={parent}
+                  onOpen={() =>
+                    onOpenTicket?.({
+                      type: 'stories',
+                      id: parent.id,
+                      number: parent.ticket_number_with_ticket_prefix,
+                    })
+                  }
+                />
+              )
+            }
+          />
 
           {storyTicket && (
             <div className="space-y-1">

@@ -38,7 +38,12 @@
     "backToPanel": "Back to panel",
     "backToBacklog": "Back to backlog",
     "backToSprint": "Back to {{name}}",
-    "backToClosedSprints": "Back to closed sprints"
+    "backToClosedSprints": "Back to closed sprints",
+    "editTitle": "Edit title",
+    "editBody": "Edit",
+    "copyDraft": "Copy what I wrote",
+    "backToEdit": "Keep editing",
+    "discard": "Discard"
   },
   "title": {
     "relatedTasks": "Related Tasks",
@@ -169,7 +174,10 @@
     "historyIsEmpty": "History is empty.",
     "tagInput": "Please input tags",
     "publicProject": "This is a public project. Non-member users are only allowed to comment on tickets.",
-    "addGroup": "Enter a few characters for the group name you want to add to the project. If you want to add a user, enter the username."
+    "addGroup": "Enter a few characters for the group name you want to add to the project. If you want to add a user, enter the username.",
+    "addDescription": "No description. Click here to add one",
+    "discardTitle": "Discard your changes?",
+    "discardDescription": "Your changes are not saved. Discarding them cannot be undone."
   },
   "sync": {
     "unavailable": "sync unavailable",

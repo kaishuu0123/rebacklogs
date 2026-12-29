@@ -17,8 +17,8 @@ interface Props {
 export default function TicketModal({ open, onClose, ...props }: Props) {
   const { t } = useTranslation();
   const dirtyRef = useRef(false);
-  const handleDirtyChange = useCallback((dirty: boolean) => {
-    dirtyRef.current = dirty;
+  const handleDraftChange = useCallback((draft: string | null) => {
+    dirtyRef.current = draft !== null;
   }, []);
 
   const handleClose = () => {
@@ -43,7 +43,7 @@ export default function TicketModal({ open, onClose, ...props }: Props) {
           {...props}
           ticketId={null}
           onClose={onClose}
-          onDirtyChange={handleDirtyChange}
+          onDraftChange={handleDraftChange}
         />
       </DialogContent>
     </Dialog>
