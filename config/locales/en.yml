@@ -117,6 +117,8 @@ en:
       group:
         name: Group name
   groups:
+    personal_note_other: "A group for this user alone. Nobody else can be added."
+    personal_row: "Personal group, for you alone. Nobody else can be added."
     title: "Groups"
     create: "Create group"
     name: "Group name"
@@ -139,7 +141,7 @@ en:
     note: "Only group administrators can add or remove members, change roles, rename and delete. New members get access to the projects above."
     delete_title: "Delete “%{name}”?"
     delete_body: "People: %{members} will lose the access they have through this group to projects: %{projects}. This cannot be undone."
-    delete_note: "People who also join a project on their own or through another group keep that access."
+    delete_note: "People who also join a project on their own or through another group keep that access. They keep that role."
     cancel: "Cancel"
     confirm: "Are you sure?"
     created: "The group was created."

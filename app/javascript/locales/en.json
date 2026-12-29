@@ -109,12 +109,15 @@
       "default": "Default (shadcn)"
     },
     "general": {
-      "title": "Project Title",
-      "description": "Project Description",
-      "isPublic": "Public Project?",
-      "ticketPrefix": "Ticket Prefix",
-      "projectImage": "Project Image",
-      "currentImage": "Current Image"
+      "title": "Project name",
+      "description": "Description",
+      "isPublic": "Open to everyone signed in",
+      "isPublicHelp": "Anyone signed in to this server can read it (read only). When off, only people in the project can see it.",
+      "ticketPrefixHelp": "Ticket numbers start with this (e.g. {{prefix}}-1).",
+      "projectImage": "Project image",
+      "chooseImage": "Choose image",
+      "removeImage": "Remove image",
+      "ticketPrefix": "Ticket Prefix"
     },
     "members": "Members",
     "groups": "Groups",
@@ -126,7 +129,14 @@
       "cancel": "Cancel",
       "submit": "Delete",
       "failed": "Could not delete the project."
-    }
+    },
+    "tabs": {
+      "label": "Settings sections",
+      "general": "General",
+      "categories": "Categories",
+      "statuses": "Statuses"
+    },
+    "profile": "Profile"
   },
   "message": {
     "readOnly": "You are viewing this project as a viewer. It is read-only.",
@@ -195,7 +205,8 @@
     "discardDescription": "Your changes are not saved. Discarding them cannot be undone.",
     "enterUrl": "Enter the link URL",
     "failedToAddMember": "Failed to add the member.",
-    "failedToRemoveMember": "Failed to remove the member."
+    "failedToRemoveMember": "Failed to remove the member.",
+    "notFound": "Not found"
   },
   "sync": {
     "unavailable": "sync unavailable",
@@ -275,7 +286,8 @@
     "removeName": "Remove {{name}}",
     "summary": "{{count}} people, administered by {{admins}}",
     "note": "People join as their personal group. Everyone in a group joins with the same role. Someone who joins in more than one way gets the strongest role.",
-    "noGroupYet": "No group for them yet? Create one here:",
-    "manageGroups": "Manage groups"
+    "noGroupYet": "If the group you need does not exist yet, you can create it there.",
+    "manageGroups": "Manage groups",
+    "limits": "You can only add groups you belong to. The last project administrator cannot be removed or demoted."
   }
 }

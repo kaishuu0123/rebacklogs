@@ -27,6 +27,7 @@ import AppIcon from './shared/AppIcon';
 
 type CurrentUser = {
   username: string;
+  email: string;
   imageUrl: string;
   isAdmin: boolean;
   settingsPath: string;
@@ -206,11 +207,26 @@ export default function Header({
                     <span>{currentUser.username}</span>
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
+                <DropdownMenuContent align="end" className="min-w-60">
+                  <div className="flex items-center gap-2 px-2 py-1.5">
+                    <img
+                      src={currentUser.imageUrl}
+                      width={32}
+                      className="rounded"
+                      alt=""
+                    />
+                    <div className="min-w-0 text-sm">
+                      <p className="truncate">{currentUser.username}</p>
+                      <p className="truncate text-xs text-muted-foreground">
+                        {currentUser.email}
+                      </p>
+                    </div>
+                  </div>
+                  <DropdownMenuSeparator />
                   <DropdownMenuItem asChild>
                     <a href={currentUser.profilePath}>
                       <UserIcon size={14} />
-                      {t('settings.userSettings')}
+                      {t('settings.profile')}
                     </a>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>

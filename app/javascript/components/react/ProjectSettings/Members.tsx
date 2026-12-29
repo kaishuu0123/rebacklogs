@@ -107,6 +107,11 @@ export default function Members({ projectId }: { projectId: string }) {
     onError: failed('message.failedToRemoveMember'),
   });
 
+  const admins = members.filter((m) => m.role === 'project_admin');
+  // 最後のプロジェクト管理者は、役割を下げることも外すこともできない
+  const isLastAdmin = (member: Member) =>
+    admins.length === 1 && admins[0].id === member.id;
+
   const summary = (group: Group) =>
     group.personal
       ? null
@@ -116,9 +121,9 @@ export default function Members({ projectId }: { projectId: string }) {
         });
 
   return (
-    <div className="max-w-3xl space-y-4 text-sm">
+    <div className="max-w-[52rem] space-y-4 text-sm">
       <form
-        className="space-y-2 rounded-md border bg-card p-4 shadow-card"
+        className="space-y-2"
         onSubmit={(e) => {
           e.preventDefault();
           if (selected) add.mutate(selected);
@@ -187,17 +192,17 @@ export default function Members({ projectId }: { projectId: string }) {
             {t('members.add')}
           </Button>
         </div>
-        <p className="text-xs text-muted-foreground">
-          {t('members.noGroupYet')}{' '}
-          <a href="/groups" className="underline hover:text-foreground">
+        <p className="flex flex-wrap gap-x-3 text-muted-foreground">
+          <a href="/groups" className="text-foreground underline">
             {t('members.manageGroups')}
           </a>
+          {t('members.noGroupYet')}
         </p>
       </form>
 
       <div className="overflow-x-auto rounded-md border bg-card shadow-card">
         <table className="w-full">
-          <thead className="border-b text-left text-xs text-muted-foreground">
+          <thead className="border-b bg-muted/50 text-left text-muted-foreground">
             <tr>
               <th className="px-3 py-2 font-medium">{t('members.name')}</th>
               <th className="px-3 py-2 font-medium">{t('members.kind')}</th>
@@ -238,13 +243,20 @@ export default function Members({ projectId }: { projectId: string }) {
                     </div>
                   </div>
                 </td>
-                <td className="whitespace-nowrap px-3 py-2 text-muted-foreground">
-                  {member.personal ? t('members.personal') : t('members.group')}
+                <td className="whitespace-nowrap px-3 py-2">
+                  <span
+                    className={`rounded-full border px-2 py-0.5 text-xs ${member.personal ? 'border-dashed' : ''}`}
+                  >
+                    {member.personal
+                      ? t('members.personal')
+                      : t('members.group')}
+                  </span>
                 </td>
                 <td className="px-3 py-2">
                   <select
                     aria-label={`${member.name}: ${t('members.role')}`}
-                    className={selectClass}
+                    className={`${selectClass} disabled:opacity-50`}
+                    disabled={isLastAdmin(member)}
                     value={member.role}
                     onChange={(e) =>
                       update.mutate({ member, next: e.target.value as Role })
@@ -265,7 +277,8 @@ export default function Members({ projectId }: { projectId: string }) {
                       if (confirm(t('message.areYouSure')))
                         remove.mutate(member);
                     }}
-                    className="cursor-pointer whitespace-nowrap text-destructive hover:underline"
+                    disabled={isLastAdmin(member)}
+                    className="h-8 cursor-pointer whitespace-nowrap rounded-md border border-input px-3 hover:bg-accent disabled:cursor-default disabled:opacity-50"
                   >
                     {t('members.remove')}
                   </button>
@@ -275,7 +288,10 @@ export default function Members({ projectId }: { projectId: string }) {
           </tbody>
         </table>
       </div>
-      <p className="text-xs text-muted-foreground">{t('members.note')}</p>
+      <div className="rounded-md bg-muted px-3 py-2.5 text-xs text-muted-foreground">
+        <p>{t('members.note')}</p>
+        <p>{t('members.limits')}</p>
+      </div>
     </div>
   );
 }
