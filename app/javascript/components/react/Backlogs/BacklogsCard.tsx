@@ -4,7 +4,7 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { PlusCircle } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import api from '~/lib/api';
@@ -53,23 +53,25 @@ export default function BacklogsCard({
 
   return (
     <div className="rounded-md border bg-card shadow-card text-sm">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b px-3 py-2">
+      <div className="flex flex-wrap items-center justify-between gap-1.5 border-b py-2 pr-2 pl-3">
         <h3 className="font-semibold">{t('title.productBacklogs')}</h3>
-        <div className="flex shrink-0 items-center gap-1 whitespace-nowrap">
+        <div className="flex shrink-0 items-center gap-1.5 whitespace-nowrap">
           <button
             type="button"
             onClick={onNewStory}
-            className="inline-flex items-center gap-1 h-7 cursor-pointer rounded border border-primary px-2 text-xs text-primary hover:bg-primary/10"
+            aria-label={t('action.addStory')}
+            className="inline-flex h-[30px] cursor-pointer items-center gap-1 rounded-lg border border-primary px-2.5 text-[13px] text-primary hover:bg-primary/10"
           >
-            <PlusCircle size={16} /> {t('action.addStory')}
+            <Plus size={14} /> Story
           </button>
           <button
             type="button"
             onClick={() => createSprintMutation.mutate()}
             disabled={createSprintMutation.isPending}
-            className="inline-flex items-center gap-1 h-7 cursor-pointer rounded border border-primary px-2 text-xs text-primary hover:bg-primary/10 disabled:opacity-50"
+            aria-label={t('action.addSprint')}
+            className="inline-flex h-[30px] cursor-pointer items-center gap-1 rounded-lg border border-primary px-2.5 text-[13px] text-primary hover:bg-primary/10 disabled:opacity-50"
           >
-            <PlusCircle size={16} /> {t('action.addSprint')}
+            <Plus size={14} /> Sprint
           </button>
         </div>
       </div>

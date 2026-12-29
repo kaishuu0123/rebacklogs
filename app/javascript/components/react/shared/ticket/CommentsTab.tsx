@@ -30,7 +30,7 @@ export default function CommentsTab({
         className="space-y-2"
       >
         <MarkdownEditor
-          height={120}
+          height={64}
           placeholder={t('message.leaveAComment')}
           value={commentBody}
           onChange={setCommentBody}
@@ -39,7 +39,7 @@ export default function CommentsTab({
           <button
             type="submit"
             disabled={isPending || !commentBody.trim()}
-            className="h-8 cursor-pointer rounded-md bg-primary px-3 font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+            className="h-9 cursor-pointer rounded-lg bg-primary px-3.5 text-[13px] font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
           >
             {t('action.comment')}
           </button>

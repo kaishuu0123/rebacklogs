@@ -99,7 +99,7 @@ export default function SprintMenu({
             ref={triggerRef}
             type="button"
             aria-label={t('action.actions')}
-            className="shrink-0 inline-flex h-7 w-7 items-center justify-center rounded text-muted-foreground hover:bg-accent hover:text-foreground"
+            className="shrink-0 inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-accent hover:text-foreground"
           >
             <MoreHorizontal size={16} />
           </button>

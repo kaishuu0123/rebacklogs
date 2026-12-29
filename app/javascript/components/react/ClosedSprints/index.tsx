@@ -79,7 +79,7 @@ function ClosedSprintsInner({
     <SelectedTicketContext.Provider value={ticket?.id ?? null}>
       <div className="flex items-start">
         <div
-          className={`@container min-w-0 flex-1 px-4 mt-3 text-sm ${ticket && full ? 'hidden' : ''}`}
+          className={`@container min-w-0 flex-1 px-5 mt-3.5 text-sm ${ticket && full ? 'hidden' : ''}`}
         >
           {sprints.length === 0 ? (
             <div className="mx-auto mt-8 flex max-w-md items-center justify-center rounded-xl border border-dashed bg-muted/20 p-8 text-muted-foreground">
@@ -169,19 +169,19 @@ function StoryRow({
   return (
     <li
       aria-current={isSelected || undefined}
-      className={`flex items-center gap-2 px-3 py-2${isSelected ? ' ring-2 ring-inset ring-primary' : ''}`}
+      className={`flex min-h-9 items-center gap-2 border-background py-1 pr-2.5 pl-3${isSelected ? ' ring-2 ring-inset ring-primary' : ''}`}
       style={{ backgroundColor: catColor ?? undefined }}
     >
       <button
         type="button"
         onClick={() => onOpen(story.id)}
-        className="shrink-0 rounded border border-border bg-background px-1 py-0.5 font-mono text-xs text-foreground hover:bg-muted/50"
+        className="shrink-0 rounded-md border border-border bg-background px-1.5 py-px font-mono text-xs text-foreground hover:bg-muted/50"
       >
         {story.ticket_number_with_ticket_prefix}
       </button>
       {story.project_ticket_category && (
         <span
-          className="shrink-0 rounded px-1.5 py-0.5 text-sm font-medium"
+          className="shrink-0 rounded-md px-1.5 py-px text-xs font-medium"
           style={categoryBadgeStyle(catColor)}
         >
           {story.project_ticket_category.title}

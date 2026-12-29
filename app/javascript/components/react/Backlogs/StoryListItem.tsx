@@ -103,7 +103,7 @@ export default function StoryListItem({
     <li
       ref={setNodeRef}
       style={{ ...style, ...bgStyle }}
-      className={`list-none border-b px-2 py-1.5 text-sm${!isEdit ? ' cursor-grab active:cursor-grabbing' : ''}${isSelected ? ' ring-2 ring-inset ring-primary' : ''}`}
+      className={`flex min-h-9 flex-col justify-center list-none border-b border-background py-1 pr-2.5 pl-1.5 text-sm${!isEdit ? ' cursor-grab active:cursor-grabbing' : ''}${isSelected ? ' ring-2 ring-inset ring-primary' : ''}`}
       aria-current={isSelected || undefined}
       {...attributes}
       {...(!isEdit ? listeners : undefined)}
@@ -121,7 +121,7 @@ export default function StoryListItem({
             </span>
             <a
               href={`/${story.ticket_number_with_ticket_prefix}`}
-              className="shrink-0 rounded border border-border bg-background px-1 py-0.5 font-mono text-xs text-foreground"
+              className="shrink-0 rounded-md border border-border bg-background px-1.5 py-px font-mono text-xs text-foreground"
               onClick={(e) => e.stopPropagation()}
             >
               {story.ticket_number_with_ticket_prefix}
@@ -160,12 +160,12 @@ export default function StoryListItem({
         </form>
       ) : (
         <div className="flex items-center gap-2" style={textStyle}>
-          <span className="text-muted-foreground/40">
+          <span className="text-muted-foreground/70">
             <GripVertical size={12} />
           </span>
           <a
             href={`/${story.ticket_number_with_ticket_prefix}`}
-            className="shrink-0 rounded border border-border bg-background px-1 py-0.5 font-mono text-xs text-foreground"
+            className="shrink-0 rounded-md border border-border bg-background px-1.5 py-px font-mono text-xs text-foreground"
             onPointerDown={(e) => e.stopPropagation()}
             onClick={(e) => {
               e.preventDefault();
@@ -200,7 +200,7 @@ export default function StoryListItem({
           </span>
           <button
             type="button"
-            className="shrink-0 cursor-pointer"
+            className="h-7 min-w-7 shrink-0 cursor-pointer rounded-md"
             onPointerDown={(e) => e.stopPropagation()}
             onClick={() => {
               setIsEdit(true);

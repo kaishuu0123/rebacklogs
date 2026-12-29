@@ -34,16 +34,16 @@ export default function TicketView({
   };
 
   return (
-    <div className="space-y-3 min-w-0">
+    <div className="space-y-4 min-w-0">
       {title.value === null ? (
-        <h2 className={`font-semibold break-words ${size}`}>
+        <h2 className={`font-semibold leading-snug break-words ${size}`}>
           {ticket.title}
           <button
             type="button"
             onClick={title.begin}
             aria-label={t('action.editTitle')}
             title={t('action.editTitle')}
-            className="ml-1 inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md align-middle text-muted-foreground hover:bg-accent hover:text-foreground"
+            className="-my-1.5 ml-0.5 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-md align-middle text-muted-foreground hover:bg-accent hover:text-foreground"
           >
             <Pencil size={14} />
           </button>
@@ -71,15 +71,15 @@ export default function TicketView({
       )}
       {parent}
       <div className="space-y-1">
-        <div className="flex min-h-7 items-center justify-between">
+        <div className="flex items-center justify-between">
           <span className="text-xs text-muted-foreground">
-            {t('ticket.body')}
+            {t('title.description')}
           </span>
           {body.value === null && ticket.body && (
             <button
               type="button"
               onClick={body.begin}
-              className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-md px-2 text-xs hover:bg-accent"
+              className="-my-1.5 inline-flex h-7 cursor-pointer items-center gap-1 rounded-md px-2 text-xs text-muted-foreground hover:bg-accent hover:text-foreground"
             >
               <Pencil size={12} /> {t('action.editBody')}
             </button>
@@ -110,7 +110,7 @@ export default function TicketView({
           <button
             type="button"
             onClick={body.begin}
-            className="flex min-h-24 w-full cursor-pointer items-start rounded-md border border-dashed bg-muted/20 px-3 py-2.5 text-left text-muted-foreground hover:bg-muted/40"
+            className="flex min-h-[72px] w-full cursor-pointer items-start rounded-lg border border-dashed border-muted-foreground/40 bg-muted/30 px-3 py-2.5 text-left text-muted-foreground hover:bg-muted/60"
           >
             {t('message.addDescription')}
           </button>

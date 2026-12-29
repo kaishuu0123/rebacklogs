@@ -38,7 +38,7 @@ export default function PointInput({
 
   return (
     <div className="space-y-1">
-      <p className="font-medium">{t('ticket.point')}:</p>
+      <p className="text-xs text-muted-foreground">{t('ticket.point')}</p>
       <input
         type="number"
         value={point}
@@ -48,7 +48,8 @@ export default function PointInput({
           e.key === 'Enter' && (e.target as HTMLInputElement).blur()
         }
         step={0.5}
-        className="h-7 w-full rounded-md border-b border-input bg-transparent px-2 focus-visible:outline-none"
+        placeholder="–"
+        className="h-[34px] w-full rounded-lg border border-border bg-background px-2 text-[13px] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
       />
     </div>
   );

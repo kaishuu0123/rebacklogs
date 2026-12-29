@@ -12,14 +12,14 @@ export default function ParentStory({
   const { t } = useTranslation();
   const category = story.project_ticket_category;
   return (
-    <div className="flex min-w-0 items-center gap-1.5">
-      <span className="shrink-0 text-muted-foreground">{t('title.story')}</span>
+    <div className="-mt-2 flex min-w-0 items-center gap-2 text-[13px] text-muted-foreground">
+      <span className="shrink-0 text-xs">{t('title.story')}</span>
       <button
         type="button"
         onClick={onOpen}
-        className="flex min-w-0 cursor-pointer items-center gap-1.5 text-left hover:underline"
+        className="flex min-w-0 cursor-pointer items-center gap-2 text-left hover:underline"
       >
-        <span className="shrink-0 rounded border border-border bg-background px-1 font-mono">
+        <span className="shrink-0 rounded-md border border-border bg-background px-1.5 py-px font-mono text-xs text-foreground">
           {story.ticket_number_with_ticket_prefix}
         </span>
         <span className="truncate" title={story.title}>
@@ -28,7 +28,7 @@ export default function ParentStory({
       </button>
       {category && (
         <span
-          className="shrink-0 rounded px-1.5 py-0.5 font-medium"
+          className="shrink-0 rounded-md px-1.5 py-px text-xs font-medium"
           style={categoryBadgeStyle(category.color)}
         >
           {category.title}

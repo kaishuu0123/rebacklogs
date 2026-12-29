@@ -20,7 +20,7 @@ export default function TicketTags({
   const { t } = useTranslation();
   return (
     <div className="space-y-1">
-      <p className="font-medium">{t('title.tag')}:</p>
+      <p className="text-xs text-muted-foreground">{t('title.tag')}</p>
       <div className="flex flex-wrap gap-1">
         {tags.map((name) => (
           <span

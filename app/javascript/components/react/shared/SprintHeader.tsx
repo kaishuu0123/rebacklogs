@@ -114,7 +114,7 @@ export default function SprintHeader({ sprint, projectId, onChanged }: Props) {
   }
 
   return (
-    <div className="flex items-center justify-between gap-2 border-b px-3 py-2">
+    <div className="flex items-center justify-between gap-2 border-b py-1.5 pr-1.5 pl-3">
       <div className="flex min-w-0 items-center gap-2">
         <h3 className="font-semibold truncate">{sprint.title}</h3>
         <span className="text-xs text-muted-foreground shrink-0">
@@ -128,7 +128,7 @@ export default function SprintHeader({ sprint, projectId, onChanged }: Props) {
               <a
                 href={`/projects/${projectId}/sprints/${sprint.id}/kanban`}
                 aria-label={t('action.viewKanban')}
-                className="inline-flex h-7 w-7 items-center justify-center rounded text-muted-foreground hover:bg-accent hover:text-foreground"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-accent hover:text-foreground"
               >
                 <KanbanIcon size={16} />
               </a>

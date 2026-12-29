@@ -213,13 +213,13 @@ function BacklogsInner({
           className={`min-w-0 flex-1 text-sm ${ticket && full ? 'hidden' : ''}`}
         >
           {/* Top bar */}
-          <div className="sticky top-0 z-10 flex flex-wrap items-center gap-3 bg-background px-4 py-3">
+          <div className="sticky top-0 z-10 flex flex-wrap items-center gap-2 bg-background px-5 py-3.5">
             <div className="flex min-w-0 items-center gap-1.5 text-sm">
               <span className="shrink-0 text-muted-foreground">
                 {projectTitle}
               </span>
               <span className="text-muted-foreground/40">/</span>
-              <h1 className="truncate font-semibold">
+              <h1 className="truncate text-[15px] font-semibold">
                 {t('title.masterBacklogs')}
               </h1>
               {isPublic && (
@@ -228,7 +228,7 @@ function BacklogsInner({
                 </span>
               )}
             </div>
-            <div className="ml-auto flex flex-wrap items-center justify-end gap-3">
+            <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
               <SyncIndicator
                 lastReceivedAt={lastReceivedAt}
                 connectionStatus={connectionStatus}
@@ -238,19 +238,19 @@ function BacklogsInner({
                 value={searchKeyword}
                 onChange={(e) => setSearchKeyword(e.target.value)}
                 placeholder={t('title.search')}
-                className="h-8 rounded-md border border-border bg-background px-3 placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                className="h-8 w-[170px] rounded-lg border border-border bg-background px-2.5 placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
               />
-              <div className="flex rounded-md border border-input">
+              <div className="flex h-8 overflow-hidden rounded-lg border border-input">
                 {(['DEFAULT', 'HORIZONTAL'] as Layout[]).map((l) => (
                   <button
                     key={l}
                     type="button"
                     onClick={() => setLayout(l)}
-                    className={`px-3 py-1 text-xs ${
+                    className={`cursor-pointer px-2.5 text-[13px] ${
                       layout === l
                         ? 'bg-primary text-primary-foreground'
                         : 'bg-background text-foreground hover:bg-accent'
-                    } first:rounded-l-md last:rounded-r-md`}
+                    }`}
                   >
                     {l === 'DEFAULT'
                       ? t('title.default')
@@ -304,8 +304,8 @@ function BacklogsInner({
                 </div>
               ) : (
                 <div className="@container">
-                  <div className="grid grid-cols-1 items-start gap-4 @[35rem]:grid-cols-2">
-                    <div className="space-y-4">
+                  <div className="grid grid-cols-1 items-start gap-3 @[35rem]:grid-cols-2">
+                    <div className="space-y-3">
                       {sprints.length > 0 ? (
                         sprints.map((sprint) => (
                           <SprintCard

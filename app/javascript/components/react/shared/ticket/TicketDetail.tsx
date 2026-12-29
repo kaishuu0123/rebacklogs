@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Clock, MessageCircle, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -366,17 +366,17 @@ export default function TicketDetail({
       <div
         className={
           full
-            ? 'mx-auto grid w-full max-w-[1080px] grid-cols-[minmax(0,1fr)_280px] grid-rows-[auto_1fr] items-start gap-x-8 gap-y-5 p-6'
-            : 'flex flex-col gap-4 p-4'
+            ? 'mx-auto grid w-full max-w-[1080px] grid-cols-[minmax(0,1fr)_280px] grid-rows-[auto_1fr] items-start gap-x-8 gap-y-[18px] p-6'
+            : 'flex flex-col gap-4 px-5 py-4'
         }
       >
         <div className="min-w-0 space-y-4">
           {full && (
             <div className="flex items-center gap-1.5">
-              <span className="text-muted-foreground">
+              <span className="text-[13px] text-muted-foreground">
                 {ticketType === 'stories' ? t('title.story') : t('title.task')}
               </span>
-              <span className="rounded border border-border bg-background px-1.5 py-0.5 font-mono">
+              <span className="shrink-0 rounded-md border border-border bg-background px-1.5 py-px font-mono text-xs text-foreground">
                 {ticketNumber}
               </span>
             </div>
@@ -432,9 +432,9 @@ export default function TicketDetail({
                 {(storyTicket.tasks as unknown as StoryTask[])?.map((task) => (
                   <li
                     key={task.id}
-                    className={`flex items-center gap-2 ${full ? 'min-h-10 px-2.5' : ''}`}
+                    className={`flex items-center gap-2 ${full ? 'min-h-10 px-2.5 text-[13px]' : 'min-h-8'}`}
                   >
-                    <span className="shrink-0 rounded border border-border bg-background px-1 py-0.5 font-mono text-foreground">
+                    <span className="shrink-0 rounded-md border border-border bg-background px-1.5 py-px font-mono text-xs text-foreground">
                       {task.ticket_number_with_ticket_prefix}
                     </span>
                     <span className="min-w-0 flex-1 break-words">
@@ -450,7 +450,7 @@ export default function TicketDetail({
                         className={
                           full
                             ? 'shrink-0 rounded-full border px-2 text-xs'
-                            : 'shrink-0 text-muted-foreground'
+                            : 'shrink-0 text-xs text-muted-foreground'
                         }
                       >
                         {task.project_ticket_status}
@@ -470,21 +470,19 @@ export default function TicketDetail({
         <div className="min-w-0 space-y-4">
           {/* Tabs (comments + history) */}
           <div>
-            <div className="flex gap-2 border-b">
-              <button
-                type="button"
-                onClick={() => setTab('comments')}
-                className={`inline-flex items-center gap-1 px-3 py-2 font-medium ${tab === 'comments' ? 'border-b-2 border-primary text-primary' : 'text-muted-foreground'}`}
-              >
-                <MessageCircle size={16} /> {t('tab.comment')}
-              </button>
-              <button
-                type="button"
-                onClick={() => setTab('history')}
-                className={`inline-flex items-center gap-1 px-3 py-2 text-sm font-medium ${tab === 'history' ? 'border-b-2 border-primary text-primary' : 'text-muted-foreground'}`}
-              >
-                <Clock size={16} /> {t('tab.history')}
-              </button>
+            <div role="tablist" className="flex border-b">
+              {(['comments', 'history'] as const).map((name) => (
+                <button
+                  key={name}
+                  type="button"
+                  role="tab"
+                  aria-selected={tab === name}
+                  onClick={() => setTab(name)}
+                  className={`h-[38px] cursor-pointer px-3.5 ${tab === name ? 'font-semibold shadow-[inset_0_-2px_0_var(--primary)]' : 'text-muted-foreground'}`}
+                >
+                  {name === 'comments' ? t('tab.comment') : t('tab.history')}
+                </button>
+              ))}
             </div>
             <div className="mt-3">
               {tab === 'comments' && (

@@ -44,29 +44,31 @@ export default function TicketHeader({
   };
 
   return (
-    <div className="sticky top-0 z-10 flex items-center gap-2 border-b bg-background px-4 py-3">
+    <div
+      className={`sticky top-0 z-10 flex items-center gap-1.5 border-b bg-background ${full ? 'px-4 py-2.5' : 'py-2 pr-2 pl-5'}`}
+    >
       {full ? (
         leading
       ) : (
         <>
-          <span className="text-muted-foreground">
+          <span className="text-[13px] text-muted-foreground">
             {ticketType === 'stories' ? t('title.story') : t('title.task')}
           </span>
-          <span className="rounded border border-border bg-background px-1.5 py-0.5 font-mono">
+          <span className="shrink-0 rounded-md border border-border bg-background px-1.5 py-px font-mono text-xs text-foreground">
             {ticketNumber}
           </span>
         </>
       )}
-      <div className="ml-auto flex shrink-0 items-center gap-2 text-muted-foreground">
+      <div className="ml-auto flex shrink-0 items-center gap-0.5 text-muted-foreground">
         {ticket && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button
                 type="button"
                 aria-label={t('action.actions')}
-                className="inline-flex h-6 cursor-pointer items-center rounded border border-input px-2 hover:bg-accent hover:text-foreground"
+                className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted-foreground hover:bg-accent hover:text-foreground"
               >
-                <Ellipsis size={14} />
+                <Ellipsis size={16} />
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-64">

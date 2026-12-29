@@ -43,12 +43,12 @@ export default function SidebarCombobox({
 
   return (
     <div className="space-y-1">
-      <p className="font-medium">{label}:</p>
+      <p className="text-xs text-muted-foreground">{label}</p>
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
           <button
             type="button"
-            className="flex h-7 w-full items-center justify-between rounded-md border border-border bg-background px-2 text-left hover:bg-accent"
+            className="flex h-[34px] w-full rounded-lg border border-border bg-background px-2 text-[13px] items-center justify-between text-left hover:bg-accent"
           >
             <span className="flex items-center gap-1.5 truncate">
               {selected?.color && !badge && (
@@ -63,7 +63,7 @@ export default function SidebarCombobox({
               <span
                 className={
                   badge && selected?.color
-                    ? 'truncate rounded px-1.5 font-medium'
+                    ? 'truncate rounded-md px-1.5 text-xs leading-5'
                     : 'truncate'
                 }
                 style={
