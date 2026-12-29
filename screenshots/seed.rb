@@ -42,6 +42,9 @@ else
   puts "  User already exists: kaishuu0123"
 end
 
+admin.personal_group!
+kaishuu.personal_group!
+
 # --- Group ---
 
 group = Group.find_or_create_by!(name: "Re:Backlogs Team")

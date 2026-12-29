@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import GeneralSettings from './GeneralSettings';
-import GroupManagements from './GroupManagements';
+import Members from './Members';
 import TicketCategories from './TicketCategories';
 import TicketStatuses from './TicketStatuses';
 
@@ -39,7 +39,7 @@ function ProjectSettingsInner({
 
   const tabs: { id: Tab; label: string }[] = [
     { id: 'general', label: t('settings.generalSettings') },
-    { id: 'groups', label: t('settings.groupManagements') },
+    { id: 'groups', label: t('settings.members') },
     { id: 'categories', label: t('settings.ticketCategories') },
     { id: 'statuses', label: t('settings.ticketStatuses') },
   ];
@@ -74,7 +74,7 @@ function ProjectSettingsInner({
         {/* Content */}
         <div className="flex-1 min-w-0 px-6 py-2 overflow-y-auto">
           {activeTab === 'general' && <GeneralSettings projectId={projectId} />}
-          {activeTab === 'groups' && <GroupManagements projectId={projectId} />}
+          {activeTab === 'groups' && <Members projectId={projectId} />}
           {activeTab === 'categories' && (
             <TicketCategories projectId={projectId} />
           )}
