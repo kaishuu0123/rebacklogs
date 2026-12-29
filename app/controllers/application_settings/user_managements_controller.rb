@@ -3,10 +3,20 @@ class ApplicationSettings::UserManagementsController < ApplicationController
   before_action :set_user, only: [:edit, :update, :destroy, :destroy_image]
 
   USER_PER_PAGE = 25
+  # 並べ替えに使う式。役割は、昇順で管理者が先
+  SORTS = {
+    'username' => 'lower(users.username)',
+    'email' => 'lower(users.email)',
+    'role' => "NOT EXISTS (SELECT 1 FROM users_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = users.id AND r.name = 'system_admin')",
+    'created_at' => 'users.created_at'
+  }.freeze
 
   def index
     @query = params[:q].to_s.strip
-    users = User.includes(:roles, image_attachment: :blob).order(:created_at, :id)
+    @sort = SORTS.key?(params[:sort]) ? params[:sort] : 'username'
+    @direction = params[:direction] == 'desc' ? 'desc' : 'asc'
+    order = Arel.sql("#{SORTS.fetch(@sort)} #{@direction}")
+    users = User.includes(:roles, image_attachment: :blob).order(order, :id)
     if @query.present?
       like = "%#{User.sanitize_sql_like(@query)}%"
       users = users.where('users.username ILIKE :like OR users.email ILIKE :like', like: like)

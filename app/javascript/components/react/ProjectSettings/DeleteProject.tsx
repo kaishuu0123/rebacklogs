@@ -32,7 +32,7 @@ export default function DeleteProject({ projectId, title }: Props) {
     'h-9 cursor-pointer rounded-md border border-destructive px-4 text-sm font-medium text-destructive hover:bg-destructive/10 disabled:cursor-default disabled:opacity-50';
 
   return (
-    <div className="rounded-xl border border-destructive/40 bg-card shadow-sm p-6 space-y-3">
+    <div className="space-y-3 rounded-md border border-destructive/40 bg-card p-5 shadow-card">
       <h3 className="text-base font-semibold">
         {t('settings.deleteProject.title')}
       </h3>

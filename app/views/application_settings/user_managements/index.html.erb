@@ -2,21 +2,29 @@
   <%= render 'application_settings/common/sidebar' %>
 
   <div class="min-w-0 flex-1 p-6 space-y-4 text-sm">
-    <h1 class="text-2xl font-bold"><%= t('.title') %></h1>
-
-    <%= form_with url: application_settings_user_managements_path, method: :get, local: true, class: 'max-w-sm' do %>
-      <input type="search" name="q" value="<%= @query %>" aria-label="<%= t('.search') %>" placeholder="<%= t('.search') %>"
-             class="h-9 w-full rounded-md border border-input bg-background px-3" />
-    <% end %>
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <h1 class="text-xl font-bold"><%= t('.title') %></h1>
+      <%= form_with url: application_settings_user_managements_path, method: :get, local: true, class: 'w-72' do %>
+        <%= hidden_field_tag :sort, @sort, id: nil %>
+        <%= hidden_field_tag :direction, @direction, id: nil %>
+        <input type="search" name="q" value="<%= @query %>" aria-label="<%= t('.search') %>" placeholder="<%= t('.search') %>"
+               class="h-9 w-full rounded-md border border-input bg-background px-3" />
+      <% end %>
+    </div>
 
     <div class="overflow-x-auto rounded-md border bg-card shadow-card">
       <table class="w-full">
-        <thead class="border-b text-left text-xs text-muted-foreground">
+        <thead class="border-b bg-muted/50 text-left text-muted-foreground">
           <tr>
-            <th class="px-4 py-2 font-medium"><%= t('.user') %></th>
-            <th class="px-4 py-2 font-medium"><%= t('activerecord.attributes.user.email') %></th>
-            <th class="px-4 py-2 font-medium"><%= t('.role') %></th>
-            <th class="px-4 py-2 font-medium"><%= t('.created_at') %></th>
+            <% { 'username' => t('.user'), 'email' => t('activerecord.attributes.user.email'), 'role' => t('.role'), 'created_at' => t('.created_at') }.each do |key, label| %>
+              <% current = @sort == key %>
+              <th class="px-4 py-2 font-medium" <%= tag.attributes(aria: { sort: (current ? "#{@direction}ending" : nil) }) %>>
+                <%= link_to application_settings_user_managements_path(q: @query.presence, sort: key, direction: (current && @direction == 'asc' ? 'desc' : 'asc')),
+                      class: "whitespace-nowrap hover:text-foreground #{'text-foreground' if current}" do %>
+                  <%= label %> <span aria-hidden="true"><%= current ? (@direction == 'asc' ? '↑' : '↓') : '↕' %></span>
+                <% end %>
+              </th>
+            <% end %>
             <th></th>
           </tr>
         </thead>
@@ -30,7 +38,7 @@
                 </div>
               </td>
               <td class="px-4 py-2 text-muted-foreground"><%= user.email %></td>
-              <td class="whitespace-nowrap px-4 py-2"><%= t("role.name.#{user.system_role}") %></td>
+              <td class="px-4 py-2"><%= pill(t("role.name.#{user.system_role}")) %></td>
               <td class="whitespace-nowrap px-4 py-2 tabular-nums text-muted-foreground"><%= user.created_at.to_date.iso8601 %></td>
               <td class="px-4 py-2">
                 <div class="flex items-center justify-end gap-3">

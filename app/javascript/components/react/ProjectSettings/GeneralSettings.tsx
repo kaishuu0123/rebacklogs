@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import api from '~/lib/api';
@@ -47,29 +47,33 @@ export default function GeneralSettings({ projectId }: Props) {
     }
   }, [project]);
 
-  const updateMutation = useMutation({
-    mutationFn: (data: typeof form) =>
-      api.patch(`/projects/${projectId}`, { project: data }),
-    onSuccess: () => {
-      toast.success(t('message.updateProjectSettingsSuccess'));
-      queryClient.invalidateQueries({ queryKey: ['project', projectId] });
+  const preview = useMemo(
+    () => (file ? URL.createObjectURL(file) : null),
+    [file],
+  );
+  useEffect(
+    () => () => {
+      if (preview) URL.revokeObjectURL(preview);
     },
-    onError: () => toast.error(t('message.failedToUpdateProjectSettings')),
-  });
+    [preview],
+  );
 
-  const uploadImageMutation = useMutation({
-    mutationFn: (f: File) => {
+  const updateMutation = useMutation({
+    mutationFn: async (data: typeof form) => {
+      await api.patch(`/projects/${projectId}`, { project: data });
+      if (!file) return;
       const formData = new FormData();
-      formData.append('project[image]', f);
-      return api.patch(`/projects/${projectId}`, formData, {
+      formData.append('project[image]', file);
+      await api.patch(`/projects/${projectId}`, formData, {
         headers: { 'Content-Type': 'multipart/form-data' },
       });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['project', projectId] });
+      toast.success(t('message.updateProjectSettingsSuccess'));
       setFile(null);
+      queryClient.invalidateQueries({ queryKey: ['project', projectId] });
     },
-    onError: () => toast.error(t('message.failedToUploadImage')),
+    onError: () => toast.error(t('message.failedToUpdateProjectSettings')),
   });
 
   const deleteImageMutation = useMutation({
@@ -81,75 +85,129 @@ export default function GeneralSettings({ projectId }: Props) {
 
   const inputClass =
     'h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
+  const image = preview ?? project?.image;
 
   return (
-    <div className="space-y-6">
-      <div className="rounded-xl border bg-card shadow-sm p-6">
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            updateMutation.mutate(form);
-          }}
-          className="space-y-4"
-        >
-          <div className="space-y-2">
-            <label htmlFor="project-title" className="text-sm font-medium">
-              {t('settings.general.title')}
-            </label>
-            <input
-              id="project-title"
-              type="text"
-              value={form.title}
-              onChange={(e) => setForm({ ...form, title: e.target.value })}
-              required
-              className={inputClass}
+    <div className="max-w-[47.5rem] space-y-4">
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          updateMutation.mutate(form);
+        }}
+        className="space-y-4 rounded-md border bg-card p-5 shadow-card"
+      >
+        <div className="flex items-center gap-3.5">
+          {image && (
+            <img
+              src={image}
+              width={56}
+              height={56}
+              className="size-14 shrink-0 rounded-md object-cover"
+              alt=""
             />
+          )}
+          <div className="space-y-1.5">
+            <p className="text-sm font-medium">
+              {t('settings.general.projectImage')}
+            </p>
+            <div className="flex gap-2">
+              <label className="inline-flex h-8 cursor-pointer items-center rounded-md border border-input px-3.5 text-sm font-medium hover:bg-accent focus-within:ring-2 focus-within:ring-ring">
+                {t('settings.general.chooseImage')}
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => {
+                    setFile(e.target.files?.[0] ?? null);
+                    e.target.value = '';
+                  }}
+                  className="sr-only"
+                />
+              </label>
+              {(file || project?.is_image_attached) && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    file ? setFile(null) : deleteImageMutation.mutate()
+                  }
+                  disabled={deleteImageMutation.isPending}
+                  className="h-8 cursor-pointer rounded-md px-3 text-sm text-muted-foreground hover:bg-accent disabled:opacity-50"
+                >
+                  {t('settings.general.removeImage')}
+                </button>
+              )}
+            </div>
           </div>
+        </div>
 
-          <div className="space-y-2">
-            <label htmlFor="project-body" className="text-sm font-medium">
-              {t('settings.general.description')}
-            </label>
-            <textarea
-              id="project-body"
-              value={form.body}
-              onChange={(e) => setForm({ ...form, body: e.target.value })}
-              rows={6}
-              className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            />
-          </div>
+        <div className="space-y-2">
+          <label htmlFor="project-title" className="block text-sm font-medium">
+            {t('settings.general.title')}
+          </label>
+          <input
+            id="project-title"
+            type="text"
+            value={form.title}
+            onChange={(e) => setForm({ ...form, title: e.target.value })}
+            required
+            className={inputClass}
+          />
+        </div>
 
-          <div className="space-y-2">
-            <label htmlFor="ticket-prefix" className="text-sm font-medium">
-              {t('settings.general.ticketPrefix')}
-            </label>
-            <input
-              id="ticket-prefix"
-              type="text"
-              value={form.ticket_prefix}
-              onChange={(e) =>
-                setForm({ ...form, ticket_prefix: e.target.value })
-              }
-              required
-              className={inputClass}
-            />
-          </div>
+        <div className="space-y-2">
+          <label htmlFor="project-body" className="block text-sm font-medium">
+            {t('settings.general.description')}
+          </label>
+          <textarea
+            id="project-body"
+            value={form.body}
+            onChange={(e) => setForm({ ...form, body: e.target.value })}
+            rows={4}
+            className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          />
+        </div>
 
-          <div className="flex items-center gap-2">
-            <input
-              id="is_public"
-              type="checkbox"
-              checked={form.is_public}
-              onChange={(e) =>
-                setForm({ ...form, is_public: e.target.checked })
-              }
-              className="h-4 w-4 rounded border-input"
-            />
-            <label htmlFor="is_public" className="text-sm font-medium">
+        <div className="space-y-2">
+          <label htmlFor="ticket-prefix" className="block text-sm font-medium">
+            {t('settings.general.ticketPrefix')}
+          </label>
+          <input
+            id="ticket-prefix"
+            type="text"
+            value={form.ticket_prefix}
+            onChange={(e) =>
+              setForm({ ...form, ticket_prefix: e.target.value })
+            }
+            required
+            aria-describedby="ticket-prefix-help"
+            className={`${inputClass} max-w-36`}
+          />
+          <p id="ticket-prefix-help" className="text-xs text-muted-foreground">
+            {t('settings.general.ticketPrefixHelp', {
+              prefix: form.ticket_prefix,
+            })}
+          </p>
+        </div>
+
+        <div className="flex items-start gap-2.5">
+          <input
+            id="is_public"
+            type="checkbox"
+            checked={form.is_public}
+            onChange={(e) => setForm({ ...form, is_public: e.target.checked })}
+            aria-describedby="is_public-help"
+            className="mt-0.5 size-4 shrink-0 rounded border-input"
+          />
+          <div className="space-y-1">
+            <label htmlFor="is_public" className="block text-sm font-medium">
               {t('settings.general.isPublic')}
             </label>
+            <p id="is_public-help" className="text-xs text-muted-foreground">
+              {t('settings.general.isPublicHelp')}
+            </p>
           </div>
+        </div>
 
+        <div className="flex justify-end">
           <button
             type="submit"
             disabled={updateMutation.isPending}
@@ -157,67 +215,8 @@ export default function GeneralSettings({ projectId }: Props) {
           >
             {t('action.save')}
           </button>
-        </form>
-      </div>
-
-      <div className="rounded-xl border bg-card shadow-sm p-6 space-y-4">
-        <h3 className="text-base font-semibold">
-          {t('settings.general.projectImage')}
-        </h3>
-        <div className="flex items-start gap-4">
-          <div className="shrink-0">
-            <p className="text-sm font-medium mb-2">
-              {t('settings.general.currentImage')}
-            </p>
-            {project?.image && (
-              <img
-                src={project.image}
-                width={90}
-                className="rounded"
-                alt="project"
-              />
-            )}
-          </div>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (file) uploadImageMutation.mutate(file);
-            }}
-            className="flex-1 space-y-3"
-          >
-            <div className="space-y-2">
-              <label htmlFor="project-image" className="text-sm font-medium">
-                {t('settings.general.projectImage')}
-              </label>
-              <input
-                id="project-image"
-                type="file"
-                onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-                className="w-full text-sm text-muted-foreground file:mr-3 file:h-9 file:cursor-pointer file:rounded-md file:border file:border-input file:bg-background file:px-3 file:text-sm file:font-medium"
-              />
-            </div>
-            <div className="flex gap-2">
-              <button
-                type="submit"
-                disabled={!file || uploadImageMutation.isPending}
-                className="h-8 cursor-pointer rounded-md bg-primary px-3 text-xs font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
-              >
-                {t('action.upload')}
-              </button>
-              {project?.is_image_attached && (
-                <button
-                  type="button"
-                  onClick={() => deleteImageMutation.mutate()}
-                  disabled={deleteImageMutation.isPending}
-                  className="h-8 cursor-pointer rounded-md border border-destructive px-3 text-xs font-medium text-destructive hover:bg-destructive/10 disabled:opacity-50"
-                >
-                  {t('action.delete')}
-                </button>
-              )}
-            </div>
-          </form>
         </div>
-      </div>
+      </form>
 
       {project && <DeleteProject projectId={projectId} title={project.title} />}
     </div>

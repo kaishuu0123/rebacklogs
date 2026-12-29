@@ -12,7 +12,7 @@
     "delete": "削除",
     "close": "閉じる",
     "settings": "設定",
-    "signOut": "サインアウト",
+    "signOut": "ログアウト",
     "signIn": "ログイン",
     "addSprint": "Sprint を追加",
     "addStory": "Story を追加",
@@ -108,12 +108,15 @@
       "default": "デフォルト (shadcn)"
     },
     "general": {
-      "title": "プロジェクトのタイトル",
-      "description": "プロジェクトの説明",
-      "isPublic": "公開プロジェクト",
-      "ticketPrefix": "チケットプレフィックス",
-      "projectImage": "プロジェクトのイメージ画像",
-      "currentImage": "現在のイメージ"
+      "title": "プロジェクト名",
+      "description": "説明",
+      "isPublic": "ログインした人全員に公開する",
+      "isPublicHelp": "このサーバーにログインした人なら、だれでも読めます（読むだけ）。オフにすると、プロジェクトに入っている人だけが見られます。",
+      "ticketPrefixHelp": "チケット番号の先頭に付く文字です（例: {{prefix}}-1）。",
+      "projectImage": "プロジェクトの画像",
+      "chooseImage": "画像を選ぶ",
+      "removeImage": "画像を外す",
+      "ticketPrefix": "チケットプレフィックス"
     },
     "members": "メンバー",
     "groups": "グループ",
@@ -125,7 +128,14 @@
       "cancel": "キャンセル",
       "submit": "削除する",
       "failed": "プロジェクトを削除できませんでした。"
-    }
+    },
+    "tabs": {
+      "label": "設定の区分",
+      "general": "一般",
+      "categories": "カテゴリ",
+      "statuses": "ステータス"
+    },
+    "profile": "プロフィール"
   },
   "message": {
     "readOnly": "プロジェクト閲覧者として開いています。読むだけです。",
@@ -193,7 +203,8 @@
     "discardDescription": "編集中の内容は保存されていません。破棄すると元に戻せません。",
     "enterUrl": "リンク先の URL を入力してください",
     "failedToAddMember": "メンバーの追加に失敗しました。",
-    "failedToRemoveMember": "メンバーを外せませんでした。"
+    "failedToRemoveMember": "メンバーを外せませんでした。",
+    "notFound": "見つかりません"
   },
   "sync": {
     "unavailable": "同期不可",
@@ -274,6 +285,7 @@
     "summary": "{{count}} 人・グループ管理者 {{admins}}",
     "note": "人は個人グループとして入ります。グループを足すと、そのグループの全員が同じ役割で入ります。複数の道で入っている人は、いちばん強い役割が効きます。",
     "noGroupYet": "入れたいグループがまだ無いときは、ここから作れます。",
-    "manageGroups": "グループを管理する"
+    "manageGroups": "グループを管理する",
+    "limits": "足せるグループは、あなたが入っているものだけです。最後のプロジェクト管理者は、外すことも役割を下げることもできません。"
   }
 }

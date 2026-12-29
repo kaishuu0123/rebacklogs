@@ -2,6 +2,7 @@
   current_user_props = if current_user.present?
     {
       username: current_user.username,
+      email: current_user.email,
       imageUrl: current_user.user_image_url,
       isAdmin: current_user.has_role?(:system_admin),
       settingsPath: application_settings_path,

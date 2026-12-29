@@ -15,8 +15,18 @@ RSpec.describe 'Admin screens', type: :request do
 
     it 'searches by name or email' do
       get application_settings_user_managements_path, params: { q: 'SATO@' }
-      expect(response.body).to include('sato@example.com')
-      expect(response.body).not_to include(admin.email)
+      rows = Nokogiri::HTML(response.body).css('tbody').text
+      expect(rows).to include('sato@example.com')
+      expect(rows).not_to include(admin.email)
+    end
+
+    it 'sorts by the chosen column' do
+      get application_settings_user_managements_path, params: { sort: 'username', direction: 'desc' }
+      names = Nokogiri::HTML(response.body).css('tbody tr td:first-child a').map { |a| a.text.strip }
+      expect(names).to eq(%w[sato root])
+
+      get application_settings_user_managements_path, params: { sort: 'role' }
+      expect(response).to have_http_status(:ok)
     end
 
     it 'saves the profile and the role together' do

@@ -2,18 +2,19 @@
   <%= render 'application_settings/common/sidebar' %>
 
   <div class="min-w-0 flex-1 p-6 space-y-4 text-sm">
-    <h1 class="text-2xl font-bold"><%= t('.title') %></h1>
-
-    <%= form_with url: application_settings_group_managements_path, method: :get, local: true do %>
-      <label class="inline-flex cursor-pointer items-center gap-2">
-        <input type="checkbox" name="personal" value="1" class="size-4" <%= 'checked' if @show_personal %> onchange="this.form.requestSubmit()">
-        <%= t('.show_personal') %>
-      </label>
-    <% end %>
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <h1 class="text-xl font-bold"><%= t('.title') %></h1>
+      <%= form_with url: application_settings_group_managements_path, method: :get, local: true do %>
+        <label class="inline-flex cursor-pointer items-center gap-2">
+          <input type="checkbox" name="personal" value="1" class="size-4" <%= 'checked' if @show_personal %> onchange="this.form.requestSubmit()">
+          <%= t('.show_personal') %>
+        </label>
+      <% end %>
+    </div>
 
     <div class="overflow-x-auto rounded-md border bg-card shadow-card">
       <table class="w-full">
-        <thead class="border-b text-left text-xs text-muted-foreground">
+        <thead class="border-b bg-muted/50 text-left text-muted-foreground">
           <tr>
             <% %w[group kind members admins projects created_at].each do |column| %>
               <th class="px-4 py-2 font-medium"><%= t(".#{column}") %></th>
@@ -24,12 +25,9 @@
           <% @groups.each do |group| %>
             <tr>
               <td class="px-4 py-2">
-                <div class="flex items-center gap-2">
-                  <img src="<%= group.group_image_url %>" width="28" height="28" class="shrink-0 rounded" alt="" />
-                  <%= link_to group.name, application_settings_group_management_path(group), class: 'font-medium hover:underline' %>
-                </div>
+                <%= link_to group.name, application_settings_group_management_path(group), class: 'font-medium hover:underline' %>
               </td>
-              <td class="whitespace-nowrap px-4 py-2 text-muted-foreground"><%= group.personal? ? t('groups.personal') : t('groups.title') %></td>
+              <td class="px-4 py-2"><%= pill(group.personal? ? t('groups.personal') : t('groups.title'), dashed: group.personal?) %></td>
               <td class="whitespace-nowrap px-4 py-2 tabular-nums"><%= t('.people', total: group.group_users.size) %></td>
               <td class="px-4 py-2"><%= group.group_users.select(&:group_admin?).map { |link| link.user.username }.join(', ') %></td>
               <td class="px-4 py-2 tabular-nums"><%= group.group_projects.size %></td>
@@ -44,7 +42,7 @@
     </div>
 
     <p class="text-xs text-muted-foreground"><%= t('.count', total: @groups.total_count) %></p>
-    <p class="text-xs text-muted-foreground"><%= t('.note') %></p>
+    <p class="rounded-md bg-muted px-3 py-2.5 text-xs text-muted-foreground"><%= t('.note') %></p>
     <div class="flex justify-center"><%= paginate @groups %></div>
   </div>
 </div>

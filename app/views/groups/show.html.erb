@@ -16,14 +16,14 @@
 
   <div class="flex flex-wrap items-center gap-2">
     <h1 class="text-2xl font-bold"><%= @group.name %></h1>
-    <span class="rounded-full border px-2 py-0.5 text-xs"><%= @group.personal? ? t('groups.personal') : t('groups.title') %></span>
+    <%= pill(@group.personal? ? t('groups.personal') : t('groups.title'), dashed: @group.personal?) %>
     <% if @can_manage %>
       <button type="button" class="ml-auto <%= danger %>" onclick="document.getElementById('delete-group').showModal()"><%= t('groups.delete') %></button>
     <% end %>
   </div>
 
   <% if @group.personal? %>
-    <p class="text-muted-foreground"><%= t('groups.personal_note') %></p>
+    <p class="text-muted-foreground"><%= t(@group.personal_user_id == current_user.id ? 'groups.personal_note' : 'groups.personal_note_other') %></p>
   <% end %>
 
   <% if @can_manage %>
@@ -44,7 +44,7 @@
 
   <div class="overflow-x-auto rounded-md border bg-card shadow-card">
     <table class="w-full">
-      <thead class="border-b text-left text-xs text-muted-foreground">
+      <thead class="border-b bg-muted/50 text-left text-muted-foreground">
         <tr>
           <th class="px-3 py-2 font-medium"><%= t('groups.member') %></th>
           <th class="px-3 py-2 font-medium"><%= t('groups.role_in_group') %></th>
@@ -78,7 +78,7 @@
             <td class="px-3 py-2 text-right">
               <% if @can_manage && membership.user_id != current_user.id %>
                 <%= button_to t('groups.remove'), members_group_path(@group) + "/#{membership.user_id}", method: :delete,
-                      form: { onsubmit: confirm_submit }, class: 'cursor-pointer whitespace-nowrap text-destructive hover:underline' %>
+                      form: { onsubmit: confirm_submit }, class: 'h-8 cursor-pointer whitespace-nowrap rounded-md border border-input px-3 hover:bg-accent' %>
               <% end %>
             </td>
           </tr>
@@ -107,7 +107,7 @@
   </div>
 
   <% unless @group.personal? %>
-    <p class="text-xs text-muted-foreground"><%= t('groups.note') %></p>
+    <p class="rounded-md bg-muted px-3 py-2.5 text-xs text-muted-foreground"><%= t('groups.note') %></p>
   <% end %>
 
   <% if @can_manage %>
@@ -116,7 +116,7 @@
         <h2 class="text-lg font-semibold"><%= t('groups.delete_title', name: @group.name) %></h2>
         <p><%= t('groups.delete_body', projects: @links.size, members: @memberships.size) %></p>
         <ul class="divide-y rounded-md border empty:hidden">
-          <% @links.each do |link| %><li class="flex gap-2 px-3 py-2"><%= link.project.title %><span class="ml-auto text-muted-foreground"><%= t("role.name.#{link.role}") %></span></li><% end %>
+          <% @links.each do |link| %><li class="flex gap-2 px-3 py-2"><%= link.project.title %><span class="ml-auto"><%= pill(t("role.name.#{link.role}")) %></span></li><% end %>
         </ul>
         <p class="text-muted-foreground"><%= t('groups.delete_note') %></p>
         <div class="flex justify-end gap-2">

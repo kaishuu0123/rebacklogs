@@ -3,6 +3,8 @@
   <div class="flex-1 min-w-0">
     <%= turbo_mount "ProjectSettings", props: {
       projectId: @project.id.to_s,
+      projectTitle: @project.title,
+      projectPath: project_path(@project),
       activeTab: params[:tab] || 'general'
     } %>
   </div>

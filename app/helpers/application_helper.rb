@@ -1,4 +1,9 @@
 module ApplicationHelper
+  # 種類や役割の丸いラベル。個人グループは点線にする
+  def pill(text, dashed: false)
+    tag.span(text, class: "inline-block whitespace-nowrap rounded-full border px-2 py-0.5 text-xs #{'border-dashed' if dashed}")
+  end
+
   def nav_link(*args, &block)
     name = block_given? ? capture(&block) : args.shift
     options = args.shift || {}
