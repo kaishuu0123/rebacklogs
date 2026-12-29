@@ -256,6 +256,7 @@ en:
     invitation_revoked: "The invitation link was revoked."
     invitation_required: "You need an invitation link to sign up. Ask an administrator."
     invitation_invalid: "This invitation link cannot be used. It has expired or has already been used."
+    settings_saved: "Saved the settings."
     external_login_refused: You cannot sign in with this account. Ask an administrator.
     user_approved: "%{name} was approved."
     project_title_mismatch: The project name does not match.
