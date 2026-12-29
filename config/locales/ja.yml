@@ -38,6 +38,7 @@ ja:
     invitation_revoked: "招待リンクを取り消しました。"
     invitation_required: "登録には招待リンクが必要です。管理者に確認してください。"
     invitation_invalid: "この招待リンクは使えません。期限が切れたか、すでに使われています。"
+    settings_saved: "設定を保存しました。"
     external_login_refused: このアカウントではログインできません。管理者に確認してください。
     user_approved: "%{name} を承認しました。"
     project_title_mismatch: プロジェクト名が一致しません。
