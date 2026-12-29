@@ -111,7 +111,7 @@ server {
 
 ## API と MCP
 
-スクリプトや AI の道具から、**アクセストークン**で Re:Backlogs を使えます。トークンは、ユーザーメニューの「アクセストークン」で作ります。できることは自分の権限を超えません。アビリティ、使えるプロジェクト、期限を選べます。
+スクリプトや AI ツールから、**アクセストークン**で Re:Backlogs を使えます。トークンは、ユーザーメニューの「アクセストークン」で作ります。できることは自分の権限を超えません。アビリティ、使えるプロジェクト、期限を選べます。
 
 ### REST API
 
@@ -143,7 +143,7 @@ claude mcp add --transport http rebacklogs https://rebacklogs.example.com/mcp \
   --header "Authorization: Bearer <トークン>"
 ```
 
-読む道具は `list_projects` `get_project` `search_tickets` `get_ticket` `get_sprint` `get_ticket_history`、書く道具は `create_ticket` `update_ticket` `add_comment` です。消す、まとめて変える、Sprint を閉じる、ユーザーや設定を管理する道具はありません。
+読み取りのツールは `list_projects` `get_project` `search_tickets` `get_ticket` `get_sprint` `get_ticket_history`、書き込みのツールは `create_ticket` `update_ticket` `add_comment` です。消す、まとめて変える、Sprint を閉じる、ユーザーや設定を管理するツールはありません。
 
 ### Basic 認証の裏で使う
 

@@ -102,7 +102,7 @@ ja:
     ago: "%{time}前"
     empty: "トークンはありません。"
     confirm_revoke: "「%{name}」を取り消しますか？"
-    revoke_note: "このトークンを使っている道具やスクリプトは、すぐに使えなくなります。元に戻せません。"
+    revoke_note: "このトークンを使っているツールやスクリプトは、すぐに使えなくなります。元に戻せません。"
     days_left:
       one: "あと %{count} 日"
       other: "あと %{count} 日"
