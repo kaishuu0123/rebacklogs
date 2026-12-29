@@ -54,6 +54,15 @@ en:
         site_settings: Site Settings
         theme_settings: Theme
         theme_description: Choose a color theme for the entire application.
+        registration: User registration
+        registration_lead: Choose how new people get in.
+        registration_methods:
+          open:
+            name: Open
+            description: Anyone can sign up and start right away. For trial servers.
+          approval:
+            name: Approval
+            description: People can sign up, but cannot sign in until an administrator approves them. No email is sent.
     group_managements:
       index:
         title: Group Managements
@@ -80,6 +89,12 @@ en:
         confirm_delete: Delete %{name}? This cannot be undone.
         empty: No users found.
         count: 'Users: %{total}'
+        status: Status
+        active: Active
+        pending: Pending
+        approve: Approve
+        refuse: Refuse
+        confirm_refuse: Refuse %{name}? The account will be deleted.
       edit:
         title: User Managements
         choose_image: Choose image
@@ -88,6 +103,7 @@ en:
         cancel: Cancel
         save: Save
   message:
+    user_approved: "%{name} was approved."
     project_title_mismatch: The project name does not match.
     user_updated: "The user was updated."
     user_destroyed: "The user was deleted."

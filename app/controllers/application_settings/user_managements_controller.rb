@@ -1,6 +1,6 @@
 class ApplicationSettings::UserManagementsController < ApplicationController
   authorize_resource class: false
-  before_action :set_user, only: [:edit, :update, :destroy, :destroy_image]
+  before_action :set_user, only: [:edit, :update, :destroy, :destroy_image, :approve]
 
   USER_PER_PAGE = 25
   # 並べ替えに使う式。役割は、昇順で管理者が先
@@ -45,6 +45,12 @@ class ApplicationSettings::UserManagementsController < ApplicationController
   def destroy
     flash_key = @user.destroy ? { notice: t('message.user_destroyed') } : { alert: @user.errors.full_messages.first }
     redirect_to application_settings_user_managements_path, **flash_key, status: :see_other
+  end
+
+  def approve
+    @user.update_column(:pending_approval, false)
+
+    redirect_to application_settings_user_managements_path, notice: t('message.user_approved', name: @user.username), status: :see_other
   end
 
   def destroy_image

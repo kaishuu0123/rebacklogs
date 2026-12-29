@@ -18,6 +18,7 @@
           <tr>
             <% { 'username' => t('.user'), 'email' => t('activerecord.attributes.user.email'), 'role' => t('.role'), 'created_at' => t('.created_at') }.each do |key, label| %>
               <% current = @sort == key %>
+              <% if key == 'created_at' %><th class="px-4 py-2 font-medium"><%= t('.status') %></th><% end %>
               <th class="px-4 py-2 font-medium" <%= tag.attributes(aria: { sort: (current ? "#{@direction}ending" : nil) }) %>>
                 <%= link_to application_settings_user_managements_path(q: @query.presence, sort: key, direction: (current && @direction == 'asc' ? 'desc' : 'asc')),
                       class: "whitespace-nowrap hover:text-foreground #{'text-foreground' if current}" do %>
@@ -39,25 +40,38 @@
               </td>
               <td class="px-4 py-2 text-muted-foreground"><%= user.email %></td>
               <td class="px-4 py-2"><%= pill(t("role.name.#{user.system_role}")) %></td>
+              <td class="px-4 py-2">
+                <span class="inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-xs <%= user.pending_approval? ? 'bg-yellow-100 text-yellow-800' : 'bg-green-100 text-green-800' %>">
+                  <%= user.pending_approval? ? t('.pending') : t('.active') %>
+                </span>
+              </td>
               <td class="whitespace-nowrap px-4 py-2 tabular-nums text-muted-foreground"><%= user.created_at.to_date.iso8601 %></td>
               <td class="px-4 py-2">
                 <div class="flex items-center justify-end gap-3">
+                  <% if user.pending_approval? %>
+                    <% small = 'h-8 cursor-pointer whitespace-nowrap rounded-md border border-input px-3 hover:bg-accent' %>
+                    <%= button_to t('.approve'), application_settings_user_managements_approve_path(user), method: :patch, class: small %>
+                    <%= button_to t('.refuse'), application_settings_user_management_path(user), method: :delete,
+                          form: { onsubmit: "return confirm(#{t('.confirm_refuse', name: user.username).to_json})" }, class: small %>
+                  <% end %>
                   <%= link_to edit_application_settings_user_management_path(user), class: 'text-muted-foreground hover:text-foreground',
                         aria: { label: t('.edit', name: user.username) } do %>
                     <i data-lucide="pencil" class="size-4"></i>
                   <% end %>
-                  <%= button_to application_settings_user_management_path(user), method: :delete,
-                        form: { class: 'flex', onsubmit: "return confirm(#{t('.confirm_delete', name: user.username).to_json})" },
-                        class: 'cursor-pointer text-destructive hover:text-destructive/80',
-                        aria: { label: t('.delete', name: user.username) } do %>
-                    <i data-lucide="trash-2" class="size-4"></i>
-                  <% end %>
+                  <% unless user.pending_approval? %>
+                    <%= button_to application_settings_user_management_path(user), method: :delete,
+                          form: { class: 'flex', onsubmit: "return confirm(#{t('.confirm_delete', name: user.username).to_json})" },
+                          class: 'cursor-pointer text-destructive hover:text-destructive/80',
+                          aria: { label: t('.delete', name: user.username) } do %>
+                      <i data-lucide="trash-2" class="size-4"></i>
+                    <% end %>
+<% end %>
                 </div>
               </td>
             </tr>
           <% end %>
           <% if @users.empty? %>
-            <tr><td colspan="5" class="px-4 py-3 text-muted-foreground"><%= t('.empty') %></td></tr>
+            <tr><td colspan="6" class="px-4 py-3 text-muted-foreground"><%= t('.empty') %></td></tr>
           <% end %>
         </tbody>
       </table>

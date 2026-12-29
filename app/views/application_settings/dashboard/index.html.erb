@@ -31,6 +31,21 @@
           </div>
         </div>
 
+        <%# 登録の方式 %>
+        <fieldset aria-labelledby="registration-title" class="rounded-xl border bg-card shadow-sm p-6 space-y-2 text-sm">
+          <h2 id="registration-title" class="text-base font-semibold"><%= t('.registration') %></h2>
+          <p class="text-muted-foreground"><%= t('.registration_lead') %></p>
+          <% Setting::REGISTRATION_METHODS.each do |method| %>
+            <label class="flex cursor-pointer items-start gap-3 rounded-md border p-3 has-checked:border-primary has-checked:ring-1 has-checked:ring-primary">
+              <input type="radio" name="settings[registration_method]" value="<%= method %>" class="mt-0.5 size-4 shrink-0" <%= 'checked' if Setting.registration_method == method %>>
+              <span>
+                <span class="block font-medium"><%= t(".registration_methods.#{method}.name") %></span>
+                <span class="block text-xs text-muted-foreground"><%= t(".registration_methods.#{method}.description") %></span>
+              </span>
+            </label>
+          <% end %>
+        </fieldset>
+
         <%# Theme settings card %>
         <div class="rounded-xl border bg-card shadow-sm p-6">
           <h2 class="text-base font-semibold mb-1"><%= t('.theme_settings', default: 'Theme') %></h2>

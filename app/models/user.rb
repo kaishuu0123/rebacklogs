@@ -5,6 +5,7 @@
 #  id                     :bigint           not null, primary key
 #  email                  :string           default(""), not null
 #  encrypted_password     :string           default(""), not null
+#  pending_approval       :boolean          default(FALSE), not null
 #  remember_created_at    :datetime
 #  reset_password_sent_at :datetime
 #  reset_password_token   :string
@@ -75,6 +76,15 @@ class User < ApplicationRecord
     return unless User.where(email: username).exists?
 
     errors.add(:username, :invalid)
+  end
+
+  # 承認待ちの人はログインできない
+  def active_for_authentication?
+    super && !pending_approval?
+  end
+
+  def inactive_message
+    pending_approval? ? :pending_approval : super
   end
 
   def login
