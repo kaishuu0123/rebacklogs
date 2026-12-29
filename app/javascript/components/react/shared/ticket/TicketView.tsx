@@ -1,8 +1,9 @@
 import { Check, Pencil } from 'lucide-react';
-import type { KeyboardEvent, ReactNode } from 'react';
+import { type KeyboardEvent, type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import MarkdownEditor from '../editor/MarkdownEditor';
 import MarkdownContent from '../MarkdownContent';
+import { ConflictPanel, EditingNotice, type Who } from './ConflictViews';
 import type { Ticket } from './types';
 import type { FieldEdit } from './useFieldEdit';
 
@@ -14,6 +15,7 @@ export default function TicketView({
   body,
   onSave,
   isSaving,
+  latest,
 }: {
   ticket: Ticket;
   parent?: ReactNode;
@@ -22,8 +24,16 @@ export default function TicketView({
   body: FieldEdit;
   onSave: (field: 'title' | 'body', value: string) => void;
   isSaving: boolean;
+  // いま届いている内容。isNewer は、その版のあとにほかの人の変更があるか
+  latest: {
+    isNewer: (generation: number) => boolean;
+    values: Record<string, string>;
+    who: Who;
+  };
 }) {
   const { t } = useTranslation();
+  // 相手の変更を開いている欄
+  const [seeing, setSeeing] = useState<'title' | 'body' | null>(null);
   const size = large ? 'text-2xl' : 'text-xl';
 
   // Esc は編集をやめる。パネルは閉じない
@@ -31,6 +41,45 @@ export default function TicketView({
     if (e.key !== 'Escape') return;
     e.preventDefault();
     edit.cancel();
+  };
+
+  // 編集中の欄の上に出すもの。保存でぶつかったあとは差分、
+  // その前に相手の変更が届いていれば、お知らせ
+  const conflictAbove = (field: 'title' | 'body', edit: FieldEdit) => {
+    if (edit.value === null) return null;
+    const changedSince = (values: Record<string, string>) =>
+      Object.keys(values)
+        .filter((key) => key !== field && values[key] !== edit.base[key])
+        .map((key) => ({
+          attribute: key,
+          before: edit.base[key],
+          after: values[key],
+        }));
+    if (latest.isNewer(edit.generation)) {
+      return (
+        <EditingNotice
+          open={seeing === field}
+          onToggle={(open) => setSeeing(open ? field : null)}
+          start={edit.start}
+          theirs={latest.values[field]}
+          who={latest.who}
+          otherChanges={changedSince(latest.values)}
+        />
+      );
+    }
+    const { conflict } = edit;
+    if (!conflict) return null;
+    return (
+      <ConflictPanel
+        start={conflict.start}
+        theirs={conflict.theirs}
+        mine={edit.value}
+        who={{ name: conflict.changed_by, at: conflict.changed_at }}
+        otherChanges={(conflict.changes ?? []).filter(
+          (c) => c.attribute !== field,
+        )}
+      />
+    );
   };
 
   return (
@@ -56,6 +105,7 @@ export default function TicketView({
             onSave('title', title.value ?? '');
           }}
         >
+          {conflictAbove('title', title)}
           <input
             // biome-ignore lint/a11y/noAutofocus: 鉛筆を押した先にフォーカスを移す
             autoFocus
@@ -94,6 +144,7 @@ export default function TicketView({
             }}
             onKeyDown={cancelOnEscape(body)}
           >
+            {conflictAbove('body', body)}
             <MarkdownEditor
               autoFocus
               placeholder={t('message.leaveADescription')}
