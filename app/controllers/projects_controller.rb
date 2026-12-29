@@ -36,7 +36,8 @@ class ProjectsController < ApplicationController
       @project.save!
       @project.group_projects.create!(
         project: @project,
-        group: current_user.groups.first
+        group: current_user.personal_group!,
+        role: :project_admin
       )
       MasterTicketStatus.all.each do |status|
         ProjectTicketStatus.create(
@@ -115,14 +116,20 @@ class ProjectsController < ApplicationController
 
   def add_group
     group = Group.find(params[:group_id])
-    @project.groups << group
+    return head :forbidden unless current_user.can_add_to_project?(group)
+
+    link = @project.group_projects.create(group: group)
+    head :unprocessable_content unless link.persisted?
   end
 
   def delete_group
-    group = @project.groups.find(params[:group_id])
-    @project.groups.destroy(group)
+    link = @project.group_projects.find_by!(group_id: params[:group_id])
 
-    head :no_content
+    if link.destroy
+      head :no_content
+    else
+      render json: { error: link.errors.full_messages.first }, status: :unprocessable_content
+    end
   end
 
   def delete_image

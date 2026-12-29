@@ -73,6 +73,10 @@ en:
         current_image: Current Image
         role: Role
   message:
+    cannot_delete_sole_admin: "Cannot delete the only administrator. Appoint another or delete these first: %{names}"
+    last_group_admin: The last group administrator cannot be removed or demoted.
+    last_project_admin: The last project administrator cannot be removed or demoted.
+    cannot_delete_personal_group: A personal group cannot be deleted.
     cannot_delete_user_with_comments: Cannot delete a user who has comments.
   role:
     name:

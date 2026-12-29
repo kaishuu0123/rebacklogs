@@ -3,6 +3,7 @@
 # Table name: group_projects
 #
 #  id         :bigint           not null, primary key
+#  role       :integer          default("project_member"), not null
 #  created_at :datetime         not null
 #  updated_at :datetime         not null
 #  group_id   :bigint           not null

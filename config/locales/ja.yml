@@ -30,6 +30,10 @@ ja:
     remove: 削除
     settings: 管理
   message:
+    cannot_delete_sole_admin: "ほかに管理者がいないため削除できません。先に次の管理者を決めるか、削除してください: %{names}"
+    last_group_admin: 最後のグループ管理者は、外すことも役割を下げることもできません。
+    last_project_admin: 最後のプロジェクト管理者は、外すことも役割を下げることもできません。
+    cannot_delete_personal_group: 個人グループは削除できません。
     cannot_delete_user_with_comments: コメントがあるので削除できません。
     ticket_prefix_description: チケットプレフィックスとは、チケット作成時にチケット番号に付与される特定の文字列です。好きな文字(英字の大文字か小文字)を数文字入力してください
     ticket_not_found: チケット %{ticket_number} が見つかりませんでした

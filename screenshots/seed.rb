@@ -55,7 +55,7 @@ if project.new_record?
   project.title = "Re:Backlogs"
   project.body  = "Open Source project management tool."
   project.save!
-  project.groups << group
+  project.group_projects.create!(group: group, role: :project_admin)
 
   MasterTicketStatus.all.each do |master|
     ProjectTicketStatus.create!(

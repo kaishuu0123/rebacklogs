@@ -34,7 +34,7 @@ class ApplicationSettings::UserManagementsController < ApplicationController
         format.html { redirect_to application_settings_user_managements_path, notice: 'User was successfully destroyed.', status: :see_other }
         format.json { render :show, status: :ok, location: @user }
       else
-        message = t('message.cannot_delete_user_with_comments')
+        message = @user.errors.full_messages.first
         format.html { redirect_to application_settings_user_managements_path, alert: message, status: :see_other }
         format.json { render json: { error: message }, status: :unprocessable_content }
       end
