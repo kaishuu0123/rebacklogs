@@ -3,6 +3,8 @@
 class Api::V1::BaseController < ActionController::API
   include Api::TokenAuthentication
 
+  wrap_parameters false
+
   before_action :authenticate_token!
 
   rescue_from Api::Error do |error|
@@ -10,6 +12,15 @@ class Api::V1::BaseController < ActionController::API
   end
 
   private
+
+  def writer
+    Api::Writer.new(api_session)
+  end
+
+  # JSON の本体。URL の値は混ぜない
+  def input
+    request.request_parameters
+  end
 
   def reader
     Api::Reader.new(api_session)

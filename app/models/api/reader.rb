@@ -58,7 +58,26 @@ class Api::Reader
 
   def ticket(number)
     session.require!('tickets:read')
+    detail(session.ticket!(number))
+  end
+
+  # 書いた直後に返す。書くアビリティは、読むアビリティを含んでいる
+  def written_ticket(id)
+    detail(Ticket.find(id))
+  end
+
+  def history(number)
+    session.require!('tickets:read')
     ticket = session.ticket!(number)
+
+    { number: Api::Presenter.number(ticket), history: Api::TicketHistory.new(ticket).entries }
+  end
+
+  private
+
+  attr_reader :session
+
+  def detail(ticket)
     story = ticket.is_a?(Task) ? ticket.story : ticket
 
     Api::Presenter.ticket_summary(ticket).merge(
@@ -79,17 +98,6 @@ class Api::Reader
       url: "#{session.base_url}/#{Api::Presenter.number(ticket)}"
     )
   end
-
-  def history(number)
-    session.require!('tickets:read')
-    ticket = session.ticket!(number)
-
-    { number: Api::Presenter.number(ticket), history: Api::TicketHistory.new(ticket).entries }
-  end
-
-  private
-
-  attr_reader :session
 
   def comments_of(ticket)
     ticket.comments.includes(:user).order(:created_at, :id).map do |comment|
