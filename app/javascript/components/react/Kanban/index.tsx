@@ -23,7 +23,7 @@ import {
 import { Plus } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Toaster, toast } from 'sonner';
+import { toast } from 'sonner';
 import {
   Tooltip,
   TooltipContent,
@@ -33,6 +33,7 @@ import {
 import { useProjectChannel } from '~/hooks/useProjectChannel';
 import api from '~/lib/api';
 import { categoryBadgeStyle } from '../shared/colorUtils';
+import { showRejected } from '../shared/RejectedNotice';
 import SprintEditDialog from '../shared/SprintEditDialog';
 import SprintMenu from '../shared/SprintMenu';
 import SyncIndicator from '../shared/SyncIndicator';
@@ -43,6 +44,7 @@ import {
 import { formatSprintPeriod } from '../shared/sprintPeriod';
 import TicketModal from '../shared/TicketModal';
 import TicketPanel from '../shared/TicketPanel';
+import { ConflictError, patchTicket } from '../shared/ticketUpdate';
 import type { Story, Task, TicketStatus, User } from '../shared/types';
 import { type OpenTicket, useOpenTicket } from '../shared/useOpenTicket';
 import TaskCard, { TaskCardBody } from './TaskCard';
@@ -51,6 +53,14 @@ const queryClient = new QueryClient();
 
 // ステータスの列の最小の幅(px)。列がこれより細くなるときは横に送る
 const MIN_COLUMN_WIDTH = 220;
+
+interface TaskMove {
+  taskId: number;
+  storyId: number;
+  statusId: number | null;
+  newIndex: number;
+  generation: number;
+}
 
 interface Props {
   projectId: string;
@@ -69,7 +79,6 @@ interface Props {
 export default function Kanban(props: Props) {
   return (
     <QueryClientProvider client={queryClient}>
-      <Toaster position="top-right" />
       <KanbanInner {...props} />
     </QueryClientProvider>
   );
@@ -143,18 +152,27 @@ function KanbanInner({
       api.get<User[]>(`/projects/${projectId}/users`).then((r) => r.data),
   });
 
+  const describeMove = (move: TaskMove) =>
+    t('conflict.moveTask', {
+      story: stories.find((s) => s.id === move.storyId)
+        ?.ticket_number_with_ticket_prefix,
+      status: statuses.find((s) => s.id === move.statusId)?.title ?? '-',
+      position: move.newIndex + 1,
+    });
+
   const updateTaskMutation = useMutation({
-    mutationFn: (data: {
-      taskId: number;
-      storyId: number;
-      statusId: number | null;
-      newIndex: number;
-    }) =>
-      api.patch(`/projects/${projectId}/tasks/${data.taskId}`, {
-        story_id: data.storyId,
-        project_ticket_status_id: data.statusId,
-        row_order_position: data.newIndex,
-      }),
+    mutationFn: (data: TaskMove) =>
+      patchTicket<Task>(
+        projectId,
+        'tasks',
+        data.taskId,
+        {
+          story_id: data.storyId,
+          project_ticket_status_id: data.statusId,
+          row_order_position: data.newIndex,
+        },
+        data.generation,
+      ),
     onMutate: () => {
       mutatingCount.current += 1;
       setIsMutating(true);
@@ -169,10 +187,20 @@ function KanbanInner({
         if (mutatingCount.current === 0) setIsMutating(false);
       }
     },
-    onError: () => {
+    onError: async (error, move) => {
+      if (error instanceof ConflictError) {
+        showRejected(error.conflict, describeMove(move), (generation) =>
+          updateTaskMutation.mutate({ ...move, generation }),
+        );
+        // 読み直してから戻さないと、古い並びが一瞬出る
+        await qc.invalidateQueries({
+          queryKey: ['kanban', projectId, sprintId],
+        });
+      } else {
+        toast.error(t('message.failedToMoveTask'));
+      }
       mutatingCount.current -= 1;
       if (mutatingCount.current === 0) setIsMutating(false);
-      toast.error(t('message.failedToMoveTask'));
     },
   });
 
@@ -335,7 +363,15 @@ function KanbanInner({
           (t) => t.project_ticket_status_id === task.project_ticket_status_id,
         );
         const newIndex = tasksInCell.findIndex((t) => t.id === activeId);
+        // 元の場所に戻しただけなら、何も送らない
+        const original = stories
+          .find((s) => s.id === story.id)
+          ?.tasks?.filter(
+            (t) => t.project_ticket_status_id === task.project_ticket_status_id,
+          );
+        if (original?.[newIndex]?.id === activeId) return;
         updateTaskMutation.mutate({
+          generation: task.generation_number,
           taskId: activeId,
           storyId: story.id,
           statusId: task.project_ticket_status_id,

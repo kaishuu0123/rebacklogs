@@ -43,7 +43,8 @@
     "editBody": "Edit",
     "copyDraft": "Copy what I wrote",
     "backToEdit": "Keep editing",
-    "discard": "Discard"
+    "discard": "Discard",
+    "retry": "Try again"
   },
   "title": {
     "relatedTasks": "Related Tasks",
@@ -204,5 +205,27 @@
     "heading": "Heading",
     "list": "List",
     "link": "Link"
+  },
+  "conflict": {
+    "rejected": "was changed by someone else first. Your change was not applied.",
+    "changedFields": "Changed: {{fields}}",
+    "separator": ", ",
+    "yourOperation": "Your change: ",
+    "moveStory": "Move to position {{position}} in {{place}}",
+    "moveTask": "Move to position {{position}} in {{status}} of {{story}}",
+    "setField": "Set {{field}} to \"{{value}}\"",
+    "editRow": "Set the title to \"{{title}}\" and the points to \"{{point}}\""
+  },
+  "field": {
+    "title": "Title",
+    "body": "Description",
+    "status": "Status",
+    "category": "Category",
+    "assignee": "Assignee",
+    "point": "Points",
+    "sprint": "Sprint",
+    "sort_order": "Order",
+    "is_done": "Done",
+    "ticket_id": "Story"
   }
 }

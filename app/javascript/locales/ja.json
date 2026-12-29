@@ -42,7 +42,8 @@
     "editBody": "編集",
     "copyDraft": "編集中の文章をコピー",
     "backToEdit": "編集に戻る",
-    "discard": "破棄する"
+    "discard": "破棄する",
+    "retry": "もう一度やる"
   },
   "title": {
     "relatedTasks": "関連するタスク",
@@ -202,5 +203,27 @@
     "heading": "見出し",
     "list": "リスト",
     "link": "リンク"
+  },
+  "conflict": {
+    "rejected": "は、ほかの人が先に変更していました。あなたの操作は反映していません。",
+    "changedFields": "変わった項目：{{fields}}",
+    "separator": "、",
+    "yourOperation": "あなたの操作：",
+    "moveStory": "{{place}} の {{position}} 番目に移動",
+    "moveTask": "{{story}} の {{status}} の {{position}} 番目に移動",
+    "setField": "{{field}}を「{{value}}」にする",
+    "editRow": "タイトルを「{{title}}」、ポイントを「{{point}}」にする"
+  },
+  "field": {
+    "title": "タイトル",
+    "body": "説明",
+    "status": "ステータス",
+    "category": "カテゴリ",
+    "assignee": "担当者",
+    "point": "ポイント",
+    "sprint": "Sprint",
+    "sort_order": "並び順",
+    "is_done": "完了",
+    "ticket_id": "ストーリー"
   }
 }

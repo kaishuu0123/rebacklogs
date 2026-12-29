@@ -4,6 +4,8 @@ import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import api from '~/lib/api';
+import { showRejected } from '../RejectedNotice';
+import { ConflictError, patchTicket } from '../ticketUpdate';
 import type {
   Story,
   StoryTask,
@@ -41,6 +43,12 @@ interface Props {
   trailing?: ReactNode;
   onOpenTicket?: (ticket: OpenTicket) => void;
   onNewTask?: (storyId: number) => void;
+}
+
+interface FieldUpdate {
+  data: object;
+  generation: number;
+  operation: string;
 }
 
 export default function TicketDetail({
@@ -205,12 +213,67 @@ export default function TicketDetail({
     onError: () => toast.error(t('message.failedToDelete')),
   });
 
-  const updateFieldMutation = useMutation({
+  // タグは版で比べないので、版を付けずに送る
+  const updateTagsMutation = useMutation({
     mutationFn: (data: object) =>
       api.patch(`/projects/${projectId}/${ticketType}/${ticketId}`, data),
     onSuccess: () => invalidate(),
     onError: () => toast.error(t('message.failedToUpdate')),
   });
+
+  const updateFieldMutation = useMutation({
+    mutationFn: ({ data, generation }: FieldUpdate) =>
+      patchTicket<Ticket>(
+        projectId,
+        ticketType,
+        ticketId as number,
+        data,
+        generation,
+      ),
+    onSuccess: () => invalidate(),
+    onError: (error, update) => {
+      if (error instanceof ConflictError) {
+        showRejected(error.conflict, update.operation, (generation) =>
+          updateFieldMutation.mutate({ ...update, generation }),
+        );
+        invalidate();
+      } else {
+        toast.error(t('message.failedToUpdate'));
+      }
+    },
+  });
+
+  // ぶつかったときのお知らせに出す、操作の内容
+  const describeUpdate = (data: Record<string, number | null>) => {
+    const [key, value] = Object.entries(data)[0];
+    const [field, name] = {
+      project_ticket_status_id: [
+        'status',
+        statuses.find((s) => s.id === value)?.title,
+      ],
+      project_ticket_category_id: [
+        'category',
+        categories.find((c) => c.id === value)?.title,
+      ],
+      assignee_id: [
+        'assignee',
+        assignees.find((u) => u.id === value)?.username,
+      ],
+    }[key] ?? [key, value];
+    return t('conflict.setField', {
+      field: t(`field.${field}`),
+      value: name ?? '-',
+    });
+  };
+
+  const updateField = (data: Record<string, number | null>) => {
+    if (!ticket) return;
+    updateFieldMutation.mutate({
+      data,
+      generation: ticket.generation_number,
+      operation: describeUpdate(data),
+    });
+  };
 
   const createCommentMutation = useMutation({
     mutationFn: (body: string) =>
@@ -255,7 +318,7 @@ export default function TicketDetail({
 
   const saveTags = (nextTags: string[]) => {
     if (isNew) return;
-    updateFieldMutation.mutate({ tags: nextTags.map((name) => ({ name })) });
+    updateTagsMutation.mutate({ tags: nextTags.map((name) => ({ name })) });
   };
 
   const handleRemoveTag = (name: string) => {
@@ -286,7 +349,6 @@ export default function TicketDetail({
   const fields = (
     <TicketFields
       layout={isNew ? 'column' : full ? 'stack' : 'grid'}
-      projectId={projectId}
       ticketId={ticketId}
       ticketType={ticketType}
       ticket={displayTicket}
@@ -301,8 +363,7 @@ export default function TicketDetail({
       categories={categories}
       assignees={assignees}
       statuses={statuses}
-      onUpdate={(data) => updateFieldMutation.mutate(data)}
-      onPointSaved={invalidate}
+      onUpdate={updateField}
       tagSection={
         <TicketTags
           tags={tags}

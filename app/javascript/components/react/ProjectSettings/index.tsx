@@ -1,6 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Toaster } from 'sonner';
 import GeneralSettings from './GeneralSettings';
 import GroupManagements from './GroupManagements';
 import TicketCategories from './TicketCategories';
@@ -21,7 +20,6 @@ export default function ProjectSettings({
 }: Props) {
   return (
     <QueryClientProvider client={queryClient}>
-      <Toaster position="top-right" />
       <ProjectSettingsInner
         projectId={projectId}
         activeTab={activeTab as Tab}

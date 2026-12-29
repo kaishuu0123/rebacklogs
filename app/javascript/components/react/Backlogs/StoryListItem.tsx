@@ -5,10 +5,17 @@ import { Ban, Check, GripVertical, Pencil } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import api from '~/lib/api';
 import { idealTextColor } from '../shared/colorUtils';
+import { showRejected } from '../shared/RejectedNotice';
 import { useIsSelectedTicket } from '../shared/selectedTicket';
+import { ConflictError, patchTicket } from '../shared/ticketUpdate';
 import type { Story } from '../shared/types';
+
+interface RowUpdate {
+  title: string;
+  point: number | null;
+  generation: number;
+}
 
 interface Props {
   story: Story;
@@ -59,13 +66,34 @@ export default function StoryListItem({
     );
   }, [story]);
 
+  const refresh = () =>
+    queryClient.invalidateQueries({ queryKey: ['sprints', projectId] });
   const updateMutation = useMutation({
-    mutationFn: (data: object) =>
-      api.patch(`/projects/${projectId}/stories/${story.id}`, data),
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: ['sprints', projectId] }),
-    onError: () => toast.error(t('message.failedToUpdateStory')),
+    mutationFn: ({ generation, ...data }: RowUpdate) =>
+      patchTicket<Story>(projectId, 'stories', story.id, data, generation),
+    onSuccess: refresh,
+    onError: (error, update) => {
+      if (error instanceof ConflictError) {
+        showRejected(
+          error.conflict,
+          t('conflict.editRow', {
+            title: update.title,
+            point: update.point ?? '-',
+          }),
+          (generation) => updateMutation.mutate({ ...update, generation }),
+        );
+        refresh();
+      } else {
+        toast.error(t('message.failedToUpdateStory'));
+      }
+    },
   });
+  // 編集を始めたときの版
+  const editGeneration = useRef(story.generation_number);
+  const startEdit = () => {
+    editGeneration.current = story.generation_number;
+    setIsEdit(true);
+  };
 
   const isSelected = useIsSelectedTicket(story.id);
   const catColor = story.project_ticket_category?.color ?? '#ffffff';
@@ -74,10 +102,12 @@ export default function StoryListItem({
 
   const editDone = (save: boolean) => {
     setIsEdit(false);
-    if (save) {
+    const nextPoint = point === '' ? null : Number.parseFloat(point);
+    if (save && (title !== story.title || nextPoint !== story.point)) {
       updateMutation.mutate({
         title,
-        point: point === '' ? null : Number.parseFloat(point),
+        point: nextPoint,
+        generation: editGeneration.current,
       });
     } else {
       setTitle(story.title);
@@ -180,7 +210,7 @@ export default function StoryListItem({
               className="truncate font-medium cursor-pointer"
               onPointerDown={(e) => e.stopPropagation()}
               onClick={() => {
-                setIsEdit(true);
+                startEdit();
                 setTimeout(() => titleRef.current?.focus(), 50);
               }}
             >
@@ -191,7 +221,7 @@ export default function StoryListItem({
               className="shrink-0 cursor-pointer opacity-0 group-hover/title:opacity-60 hover:!opacity-100 transition-opacity"
               onPointerDown={(e) => e.stopPropagation()}
               onClick={() => {
-                setIsEdit(true);
+                startEdit();
                 setTimeout(() => titleRef.current?.focus(), 50);
               }}
             >
@@ -203,7 +233,7 @@ export default function StoryListItem({
             className="h-7 min-w-7 shrink-0 cursor-pointer rounded-md"
             onPointerDown={(e) => e.stopPropagation()}
             onClick={() => {
-              setIsEdit(true);
+              startEdit();
               setTimeout(() => pointRef.current?.focus(), 50);
             }}
           >
