@@ -183,3 +183,26 @@
     @apply bg-background text-foreground font-sans;
   }
 }
+
+/* カンバンの盤面: 続きがあることが分かるように、細いスクロールバーを常に出す。
+   Chrome は scrollbar-width を指定すると ::-webkit-scrollbar を無視して、
+   macOS では送っている間しか出なくなるので、指定を分ける */
+.kanban-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.kanban-scroll::-webkit-scrollbar-thumb {
+  background: color-mix(in oklab, var(--muted-foreground) 40%, transparent);
+  border-radius: 4px;
+}
+@supports not selector(::-webkit-scrollbar) {
+  .kanban-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(
+        in oklab,
+        var(--muted-foreground) 40%,
+        transparent
+      )
+      transparent;
+  }
+}

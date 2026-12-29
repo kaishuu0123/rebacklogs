@@ -40,6 +40,9 @@ import TaskCard from './TaskCard';
 
 const queryClient = new QueryClient();
 
+// ステータスの列の最小の幅(px)。列がこれより細くなるときは横に送る
+const MIN_COLUMN_WIDTH = 220;
+
 interface Props {
   projectId: string;
   projectTitle: string;
@@ -355,18 +358,23 @@ function KanbanInner({
         onDragOver={handleDragOver}
         onDragEnd={handleDragEnd}
       >
-        <div className="overflow-x-auto px-4">
-          <div className="overflow-hidden rounded-md border">
+        <div className="px-4 pb-3">
+          {/* 盤面の中で縦横に送る。横のスクロールバーと見出しの行が、いつも画面内にある。
+              7.75rem はアプリのヘッダー、上のバー、下の余白の合計 */}
+          <div className="kanban-scroll max-h-[calc(100vh-7.75rem)] overflow-auto rounded-md border">
             <table
               className="w-full border-collapse text-sm"
-              style={{ tableLayout: 'fixed' }}
+              style={{
+                tableLayout: 'fixed',
+                minWidth: statuses.length * MIN_COLUMN_WIDTH,
+              }}
             >
               <thead>
-                <tr className="bg-muted/30">
+                <tr>
                   {statuses.map((status) => (
                     <th
                       key={status.id}
-                      className="border-b border-r px-3 py-2 text-left text-sm font-medium text-muted-foreground last:border-r-0"
+                      className="sticky top-0 z-10 bg-[color-mix(in_oklab,var(--muted)_30%,var(--background))] px-3 py-2 text-left text-sm font-medium text-muted-foreground shadow-[inset_-1px_-1px_0_var(--border)] last:shadow-[inset_0_-1px_0_var(--border)]"
                     >
                       {status.title}
                     </th>
@@ -520,12 +528,9 @@ function StoryRows({
       <tr>
         <td
           colSpan={statuses.length || 1}
-          className="border-b px-3 py-2"
-          style={
-            catColor
-              ? { borderLeft: `3px solid ${catColor}` }
-              : { borderLeft: '3px solid transparent' }
-          }
+          className="border-b py-2 pr-3 pl-[15px]"
+          // カテゴリ色の帯。border だと、固定した見出しの行の上に重なって描かれる
+          style={{ boxShadow: `inset 3px 0 0 ${catColor ?? 'transparent'}` }}
         >
           <div className="flex items-center gap-2">
             <TooltipProvider delayDuration={300}>
