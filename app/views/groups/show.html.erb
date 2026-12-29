@@ -3,9 +3,13 @@
 <% outline = 'h-9 cursor-pointer rounded-md border border-input bg-background px-4 font-medium hover:bg-accent' %>
 <% danger = 'h-9 cursor-pointer rounded-md border border-destructive px-4 font-medium text-destructive hover:bg-destructive/10' %>
 <% confirm_submit = "return confirm(#{t('groups.confirm').to_json})" %>
-<div class="mx-auto max-w-3xl space-y-4 px-4 py-8 text-sm">
+<% admin = params[:admin].present? && can?(:manage, :all) %>
+<% list_title, list_path = admin ? [t('application_settings.group_managements.index.title'), application_settings_group_managements_path] : [t('groups.title'), groups_path] %>
+<div class="<%= 'flex min-h-[calc(100vh-3.5rem)]' if admin %>">
+<%= render 'application_settings/common/sidebar' if admin %>
+<div class="<%= admin ? 'min-w-0 flex-1 p-6' : 'mx-auto px-4 py-8' %> w-full max-w-3xl space-y-4 text-sm">
   <nav class="flex items-center gap-2 text-muted-foreground">
-    <%= link_to t('groups.title'), groups_path, class: 'hover:text-foreground' %>
+    <%= link_to list_title, list_path, class: 'hover:text-foreground' %>
     <span class="text-muted-foreground/40">/</span>
     <span class="text-foreground"><%= @group.name %></span>
   </nav>
@@ -122,4 +126,5 @@
       </div>
     </dialog>
   <% end %>
+</div>
 </div>

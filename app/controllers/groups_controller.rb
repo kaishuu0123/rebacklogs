@@ -35,9 +35,9 @@ class GroupsController < ApplicationController
     authorize! :update, @group
 
     if @group.update(group_params)
-      redirect_to group_path(@group), notice: t('groups.updated'), status: :see_other
+      redirect_back_or_to group_path(@group), notice: t('groups.updated'), status: :see_other
     else
-      redirect_to group_path(@group), alert: @group.errors.full_messages.first, status: :see_other
+      redirect_back_or_to group_path(@group), alert: @group.errors.full_messages.first, status: :see_other
     end
   end
 
@@ -45,16 +45,16 @@ class GroupsController < ApplicationController
     authorize! :destroy, @group
 
     if @group.destroy
-      redirect_to groups_path, notice: t('groups.destroyed'), status: :see_other
+      redirect_to list_path, notice: t('groups.destroyed'), status: :see_other
     else
-      redirect_to group_path(@group), alert: @group.errors.full_messages.first, status: :see_other
+      redirect_back_or_to group_path(@group), alert: @group.errors.full_messages.first, status: :see_other
     end
   end
 
   def add_member
     authorize! :manage_members, @group
     user = User.find_by('lower(username) = ?', params[:username].to_s.strip.downcase)
-    return redirect_to group_path(@group), alert: t('groups.user_not_found'), status: :see_other unless user
+    return redirect_back_or_to group_path(@group), alert: t('groups.user_not_found'), status: :see_other unless user
 
     membership = @group.group_users.create(user: user)
     back_to_group(membership.persisted?, membership)
@@ -96,6 +96,12 @@ class GroupsController < ApplicationController
 
   private
 
+  # 管理画面から消したときは、管理画面の一覧へ戻る
+  def list_path
+    from_admin = request.referer.to_s.include?('/application_settings/')
+    from_admin && can?(:manage, :all) ? application_settings_group_managements_path : groups_path
+  end
+
   def set_group
     @group = Group.find(params[:id])
   end
@@ -108,11 +114,11 @@ class GroupsController < ApplicationController
     return unless @group.personal?
 
     authorize! :read, @group
-    redirect_to group_path(@group), alert: t('groups.personal_fixed'), status: :see_other
+    redirect_back_or_to group_path(@group), alert: t('groups.personal_fixed'), status: :see_other
   end
 
   def back_to_group(done, membership)
     flash_key = done ? { notice: t('groups.updated') } : { alert: membership.errors.full_messages.first }
-    redirect_to group_path(@group), **flash_key, status: :see_other
+    redirect_back_or_to group_path(@group), **flash_key, status: :see_other
   end
 end

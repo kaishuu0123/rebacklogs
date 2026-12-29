@@ -42,6 +42,7 @@ en:
     remove: Remove
     settings: Settings
   application_settings:
+    title: Application settings
     common:
       sidebar:
         general_settings: General Settings
@@ -56,23 +57,41 @@ en:
     group_managements:
       index:
         title: Group Managements
-        create_group: Create Group
-      new:
-        create: Create Group
-      show:
-        title: Group Managements
-        add_users_to_group: Add user(s) to the group
-        select_user: Select User...
-        add_user: Add
-        users: Users
+        show_personal: Show personal groups
+        group: Group
+        kind: Kind
+        members: Members
+        admins: Group administrators
+        projects: Projects
+        created_at: Created
+        people: "%{total}"
+        count: 'Groups: %{total}'
+        empty: No groups.
+        note: System administrators see every group. Everyone else sees only the groups they belong to (header menu → “Groups”).
     user_managements:
       index:
         title: User Managements
+        search: Search by name or email
+        user: User
+        role: Role
+        created_at: Registered
+        edit: Edit %{name}
+        delete: Delete %{name}
+        confirm_delete: Delete %{name}? This cannot be undone.
+        empty: No users found.
+        count: 'Users: %{total}'
       edit:
         title: User Managements
-        current_image: Current Image
+        choose_image: Choose image
+        remove_image: Remove image
         role: Role
+        cancel: Cancel
+        save: Save
   message:
+    user_updated: "The user was updated."
+    user_destroyed: "The user was deleted."
+    unknown_role: "Unknown role."
+    last_system_admin: "The last system administrator cannot be deleted or demoted."
     cannot_delete_sole_admin: "Cannot delete the only administrator. Appoint another or delete these first: %{names}"
     last_group_admin: The last group administrator cannot be removed or demoted.
     last_project_admin: The last project administrator cannot be removed or demoted.

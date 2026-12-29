@@ -108,9 +108,19 @@ class User < ApplicationRecord
   # 削除できない理由。削除できるときは nil
   def deletion_blocker
     return I18n.t('message.cannot_delete_user_with_comments') if comments.exists?
+    return I18n.t('message.last_system_admin') if last_system_admin?
 
     names = sole_admin_projects.map(&:title) + sole_admin_groups.map(&:name)
     I18n.t('message.cannot_delete_sole_admin', names: names.join(', ')) if names.any?
+  end
+
+  # 画面で選ぶ権限は 1 つ。管理者は system_member も一緒に持っていることがある
+  def system_role
+    has_role?(:system_admin) ? :system_admin : :system_member
+  end
+
+  def last_system_admin?
+    has_role?(:system_admin) && !User.with_role(:system_admin).where.not(id: id).exists?
   end
 
   # 自分のほかにプロジェクト管理者がいないプロジェクト

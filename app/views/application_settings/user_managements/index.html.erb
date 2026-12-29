@@ -1,36 +1,61 @@
 <div class="flex min-h-[calc(100vh-3.5rem)]">
   <%= render 'application_settings/common/sidebar' %>
 
-  <div class="flex-1 p-6 space-y-6">
-    <h1 class="text-2xl font-bold"><%= t('.title', default: 'User Managements') %></h1>
+  <div class="min-w-0 flex-1 p-6 space-y-4 text-sm">
+    <h1 class="text-2xl font-bold"><%= t('.title') %></h1>
 
-    <div class="rounded-xl border bg-card shadow-sm">
-      <ul class="divide-y">
-        <% @users.each do |user| %>
-          <li class="flex items-center gap-3 px-4 py-3">
-            <img src="<%= user.user_image_url %>" width="40" height="40" class="rounded shrink-0" />
-            <div class="flex-1 min-w-0">
-              <%= link_to user.username, edit_application_settings_user_management_path(user),
-                    class: 'text-sm font-medium hover:underline' %>
-            </div>
-            <div class="flex items-center gap-3">
-              <%= link_to edit_application_settings_user_management_path(user),
-                    class: 'text-muted-foreground hover:text-foreground' do %>
-                <i data-lucide="pencil" class="size-4"></i>
-              <% end %>
-              <%= link_to application_settings_user_management_path(user),
-                    class: 'text-destructive hover:text-destructive/80',
-                    data: { turbo_method: :delete, turbo_confirm: 'Are you sure?' } do %>
-                <i data-lucide="trash-2" class="size-4"></i>
-              <% end %>
-            </div>
-          </li>
-        <% end %>
-      </ul>
+    <%= form_with url: application_settings_user_managements_path, method: :get, local: true, class: 'max-w-sm' do %>
+      <input type="search" name="q" value="<%= @query %>" aria-label="<%= t('.search') %>" placeholder="<%= t('.search') %>"
+             class="h-9 w-full rounded-md border border-input bg-background px-3" />
+    <% end %>
+
+    <div class="overflow-x-auto rounded-md border bg-card shadow-card">
+      <table class="w-full">
+        <thead class="border-b text-left text-xs text-muted-foreground">
+          <tr>
+            <th class="px-4 py-2 font-medium"><%= t('.user') %></th>
+            <th class="px-4 py-2 font-medium"><%= t('activerecord.attributes.user.email') %></th>
+            <th class="px-4 py-2 font-medium"><%= t('.role') %></th>
+            <th class="px-4 py-2 font-medium"><%= t('.created_at') %></th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody class="divide-y">
+          <% @users.each do |user| %>
+            <tr>
+              <td class="px-4 py-2">
+                <div class="flex items-center gap-2">
+                  <img src="<%= user.user_image_url %>" width="28" height="28" class="shrink-0 rounded" alt="" />
+                  <%= link_to user.username, edit_application_settings_user_management_path(user), class: 'font-medium hover:underline' %>
+                </div>
+              </td>
+              <td class="px-4 py-2 text-muted-foreground"><%= user.email %></td>
+              <td class="whitespace-nowrap px-4 py-2"><%= t("role.name.#{user.system_role}") %></td>
+              <td class="whitespace-nowrap px-4 py-2 tabular-nums text-muted-foreground"><%= user.created_at.to_date.iso8601 %></td>
+              <td class="px-4 py-2">
+                <div class="flex items-center justify-end gap-3">
+                  <%= link_to edit_application_settings_user_management_path(user), class: 'text-muted-foreground hover:text-foreground',
+                        aria: { label: t('.edit', name: user.username) } do %>
+                    <i data-lucide="pencil" class="size-4"></i>
+                  <% end %>
+                  <%= button_to application_settings_user_management_path(user), method: :delete,
+                        form: { class: 'flex', onsubmit: "return confirm(#{t('.confirm_delete', name: user.username).to_json})" },
+                        class: 'cursor-pointer text-destructive hover:text-destructive/80',
+                        aria: { label: t('.delete', name: user.username) } do %>
+                    <i data-lucide="trash-2" class="size-4"></i>
+                  <% end %>
+                </div>
+              </td>
+            </tr>
+          <% end %>
+          <% if @users.empty? %>
+            <tr><td colspan="5" class="px-4 py-3 text-muted-foreground"><%= t('.empty') %></td></tr>
+          <% end %>
+        </tbody>
+      </table>
     </div>
 
-    <div class="flex justify-center">
-      <%= paginate @users %>
-    </div>
+    <p class="text-xs text-muted-foreground"><%= t('.count', total: @users.total_count) %></p>
+    <div class="flex justify-center"><%= paginate @users %></div>
   </div>
 </div>

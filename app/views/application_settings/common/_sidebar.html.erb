@@ -1,25 +1,18 @@
-<nav class="w-56 shrink-0 border-r bg-sidebar p-4">
+<% items = [
+     ['settings', t('.general_settings'), application_settings_path, controller_name == 'dashboard'],
+     ['users', t('.group_managements'), application_settings_group_managements_path, controller_name.in?(%w[group_managements groups])],
+     ['user', t('.user_managements'), application_settings_user_managements_path, controller_name == 'user_managements']
+   ] %>
+<nav class="w-56 shrink-0 border-r bg-sidebar p-4" aria-label="<%= t('application_settings.title') %>">
   <ul class="space-y-1">
-    <li>
-      <%= link_to application_settings_path,
-            class: "flex items-center gap-2 rounded-md px-3 py-2 text-sm #{current_page?(application_settings_path) ? 'bg-sidebar-accent text-sidebar-accent-foreground font-medium' : 'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground'}" do %>
-        <i data-lucide="settings" class="size-4 shrink-0"></i>
-        <%= t('.general_settings', default: 'General Settings') %>
-      <% end %>
-    </li>
-    <li>
-      <%= link_to application_settings_group_managements_path,
-            class: "flex items-center gap-2 rounded-md px-3 py-2 text-sm #{current_page?(application_settings_group_managements_path) ? 'bg-sidebar-accent text-sidebar-accent-foreground font-medium' : 'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground'}" do %>
-        <i data-lucide="users" class="size-4 shrink-0"></i>
-        <%= t('.group_managements', default: 'Group Managements') %>
-      <% end %>
-    </li>
-    <li>
-      <%= link_to application_settings_user_managements_path,
-            class: "flex items-center gap-2 rounded-md px-3 py-2 text-sm #{current_page?(application_settings_user_managements_path) ? 'bg-sidebar-accent text-sidebar-accent-foreground font-medium' : 'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground'}" do %>
-        <i data-lucide="user" class="size-4 shrink-0"></i>
-        <%= t('.user_managements', default: 'User Managements') %>
-      <% end %>
-    </li>
+    <% items.each do |icon, label, path, current| %>
+      <li>
+        <%= link_to path, aria: { current: (current ? 'page' : nil) },
+              class: "flex items-center gap-2 rounded-md px-3 py-2 text-sm #{current ? 'bg-sidebar-accent text-sidebar-accent-foreground font-medium' : 'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground'}" do %>
+          <i data-lucide="<%= icon %>" class="size-4 shrink-0"></i>
+          <%= label %>
+        <% end %>
+      </li>
+    <% end %>
   </ul>
 </nav>

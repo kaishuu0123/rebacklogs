@@ -1,65 +1,66 @@
+<% field = 'h-10 w-full rounded-md border border-input bg-background px-3' %>
+<% outline = 'h-9 cursor-pointer inline-flex items-center rounded-md border border-input bg-background px-4 font-medium hover:bg-accent' %>
+<% name = @user.username_in_database %>
 <div class="flex min-h-[calc(100vh-3.5rem)]">
   <%= render 'application_settings/common/sidebar' %>
 
-  <div class="flex-1 p-6 space-y-6">
-    <h1 class="text-2xl font-bold"><%= t('.title', default: 'User Managements') %>: <%= @user.username %></h1>
+  <div class="min-w-0 flex-1 p-6 space-y-4 text-sm">
+    <nav class="flex items-center gap-2 text-muted-foreground">
+      <%= link_to t('.title'), application_settings_user_managements_path, class: 'hover:text-foreground' %>
+      <span class="text-muted-foreground/40">/</span>
+      <span class="text-foreground"><%= name %></span>
+    </nav>
+    <h1 class="text-2xl font-bold"><%= name %></h1>
 
-    <div class="rounded-xl border bg-card shadow-sm p-6 space-y-4">
-      <%= form_with model: @user, url: application_settings_user_management_path, method: :patch, local: true do |f| %>
+    <%= form_with model: @user, url: application_settings_user_management_path(@user), method: :patch, local: true,
+          class: 'max-w-2xl space-y-5 rounded-md border bg-card p-6 shadow-card' do |f| %>
+      <div class="flex items-center gap-4">
+        <img src="<%= @user.user_image_url %>" width="72" height="72" class="shrink-0 rounded" alt="" />
         <div class="space-y-2">
-          <%= f.label :username, class: 'text-sm font-medium' %>
-          <%= f.text_field :username,
-                class: 'h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring' %>
-        </div>
-
-        <div class="space-y-2">
-          <%= f.label :email, class: 'text-sm font-medium' %>
-          <%= f.email_field :email,
-                class: 'h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring' %>
-        </div>
-
-        <div class="flex items-start gap-4">
-          <div class="shrink-0">
-            <p class="text-sm font-medium mb-2"><%= t('.current_image', default: 'Current Image') %></p>
-            <img src="<%= @user.user_image_url %>" width="72" height="72" class="rounded" />
-          </div>
-          <div class="flex-1 space-y-2">
-            <%= f.label :image, class: 'text-sm font-medium' %>
-            <%= f.file_field :image,
-                  class: 'w-full text-sm text-muted-foreground file:mr-3 file:h-9 file:cursor-pointer file:rounded-md file:border file:border-input file:bg-background file:px-3 file:text-sm file:font-medium' %>
-            <% if @user.image.present? %>
-              <%= link_to t('actions.remove', default: 'Remove'),
-                    application_settings_user_managements_destroy_image_path(@user),
-                    data: { turbo_method: :delete },
-                    class: 'text-sm text-destructive hover:underline' %>
-            <% end %>
-          </div>
-        </div>
-
-        <%= f.submit nil,
-              class: 'h-9 cursor-pointer rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90' %>
-      <% end %>
-    </div>
-
-    <div class="rounded-xl border bg-card shadow-sm p-6 space-y-4">
-      <h2 class="text-base font-semibold"><%= t('.role', default: 'Role') %></h2>
-      <%= form_with model: @user, url: application_settings_user_managements_update_role_path(@user), local: true do |f| %>
-        <div class="space-y-3">
-          <% Role::ALL_ROLES.each do |role| %>
-            <label class="flex items-start gap-3 cursor-pointer">
-              <input type="radio" name="user[role]" value="<%= role %>"
-                     class="mt-0.5 h-4 w-4"
-                     <%= @user.has_role?(role.to_sym) ? 'checked' : '' %>>
-              <div>
-                <div class="text-sm font-medium"><%= t("role.name.#{role}") %></div>
-                <div class="text-xs text-muted-foreground"><%= t("role.description.#{role}") %></div>
-              </div>
+          <p class="font-medium"><%= t('activerecord.attributes.user.image') %></p>
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="<%= outline %> focus-within:ring-2 focus-within:ring-ring">
+              <%= t('.choose_image') %>
+              <%= f.file_field :image, accept: 'image/*', class: 'sr-only',
+                    onchange: "document.getElementById('image-name').textContent = this.files[0]?.name ?? ''" %>
             </label>
-          <% end %>
+            <% if @user.image.attached? && @user.image.persisted? %>
+              <button type="submit" form="remove-image" class="<%= outline %> text-destructive"><%= t('.remove_image') %></button>
+            <% end %>
+            <span id="image-name" class="text-muted-foreground"></span>
+          </div>
         </div>
-        <%= f.submit nil,
-              class: 'mt-2 h-9 cursor-pointer rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90' %>
-      <% end %>
-    </div>
+      </div>
+
+      <div class="space-y-2">
+        <%= f.label :username, class: 'block font-medium' %>
+        <%= f.text_field :username, required: true, class: field %>
+      </div>
+
+      <div class="space-y-2">
+        <%= f.label :email, class: 'block font-medium' %>
+        <%= f.email_field :email, required: true, class: field %>
+      </div>
+
+      <fieldset class="space-y-3">
+        <legend class="mb-2 font-medium"><%= t('.role') %></legend>
+        <% Role::ALL_ROLES.each do |role| %>
+          <label class="flex cursor-pointer items-start gap-3">
+            <input type="radio" name="user[role]" value="<%= role %>" class="mt-0.5 size-4 shrink-0" <%= 'checked' if @user.system_role == role %>>
+            <span>
+              <span class="block font-medium"><%= t("role.name.#{role}") %></span>
+              <span class="block text-xs text-muted-foreground"><%= t("role.description.#{role}") %></span>
+            </span>
+          </label>
+        <% end %>
+      </fieldset>
+
+      <div class="flex justify-end gap-2">
+        <%= link_to t('.cancel'), application_settings_user_managements_path, class: outline %>
+        <%= f.submit t('.save'), class: 'h-9 cursor-pointer rounded-md bg-primary px-4 font-medium text-primary-foreground hover:bg-primary/90' %>
+      </div>
+    <% end %>
+
+    <%= form_with url: application_settings_user_managements_destroy_image_path(@user), method: :delete, local: true, id: 'remove-image' do %><% end %>
   </div>
 </div>

@@ -67,15 +67,13 @@ Rails.application.routes.draw do
     get '/', to: 'dashboard#index'
     post '/', to: 'dashboard#update'
 
-    patch 'group_managements/:id/add_user', to: 'group_managements#add_user', as: 'group_managements_add_user'
-    delete 'group_managements/:id/remove_user/:user_id', to: 'group_managements#remove_user',
-                                                         as: 'group_managements_remove_user'
-    resources :group_managements
+    resources :group_managements, only: :index
+    # 詳細と操作は、利用者向けのグループ画面をそのまま使う
+    get 'group_managements/:id', to: '/groups#show', as: 'group_management', defaults: { admin: '1' }
 
-    patch 'user_managements/:id/update_role', to: 'user_managements#update_role', as: 'user_managements_update_role'
     delete 'user_managements/:id/destroy_image', to: 'user_managements#destroy_image',
                                                  as: 'user_managements_destroy_image'
-    resources :user_managements
+    resources :user_managements, only: [:index, :edit, :update, :destroy]
   end
 
   get '/installer', to: 'installer#index', as: 'installer'

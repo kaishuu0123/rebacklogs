@@ -1,76 +1,65 @@
 class ApplicationSettings::UserManagementsController < ApplicationController
   authorize_resource class: false
-  before_action :set_user, only: [
-    :update, :edit, :destroy,
-    :update_role, :destroy_image
-  ]
+  before_action :set_user, only: [:edit, :update, :destroy, :destroy_image]
 
   USER_PER_PAGE = 25
 
   def index
-    @users = User.page(params[:page]).per(USER_PER_PAGE)
+    @query = params[:q].to_s.strip
+    users = User.includes(:roles, image_attachment: :blob).order(:created_at, :id)
+    if @query.present?
+      like = "%#{User.sanitize_sql_like(@query)}%"
+      users = users.where('users.username ILIKE :like OR users.email ILIKE :like', like: like)
+    end
+    @users = users.page(params[:page]).per(USER_PER_PAGE)
   end
 
   def edit
   end
 
+  # プロフィールと権限をまとめて保存する
   def update
-    respond_to do |format|
-      if @user.update(user_params)
-        format.html { redirect_to edit_application_settings_user_management_path(@user), notice: 'User was successfully created.' }
-        format.json { render :show, status: :ok, location: @user }
-      else
-        format.html { render :edit }
-        format.json { render json: @user.errors, status: :unprocessable_entity }
-      end
+    attributes = user_params
+    role = attributes.delete(:role)
+    attributes.delete(:image) if attributes[:image].blank?
+
+    error = role_error(role)
+    if error.nil? && User.transaction { @user.update(attributes) && change_role(role) }
+      redirect_to edit_application_settings_user_management_path(@user), notice: t('message.user_updated'), status: :see_other
+    else
+      flash.now[:alert] = error || @user.errors.full_messages.first
+      render :edit, status: :unprocessable_content
     end
   end
 
   def destroy
-    destroyed = @user.destroy
-
-    respond_to do |format|
-      if destroyed
-        format.html { redirect_to application_settings_user_managements_path, notice: 'User was successfully destroyed.', status: :see_other }
-        format.json { render :show, status: :ok, location: @user }
-      else
-        message = @user.errors.full_messages.first
-        format.html { redirect_to application_settings_user_managements_path, alert: message, status: :see_other }
-        format.json { render json: { error: message }, status: :unprocessable_content }
-      end
-    end
-  end
-
-  def update_role
-    role = user_params[:role].to_s
-
-    unless Role::ALL_ROLES.map(&:to_s).include?(role)
-      respond_to do |format|
-        format.html { redirect_to edit_application_settings_user_management_path(@user), alert: 'Role not Found' }
-        format.json { render json: { error: 'Role not Found' }, status: :unprocessable_content }
-      end
-      return
-    end
-
-    # remove all role
-    roles = @user.roles.map(&:name)
-    roles.each { |role_name| @user.remove_role(role_name) }
-
-    @user.add_role(role)
-
-    respond_to do |format|
-      format.html { redirect_to edit_application_settings_user_management_path(@user), notice: 'User was successfully updated.' }
-      format.json { render :show, status: :ok, location: @user }
-    end
+    flash_key = @user.destroy ? { notice: t('message.user_destroyed') } : { alert: @user.errors.full_messages.first }
+    redirect_to application_settings_user_managements_path, **flash_key, status: :see_other
   end
 
   def destroy_image
     @user.image.purge
 
-    redirect_to edit_application_settings_user_management_path(@user), notice: 'User was successfully updated.'
+    redirect_to edit_application_settings_user_management_path(@user), notice: t('message.user_updated'), status: :see_other
   end
 
   private
+
+  def role_error(role)
+    return if role.nil?
+    return t('message.unknown_role') unless Role::ALL_ROLES.map(&:to_s).include?(role)
+
+    t('message.last_system_admin') if role != 'system_admin' && @user.last_system_admin?
+  end
+
+  def change_role(role)
+    return true if role.nil? || @user.system_role.to_s == role
+
+    @user.roles.map(&:name).each { |name| @user.remove_role(name) }
+    @user.add_role(role)
+    true
+  end
+
   def user_params
     params.require(:user).permit(:username, :email, :image, :role)
   end

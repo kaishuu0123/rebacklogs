@@ -70,7 +70,7 @@ RSpec.describe 'ユーザーの削除と役割の変更', type: :request do
     before { sign_in admin }
 
     def update_role(role)
-      patch application_settings_user_managements_update_role_path(user), params: { user: { role: role } }
+      patch application_settings_user_management_path(user), params: { user: { role: role } }
     end
 
     it '成功の通知を出す' do
@@ -86,7 +86,7 @@ RSpec.describe 'ユーザーの削除と役割の変更', type: :request do
 
       update_role('owner')
 
-      expect(flash[:alert]).to eq('Role not Found')
+      expect(flash[:alert]).to eq(I18n.t('message.unknown_role', locale: :en))
       expect(flash[:notice]).to be_nil
       expect(user.reload.roles.map(&:name)).to eq(before)
     end
