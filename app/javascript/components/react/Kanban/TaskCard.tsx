@@ -2,6 +2,7 @@ import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { CircleUser, GripVertical, Pencil } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useIsSelectedTicket } from '../shared/selectedTicket';
 import type { Task, User } from '../shared/types';
 
 interface Props {
@@ -18,6 +19,7 @@ export default function TaskCard({
   onOpenModalAsEdit,
 }: Props) {
   const { t } = useTranslation();
+  const isSelected = useIsSelectedTicket(task.id);
   const {
     attributes,
     listeners,
@@ -56,7 +58,8 @@ export default function TaskCard({
       style={style}
       {...attributes}
       {...listeners}
-      className="group/card mb-2 cursor-grab rounded border bg-card shadow-md overflow-hidden"
+      className={`group/card mb-2 cursor-grab rounded border bg-card shadow-md overflow-hidden${isSelected ? ' ring-2 ring-primary' : ''}`}
+      aria-current={isSelected || undefined}
     >
       <div className="px-2.5 py-2">
         {/* Row 1: handle + ticket number + pencil */}

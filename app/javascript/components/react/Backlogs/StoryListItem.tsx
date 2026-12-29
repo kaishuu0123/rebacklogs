@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import api from '~/lib/api';
 import { idealTextColor } from '../shared/colorUtils';
+import { useIsSelectedTicket } from '../shared/selectedTicket';
 import type { Story } from '../shared/types';
 
 interface Props {
@@ -66,6 +67,7 @@ export default function StoryListItem({
     onError: () => toast.error(t('message.failedToUpdateStory')),
   });
 
+  const isSelected = useIsSelectedTicket(story.id);
   const catColor = story.project_ticket_category?.color ?? '#ffffff';
   const textStyle = { color: idealTextColor(catColor) };
   const bgStyle = { backgroundColor: catColor };
@@ -101,7 +103,8 @@ export default function StoryListItem({
     <li
       ref={setNodeRef}
       style={{ ...style, ...bgStyle }}
-      className={`list-none border-b px-2 py-1.5 text-sm${!isEdit ? ' cursor-grab active:cursor-grabbing' : ''}`}
+      className={`list-none border-b px-2 py-1.5 text-sm${!isEdit ? ' cursor-grab active:cursor-grabbing' : ''}${isSelected ? ' ring-2 ring-inset ring-primary' : ''}`}
+      aria-current={isSelected || undefined}
       {...attributes}
       {...(!isEdit ? listeners : undefined)}
     >

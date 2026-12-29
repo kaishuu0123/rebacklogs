@@ -1,0 +1,156 @@
+import { useQueryClient } from '@tanstack/react-query';
+import { X } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import TicketModal from './TicketModal';
+import TicketDetail from './ticket/TicketDetail';
+import type { OpenTicket } from './useOpenTicket';
+
+interface Props {
+  ticket: OpenTicket;
+  onClose: () => void;
+  onOpenTicket: (ticket: OpenTicket) => void;
+  projectId: string;
+  dirtyRef: { current: boolean };
+  // 増えるたびに編集の状態にする（カードの鉛筆）
+  editRequest?: number;
+  onSuccess?: () => void;
+}
+
+export default function TicketPanel({
+  ticket,
+  onClose,
+  onOpenTicket,
+  projectId,
+  dirtyRef,
+  editRequest = 0,
+  onSuccess,
+}: Props) {
+  const { t } = useTranslation();
+  const queryClient = useQueryClient();
+  const panelRef = useRef<HTMLElement>(null);
+  const openerRef = useRef<HTMLElement | null>(null);
+  const [newTaskStoryId, setNewTaskStoryId] = useState<number | null>(null);
+
+  const handleDirtyChange = useCallback(
+    (dirty: boolean) => {
+      dirtyRef.current = dirty;
+    },
+    [dirtyRef],
+  );
+
+  const closeWithConfirm = useCallback(() => {
+    if (dirtyRef.current && !window.confirm(t('message.confirmDiscardChanges')))
+      return;
+    onClose();
+  }, [dirtyRef, onClose, t]);
+
+  // 開いたらパネルにフォーカスを移し、開いた元を覚えておく
+  // biome-ignore lint/correctness/useExhaustiveDependencies: チケットが替わるたびに移す
+  useEffect(() => {
+    const active = document.activeElement as HTMLElement | null;
+    if (active && !panelRef.current?.contains(active)) {
+      openerRef.current = active;
+      panelRef.current?.focus({ preventScroll: true });
+    }
+  }, [ticket.id]);
+
+  // 閉じたら、開いた元に戻す
+  useEffect(() => {
+    const panel = panelRef.current;
+    return () => {
+      const active = document.activeElement;
+      if (active === document.body || panel?.contains(active)) {
+        openerRef.current?.focus({ preventScroll: true });
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      // メニューやポップオーバーを閉じる Esc は、そちらに任せる
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
+      if (document.querySelector('[role="dialog"][data-state="open"]')) return;
+      const active = document.activeElement;
+      if (active === document.body || panelRef.current?.contains(active)) {
+        closeWithConfirm();
+      }
+    };
+    // モーダルと違って画面のほかの場所を操作できるので、移動する前にも確かめる
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (dirtyRef.current) e.preventDefault();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    window.addEventListener('beforeunload', onBeforeUnload);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('beforeunload', onBeforeUnload);
+    };
+  }, [closeWithConfirm, dirtyRef]);
+
+  // ページの見出しが流れた分だけ伸ばし、いつも画面の下端まで届くようにする
+  useEffect(() => {
+    const fit = () => {
+      const panel = panelRef.current;
+      if (!panel) return;
+      const top = Math.max(0, panel.getBoundingClientRect().top);
+      panel.style.height = `${window.innerHeight - top}px`;
+    };
+    fit();
+    window.addEventListener('scroll', fit, { passive: true });
+    window.addEventListener('resize', fit);
+    return () => {
+      window.removeEventListener('scroll', fit);
+      window.removeEventListener('resize', fit);
+    };
+  }, []);
+
+  const typeLabel =
+    ticket.type === 'stories' ? t('title.story') : t('title.task');
+
+  return (
+    <aside
+      ref={panelRef}
+      tabIndex={-1}
+      aria-label={`${typeLabel} ${ticket.number}`}
+      className="sticky top-0 w-[460px] shrink-0 overflow-y-auto border-l bg-background text-sm focus:outline-none"
+    >
+      <TicketDetail
+        key={`${ticket.type}-${ticket.id}`}
+        projectId={projectId}
+        ticketType={ticket.type}
+        ticketId={ticket.id}
+        ticketNumber={ticket.number}
+        editRequest={editRequest}
+        onClose={onClose}
+        onSuccess={onSuccess}
+        onDirtyChange={handleDirtyChange}
+        onOpenTicket={onOpenTicket}
+        onNewTask={setNewTaskStoryId}
+        closeButton={
+          <button
+            type="button"
+            onClick={closeWithConfirm}
+            aria-label={t('action.close')}
+            className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-sm opacity-70 hover:opacity-100"
+          >
+            <X size={16} />
+          </button>
+        }
+      />
+      <TicketModal
+        open={newTaskStoryId !== null}
+        onClose={() => setNewTaskStoryId(null)}
+        projectId={projectId}
+        ticketType="tasks"
+        storyId={newTaskStoryId}
+        onSuccess={() => {
+          queryClient.invalidateQueries({
+            queryKey: ['stories', ticket.id, projectId],
+          });
+          onSuccess?.();
+        }}
+      />
+    </aside>
+  );
+}

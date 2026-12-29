@@ -21,7 +21,9 @@ import { Toaster, toast } from 'sonner';
 import { useProjectChannel } from '~/hooks/useProjectChannel';
 import api from '~/lib/api';
 import SyncIndicator from '../shared/SyncIndicator';
+import { SelectedTicketContext } from '../shared/selectedTicket';
 import TicketModal from '../shared/TicketModal';
+import TicketPanel from '../shared/TicketPanel';
 import type { BacklogsData, Story } from '../shared/types';
 import { type OpenTicket, useOpenTicket } from '../shared/useOpenTicket';
 import BacklogsCard from './BacklogsCard';
@@ -193,161 +195,178 @@ function BacklogsInner({
   const activeStory = localStories.find((s) => s.id === activeId);
 
   return (
-    <div className="w-full text-sm">
-      {/* Top bar */}
-      <div className="sticky top-0 z-10 flex items-center gap-3 bg-background px-4 py-3">
-        <div className="flex min-w-0 items-center gap-1.5 text-sm">
-          <span className="shrink-0 text-muted-foreground">{projectTitle}</span>
-          <span className="text-muted-foreground/40">/</span>
-          <h1 className="truncate font-semibold">
-            {t('title.masterBacklogs')}
-          </h1>
-          {isPublic && (
-            <span className="ml-1 shrink-0 rounded-full bg-blue-100 px-1.5 py-0.5 text-xs text-blue-800">
-              {t('title.is_public')}
-            </span>
-          )}
-        </div>
-        <div className="ml-auto flex shrink-0 items-center gap-3">
-          <SyncIndicator
-            lastReceivedAt={lastReceivedAt}
-            connectionStatus={connectionStatus}
-          />
-          <input
-            type="text"
-            value={searchKeyword}
-            onChange={(e) => setSearchKeyword(e.target.value)}
-            placeholder={t('title.search')}
-            className="h-8 rounded-md border border-border bg-background px-3 placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-          />
-          <div className="flex rounded-md border border-input">
-            {(['DEFAULT', 'HORIZONTAL'] as Layout[]).map((l) => (
-              <button
-                key={l}
-                type="button"
-                onClick={() => setLayout(l)}
-                className={`px-3 py-1 text-xs ${
-                  layout === l
-                    ? 'bg-primary text-primary-foreground'
-                    : 'bg-background text-foreground hover:bg-accent'
-                } first:rounded-l-md last:rounded-r-md`}
-              >
-                {l === 'DEFAULT' ? t('title.default') : t('title.horizontal')}
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
-      <div className="space-y-4 px-4">
-        <DndContext
-          sensors={sensors}
-          onDragStart={(e) => {
-            setActiveId(Number(e.active.id));
-            setDragWidth(e.active.rect.current.initial?.width ?? null);
-          }}
-          onDragOver={handleDragOver}
-          onDragEnd={handleDragEnd}
-        >
-          {layout === 'HORIZONTAL' ? (
-            <div className="flex gap-6 overflow-x-auto pb-4">
-              <div className="min-w-[380px]">
-                <BacklogsCard
-                  stories={localBacklogStories}
-                  projectId={projectId}
-                  searchKeyword={searchKeyword}
-                  onOpenStoryModal={openStoryModal}
-                  onNewStory={() => openNewStory(null)}
-                  activeId={activeId}
-                />
-              </div>
-              {sprints.map((sprint) => (
-                <div key={sprint.id} className="min-w-[380px]">
-                  <SprintCard
-                    sprint={{
-                      ...sprint,
-                      stories: localSprintsStories(sprint.id),
-                    }}
-                    projectId={projectId}
-                    searchKeyword={searchKeyword}
-                    onOpenStoryModal={openStoryModal}
-                    activeId={activeId}
-                  />
-                </div>
-              ))}
-              {sprints.length === 0 && (
-                <div className="inline-flex items-center gap-1 min-w-[380px] justify-center rounded-md border border-dashed bg-muted/20 p-6 text-muted-foreground">
-                  <Info size={16} /> {t('message.sprintDoesNotExists')}
-                </div>
+    <SelectedTicketContext.Provider value={ticket?.id ?? null}>
+      <div className="flex items-start">
+        <div className="min-w-0 flex-1 text-sm">
+          {/* Top bar */}
+          <div className="sticky top-0 z-10 flex flex-wrap items-center gap-3 bg-background px-4 py-3">
+            <div className="flex min-w-0 items-center gap-1.5 text-sm">
+              <span className="shrink-0 text-muted-foreground">
+                {projectTitle}
+              </span>
+              <span className="text-muted-foreground/40">/</span>
+              <h1 className="truncate font-semibold">
+                {t('title.masterBacklogs')}
+              </h1>
+              {isPublic && (
+                <span className="ml-1 shrink-0 rounded-full bg-blue-100 px-1.5 py-0.5 text-xs text-blue-800">
+                  {t('title.is_public')}
+                </span>
               )}
             </div>
-          ) : (
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-4">
-                {sprints.length > 0 ? (
-                  sprints.map((sprint) => (
-                    <SprintCard
-                      key={sprint.id}
-                      sprint={{
-                        ...sprint,
-                        stories: localSprintsStories(sprint.id),
-                      }}
+            <div className="ml-auto flex flex-wrap items-center justify-end gap-3">
+              <SyncIndicator
+                lastReceivedAt={lastReceivedAt}
+                connectionStatus={connectionStatus}
+              />
+              <input
+                type="text"
+                value={searchKeyword}
+                onChange={(e) => setSearchKeyword(e.target.value)}
+                placeholder={t('title.search')}
+                className="h-8 rounded-md border border-border bg-background px-3 placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+              />
+              <div className="flex rounded-md border border-input">
+                {(['DEFAULT', 'HORIZONTAL'] as Layout[]).map((l) => (
+                  <button
+                    key={l}
+                    type="button"
+                    onClick={() => setLayout(l)}
+                    className={`px-3 py-1 text-xs ${
+                      layout === l
+                        ? 'bg-primary text-primary-foreground'
+                        : 'bg-background text-foreground hover:bg-accent'
+                    } first:rounded-l-md last:rounded-r-md`}
+                  >
+                    {l === 'DEFAULT'
+                      ? t('title.default')
+                      : t('title.horizontal')}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+          <div className="space-y-4 px-4">
+            <DndContext
+              sensors={sensors}
+              onDragStart={(e) => {
+                setActiveId(Number(e.active.id));
+                setDragWidth(e.active.rect.current.initial?.width ?? null);
+              }}
+              onDragOver={handleDragOver}
+              onDragEnd={handleDragEnd}
+            >
+              {layout === 'HORIZONTAL' ? (
+                <div className="flex gap-6 overflow-x-auto pb-4">
+                  <div className="min-w-[380px]">
+                    <BacklogsCard
+                      stories={localBacklogStories}
                       projectId={projectId}
                       searchKeyword={searchKeyword}
                       onOpenStoryModal={openStoryModal}
+                      onNewStory={() => openNewStory(null)}
                       activeId={activeId}
                     />
-                  ))
-                ) : (
-                  <div className="inline-flex items-center gap-1 rounded-md border border-dashed bg-muted/20 p-6 text-xs text-muted-foreground">
-                    <Info size={16} /> {t('message.sprintDoesNotExists')}
+                  </div>
+                  {sprints.map((sprint) => (
+                    <div key={sprint.id} className="min-w-[380px]">
+                      <SprintCard
+                        sprint={{
+                          ...sprint,
+                          stories: localSprintsStories(sprint.id),
+                        }}
+                        projectId={projectId}
+                        searchKeyword={searchKeyword}
+                        onOpenStoryModal={openStoryModal}
+                        activeId={activeId}
+                      />
+                    </div>
+                  ))}
+                  {sprints.length === 0 && (
+                    <div className="inline-flex items-center gap-1 min-w-[380px] justify-center rounded-md border border-dashed bg-muted/20 p-6 text-muted-foreground">
+                      <Info size={16} /> {t('message.sprintDoesNotExists')}
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="@container">
+                  <div className="grid grid-cols-1 items-start gap-4 @[35rem]:grid-cols-2">
+                    <div className="space-y-4">
+                      {sprints.length > 0 ? (
+                        sprints.map((sprint) => (
+                          <SprintCard
+                            key={sprint.id}
+                            sprint={{
+                              ...sprint,
+                              stories: localSprintsStories(sprint.id),
+                            }}
+                            projectId={projectId}
+                            searchKeyword={searchKeyword}
+                            onOpenStoryModal={openStoryModal}
+                            activeId={activeId}
+                          />
+                        ))
+                      ) : (
+                        <div className="inline-flex items-center gap-1 rounded-md border border-dashed bg-muted/20 p-6 text-xs text-muted-foreground">
+                          <Info size={16} /> {t('message.sprintDoesNotExists')}
+                        </div>
+                      )}
+                    </div>
+                    <div>
+                      <BacklogsCard
+                        stories={localBacklogStories}
+                        projectId={projectId}
+                        searchKeyword={searchKeyword}
+                        onOpenStoryModal={openStoryModal}
+                        onNewStory={() => openNewStory(null)}
+                        activeId={activeId}
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              <DragOverlay dropAnimation={null}>
+                {activeStory && (
+                  <div
+                    style={{ width: dragWidth ?? undefined }}
+                    className="flex items-center gap-2 rounded-md border-2 border-primary bg-white px-2 py-1.5 shadow-lg opacity-90 cursor-grabbing overflow-hidden"
+                  >
+                    <span className="shrink-0 rounded border border-border bg-background px-1 py-0.5 font-mono text-xs text-foreground">
+                      {activeStory.ticket_number_with_ticket_prefix}
+                    </span>
+                    <span className="font-medium text-gray-900 truncate">
+                      {activeStory.title}
+                    </span>
                   </div>
                 )}
-              </div>
-              <div>
-                <BacklogsCard
-                  stories={localBacklogStories}
-                  projectId={projectId}
-                  searchKeyword={searchKeyword}
-                  onOpenStoryModal={openStoryModal}
-                  onNewStory={() => openNewStory(null)}
-                  activeId={activeId}
-                />
-              </div>
-            </div>
-          )}
+              </DragOverlay>
+            </DndContext>
 
-          <DragOverlay dropAnimation={null}>
-            {activeStory && (
-              <div
-                style={{ width: dragWidth ?? undefined }}
-                className="flex items-center gap-2 rounded-md border-2 border-primary bg-white px-2 py-1.5 shadow-lg opacity-90 cursor-grabbing overflow-hidden"
-              >
-                <span className="shrink-0 rounded border border-border bg-background px-1 py-0.5 font-mono text-xs text-foreground">
-                  {activeStory.ticket_number_with_ticket_prefix}
-                </span>
-                <span className="font-medium text-gray-900 truncate">
-                  {activeStory.title}
-                </span>
-              </div>
-            )}
-          </DragOverlay>
-        </DndContext>
-
-        <TicketModal
-          open={newStoryOpen || ticket !== null}
-          onClose={() => {
-            if (newStoryOpen) setNewStoryOpen(false);
-            else closeTicket();
-          }}
-          dirtyRef={dirtyRef}
-          projectId={projectId}
-          ticketType={ticket?.type ?? 'stories'}
-          ticketId={ticket?.id ?? null}
-          onSuccess={() =>
-            qc.invalidateQueries({ queryKey: ['sprints', projectId] })
-          }
-        />
+            <TicketModal
+              open={newStoryOpen}
+              onClose={() => setNewStoryOpen(false)}
+              projectId={projectId}
+              ticketType="stories"
+              onSuccess={() =>
+                qc.invalidateQueries({ queryKey: ['sprints', projectId] })
+              }
+            />
+          </div>
+        </div>
+        {ticket && (
+          <TicketPanel
+            ticket={ticket}
+            onClose={closeTicket}
+            onOpenTicket={openTicket}
+            projectId={projectId}
+            dirtyRef={dirtyRef}
+            onSuccess={() =>
+              qc.invalidateQueries({ queryKey: ['sprints', projectId] })
+            }
+          />
+        )}
       </div>
-    </div>
+    </SelectedTicketContext.Provider>
   );
 }

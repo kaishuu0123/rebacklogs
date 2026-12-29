@@ -14,6 +14,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '~/components/ui/popover';
+import { categoryBadgeStyle } from '../colorUtils';
 
 type ComboboxOption = {
   value: string;
@@ -27,11 +28,14 @@ export default function SidebarCombobox({
   value,
   options,
   onChange,
+  badge = false,
 }: {
   label: string;
   value: string;
   options: ComboboxOption[];
   onChange: (val: string) => void;
+  // 選んだ値を色付きのバッジで出す
+  badge?: boolean;
 }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -47,7 +51,7 @@ export default function SidebarCombobox({
             className="flex h-7 w-full items-center justify-between rounded-md border border-border bg-background px-2 text-left hover:bg-accent"
           >
             <span className="flex items-center gap-1.5 truncate">
-              {selected?.color && (
+              {selected?.color && !badge && (
                 <span
                   className="inline-block h-3 w-3 shrink-0 rounded-sm border border-black/10"
                   style={{ backgroundColor: selected.color }}
@@ -56,7 +60,20 @@ export default function SidebarCombobox({
               {selected?.image && (
                 <img src={selected.image} className="h-4 w-4 rounded" alt="" />
               )}
-              <span className="truncate">{selected?.label ?? '-'}</span>
+              <span
+                className={
+                  badge && selected?.color
+                    ? 'truncate rounded px-1.5 font-medium'
+                    : 'truncate'
+                }
+                style={
+                  badge && selected?.color
+                    ? categoryBadgeStyle(selected.color)
+                    : undefined
+                }
+              >
+                {selected?.label ?? '-'}
+              </span>
             </span>
             <ChevronsUpDown className="h-3 w-3 shrink-0 opacity-50" />
           </button>

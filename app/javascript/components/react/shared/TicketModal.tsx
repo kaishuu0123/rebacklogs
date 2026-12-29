@@ -1,31 +1,25 @@
-import { X } from 'lucide-react';
 import { useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogTitle,
-} from '~/components/ui/dialog';
-import TicketDetail, { type TicketDetailProps } from './ticket/TicketDetail';
+import { Dialog, DialogContent, DialogTitle } from '~/components/ui/dialog';
+import TicketDetail from './ticket/TicketDetail';
+import type { TicketType } from './ticket/types';
 
-export default function TicketModal(
-  props: TicketDetailProps & {
-    // ブラウザの戻るで閉じるときにも確認できるよう、呼び出し側と共有する
-    dirtyRef?: { current: boolean };
-  },
-) {
-  const { open, onClose, ticketType, ticketId } = props;
+interface Props {
+  open: boolean;
+  onClose: () => void;
+  projectId: string;
+  ticketType: TicketType;
+  storyId?: number | null; // for new task
+  onSuccess?: () => void;
+}
+
+// 新規作成のモーダル。既存のチケットは TicketPanel で開く
+export default function TicketModal({ open, onClose, ...props }: Props) {
   const { t } = useTranslation();
-  const isNew = ticketId === null;
-  const ownDirtyRef = useRef(false);
-  const dirtyRef = props.dirtyRef ?? ownDirtyRef;
-  const handleDirtyChange = useCallback(
-    (dirty: boolean) => {
-      dirtyRef.current = dirty;
-    },
-    [dirtyRef],
-  );
+  const dirtyRef = useRef(false);
+  const handleDirtyChange = useCallback((dirty: boolean) => {
+    dirtyRef.current = dirty;
+  }, []);
 
   const handleClose = () => {
     if (dirtyRef.current && !window.confirm(t('message.confirmDiscardChanges')))
@@ -39,24 +33,17 @@ export default function TicketModal(
         hideCloseButton
         className="max-w-4xl max-h-[90vh] overflow-y-auto"
       >
-        <DialogTitle className={isNew ? 'text-lg font-semibold' : 'sr-only'}>
-          {isNew
-            ? ticketType === 'stories'
-              ? t('title.newStory')
-              : t('title.newTask')
-            : ticketType === 'stories'
-              ? t('title.story')
-              : t('title.task')}
+        <DialogTitle className="text-lg font-semibold">
+          {props.ticketType === 'stories'
+            ? t('title.newStory')
+            : t('title.newTask')}
         </DialogTitle>
 
         <TicketDetail
           {...props}
+          ticketId={null}
+          onClose={onClose}
           onDirtyChange={handleDirtyChange}
-          closeButton={
-            <DialogClose className="h-6 w-6 cursor-pointer rounded-sm opacity-70 hover:opacity-100 flex items-center justify-center">
-              <X size={16} />
-            </DialogClose>
-          }
         />
       </DialogContent>
     </Dialog>
