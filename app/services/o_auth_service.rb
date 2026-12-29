@@ -13,9 +13,13 @@ module OAuthService
       @auth = auth
       @invite_token = invite_token
       @connection = AuthConnection.for(auth.provider)
+      # 発行元を変えたときに、同じ番号の別の人に入らないようにする
+      auth.uid = "#{@connection.issuer}|#{auth.uid}" if @connection.oidc?
     end
 
     def call
+      raise Refused, 'message.external_login_refused' unless admitted?
+
       # 認証データに対応する SocialProfile を探し、なければ作る
       profile = SocialProfile.find_for_oauth(@auth)
       return profile.user if profile.user
@@ -29,9 +33,17 @@ module OAuthService
 
     private
 
-    # IdP が確認したメール。GitHub と Google は、確認できたものだけを info.email に入れる
+    # 条件は、はじめてでなくても毎回確かめる
+    def admitted?
+      !@connection.oidc? || @connection.admits?(@auth.extra.raw_info)
+    end
+
+    # 本人のものと確認できたメール。GitHub と Google は、確認できたものだけを info.email に入れる
     def verified_email
-      @auth.info.email.presence
+      email = @auth.info.email.presence
+      return email unless @connection.email_unconfirmed?
+
+      email if @connection.trust_unverified_email? || @auth.info.email_verified.to_s == 'true'
     end
 
     def user_with_same_email
@@ -74,11 +86,17 @@ module OAuthService
         user.save!
         user.create_default_group
       else
-        user.email = "#{User::TEMP_EMAIL_PREFIX}-#{@auth.uid}-#{@auth.provider}.com"
+        user.email = temporary_email
         # 仮のメールを保存するため、検証を通さない
         user.save(validate: false)
       end
       user
+    end
+
+    def temporary_email
+      uid = @auth.uid.to_s
+      uid = Digest::SHA256.hexdigest(uid)[0, 16] unless uid.match?(/\A[\w-]+\z/)
+      "#{User::TEMP_EMAIL_PREFIX}-#{uid}-#{@auth.provider}.com"
     end
 
     # ユーザー名に使える文字だけにして、重ならないようにする

@@ -11,7 +11,9 @@ class ApplicationSettings::ExternalLoginsController < ApplicationController
   end
 
   def update
-    @connection.apply(params.require(:connection).permit(:enabled, :client_id, :client_secret, :new_user_policy, :link_by_email))
+    @connection.apply(params.require(:connection).permit(
+        :enabled, :client_id, :client_secret, :new_user_policy, :link_by_email, :trust_unverified_email, *AuthConnection::SETTINGS
+      ))
 
     if @connection.save
       redirect_to application_settings_external_logins_path,
@@ -30,6 +32,14 @@ class ApplicationSettings::ExternalLoginsController < ApplicationController
     else
       redirect_to application_settings_external_logins_path, alert: t('auth_connections.errors.site_url'), status: :see_other
     end
+  end
+
+  # 保存する前に、発行元の設定を読めるか試す
+  def test
+    OpenIDConnect::Discovery::Provider::Config.discover!(params[:issuer].to_s.strip)
+    render json: { ok: true, message: t('auth_connections.test.ok') }
+  rescue StandardError => e
+    render json: { ok: false, message: t('auth_connections.test.failed', reason: e.message.truncate(300)) }
   end
 
   private

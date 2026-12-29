@@ -3,23 +3,30 @@
 #
 # Table name: auth_connections
 #
-#  id              :bigint           not null, primary key
-#  client_secret   :text
-#  enabled         :boolean          default(TRUE), not null
-#  kind            :string           not null
-#  link_by_email   :boolean          default(FALSE), not null
-#  new_user_policy :string
-#  created_at      :datetime         not null
-#  updated_at      :datetime         not null
-#  client_id       :string
+#  id                     :bigint           not null, primary key
+#  client_secret          :text
+#  enabled                :boolean          default(TRUE), not null
+#  kind                   :string           not null
+#  link_by_email          :boolean          default(FALSE), not null
+#  new_user_policy        :string
+#  settings               :jsonb            not null
+#  trust_unverified_email :boolean          default(FALSE), not null
+#  created_at             :datetime         not null
+#  updated_at             :datetime         not null
+#  client_id              :string
 #
 # Indexes
 #
 #  index_auth_connections_on_kind  (kind) UNIQUE
 #
 class AuthConnection < ApplicationRecord
-  KINDS = %w[github google_oauth2].freeze
-  NAMES = { 'github' => 'GitHub', 'google_oauth2' => 'Google' }.freeze
+  KINDS = %w[oidc github google_oauth2].freeze
+  NAMES = { 'oidc' => 'OpenID Connect', 'github' => 'GitHub', 'google_oauth2' => 'Google' }.freeze
+  # ログイン画面のボタンで使う短い名前
+  SHORT_NAMES = NAMES.merge('oidc' => 'OIDC').freeze
+  # メールの確認を IdP の応答で判断する種類。ほかは、確認できたメールしか返さない
+  EMAIL_UNCONFIRMED_KINDS = %w[oidc].freeze
+  DEFAULT_SCOPE = 'openid email profile'.freeze
   # 環境変数の値を使うときの、変数の名前
   ENVIRONMENT_KEYS = {
     'github' => %w[GITHUB_OAUTH_KEY GITHUB_OAUTH_SECRET],
@@ -31,9 +38,14 @@ class AuthConnection < ApplicationRecord
 
   encrypts :client_secret
 
+  SETTINGS = %i[issuer scope button_label claim_name claim_value].freeze
+  store_accessor :settings, *SETTINGS
+
   validates :kind, inclusion: { in: KINDS }, uniqueness: true
   validates :new_user_policy, inclusion: { in: NEW_USER_POLICIES }, allow_nil: true
   validate :credentials_come_in_pairs
+  validate :issuer_is_https
+  validate :claim_comes_in_pairs
 
   # その種類の接続。まだ保存していなければ、空の 1 行
   def self.for(kind)
@@ -48,13 +60,34 @@ class AuthConnection < ApplicationRecord
     NAMES.fetch(kind)
   end
 
+  def short_name
+    SHORT_NAMES.fetch(kind)
+  end
+
+  def oidc?
+    kind == 'oidc'
+  end
+
+  def email_unconfirmed?
+    EMAIL_UNCONFIRMED_KINDS.include?(kind)
+  end
+
+  def scopes
+    (%w[openid] | (scope.presence || DEFAULT_SCOPE).split).map(&:to_sym)
+  end
+
+  # ログインできる人を絞っているときは、その項目の値を持つ人だけを通す
+  def admits?(claims)
+    claim_name.blank? || Array(claims[claim_name]).map(&:to_s).include?(claim_value)
+  end
+
   def to_param
     kind
   end
 
   # :active(使える) / :disabled(切ってある) / :unset(値がない)
   def status
-    return :unset if credentials.values.any?(&:blank?)
+    return :unset unless configured?
 
     enabled? ? :active : :disabled
   end
@@ -75,11 +108,13 @@ class AuthConnection < ApplicationRecord
     self.client_id = id
     self.new_user_policy = input[:new_user_policy] if input.key?(:new_user_policy)
     self.link_by_email = input[:link_by_email] == '1' if input.key?(:link_by_email)
+    self.trust_unverified_email = input[:trust_unverified_email] == '1' if input.key?(:trust_unverified_email)
+    SETTINGS.each { |key| public_send("#{key}=", input[key].to_s.strip.presence) if input.key?(key) }
   end
 
   # ログイン画面に出して、使える状態か
   def available?
-    enabled? && credentials.values.all?(&:present?)
+    enabled? && configured?
   end
 
   # いま効いている値の出どころ。管理画面に値がなければ、環境変数の値を使う
@@ -98,13 +133,34 @@ class AuthConnection < ApplicationRecord
 
   private
 
+  # 使うのに必要な値がそろっているか
+  def configured?
+    credentials.values.all?(&:present?) && (!oidc? || issuer.present?)
+  end
+
+  # 発行元の設定は https でしか取りに行けない
+  def issuer_is_https
+    return if issuer.blank?
+
+    uri = URI.parse(issuer)
+    return if uri.is_a?(URI::HTTPS) && uri.host.present?
+
+    errors.add(:base, I18n.t('auth_connections.errors.issuer'))
+  rescue URI::InvalidURIError
+    errors.add(:base, I18n.t('auth_connections.errors.issuer'))
+  end
+
+  def claim_comes_in_pairs
+    errors.add(:base, I18n.t('auth_connections.errors.claim')) if claim_name.present? != claim_value.present?
+  end
+
   def credentials_come_in_pairs
     errors.add(:base, I18n.t('auth_connections.errors.secret_missing')) if client_id.present? && client_secret.blank?
     errors.add(:base, I18n.t('auth_connections.errors.id_missing')) if client_id.blank? && client_secret.present?
   end
 
   def environment
-    settings = Settings.omniauth&.public_send(kind)
+    settings = Settings.omniauth&.[](kind)
     { client_id: settings&.key.presence, client_secret: settings&.secret.presence }
   end
 end

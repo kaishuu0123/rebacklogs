@@ -76,6 +76,7 @@ Rails.application.routes.draw do
                                                  as: 'user_managements_destroy_image'
     resources :invitations, only: [:create, :destroy]
     patch 'external_logins/site_url', to: 'external_logins#site_url', as: 'site_url'
+    post 'external_logins/oidc/test', to: 'external_logins#test', as: 'external_login_test'
     resources :external_logins, only: [:index, :edit, :update], param: :kind
     resources :user_managements, only: [:index, :edit, :update, :destroy]
   end

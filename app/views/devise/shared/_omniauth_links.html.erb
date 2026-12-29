@@ -16,7 +16,7 @@
         <%
           provider = connection.kind.to_sym
           key = controller_name == 'sessions' ? 'sign_in_with_provider' : 'sign_up_with_provider'
-          label = t("devise.shared.links.#{key}", provider: connection.name)
+          label = connection.button_label.presence || t("devise.shared.links.#{key}", provider: connection.short_name)
         %>
         <%# 招待リンクから来たときは、トークンを持って行く %>
         <%= button_to omniauth_authorize_path(resource_name, provider, **(@invitation ? { invite: params[:invite] } : {})),
