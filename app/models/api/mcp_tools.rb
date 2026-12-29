@@ -43,12 +43,12 @@ module Api::McpTools
 
   SEARCH_TICKETS = define(
     name: 'search_tickets', title: 'Search tickets', annotations: READ,
-    description: "Search stories and tasks. All conditions are combined with AND. Without state or status, only tickets that are not done are returned. Returns #{Api::TicketSearch::PER_PAGE} tickets a page.",
+    description: "Search stories and tasks. All conditions are combined with AND. Finished tickets are included; use state "open" to leave them out. Returns #{Api::TicketSearch::PER_PAGE} tickets a page.",
     properties: {
       project: PREFIX,
       q: string('Words to find in the title or the body'),
       type: { type: 'string', enum: %w[story task] },
-      state: { type: 'string', enum: Api::TicketSearch::STATES, description: 'Default: open' },
+      state: { type: 'string', enum: Api::TicketSearch::STATES, description: 'Default: all' },
       status: reference('Status'),
       category: reference('Category'),
       assignee: string('"me", "none", or a username'),
