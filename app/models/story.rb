@@ -45,7 +45,7 @@ class Story < Ticket
   belongs_to :sprint, optional: true
   belongs_to :project_ticket_category, optional: true
 
-  has_many :tasks, -> { order(sort_order: :asc) }, foreign_key: :ticket_id
+  has_many :tasks, -> { order(sort_order: :asc) }, foreign_key: :ticket_id, dependent: :restrict_with_error
 
   validate -> { validate_same_project(:sprint, sprint) }, if: :will_save_change_to_sprint_id?
   validate -> { validate_same_project(:project_ticket_category, project_ticket_category) },

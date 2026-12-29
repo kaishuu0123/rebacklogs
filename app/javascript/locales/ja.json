@@ -154,6 +154,7 @@
     "failedToCreate": "作成に失敗しました。",
     "failedToUpdate": "更新に失敗しました。",
     "failedToDelete": "削除に失敗しました。",
+    "cannotDeleteStoryWithTasks": "タスクがあるので削除できません。",
     "failedToAddComment": "コメントの追加に失敗しました。",
     "failedToDeleteComment": "コメントの削除に失敗しました。",
     "failedToUpdatePoint": "ポイントの更新に失敗しました。",

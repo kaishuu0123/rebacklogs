@@ -20,6 +20,28 @@ RSpec.describe 'Ticket deletion and authors', type: :request do
     expect(Ticket.exists?(story.id)).to be false
   end
 
+  it 'タスクのあるストーリーは削除できず、何も消えない' do
+    task = create(:task, project: project, project_ticket_status: status, story: story)
+    Comment.create!(ticket: story, user: user, body: %q(コメント))
+
+    expect do
+      delete "/projects/#{project.id}/stories/#{story.id}", as: :json
+    end.not_to change(Comment, :count)
+
+    expect(response).to have_http_status(:unprocessable_content)
+    expect(response.parsed_body['error']).to eq('has_tasks')
+    expect(Ticket.where(id: [story.id, task.id]).count).to eq(2)
+  end
+
+  it 'タスクは削除できる' do
+    task = create(:task, project: project, project_ticket_status: status, story: story)
+
+    delete "/projects/#{project.id}/tasks/#{task.id}", as: :json
+
+    expect(response).to have_http_status(:no_content)
+    expect(Ticket.exists?(task.id)).to be false
+  end
+
   it '作成者と更新者を返す' do
     post "/projects/#{project.id}/stories",
          params: { title: '新規', project_ticket_status_id: status.id }, as: :json

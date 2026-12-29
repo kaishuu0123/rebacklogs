@@ -156,6 +156,7 @@
     "failedToCreate": "Failed to create.",
     "failedToUpdate": "Failed to update.",
     "failedToDelete": "Failed to delete.",
+    "cannotDeleteStoryWithTasks": "Cannot delete a story that has tasks.",
     "failedToAddComment": "Failed to add comment.",
     "failedToDeleteComment": "Failed to delete comment.",
     "failedToUpdatePoint": "Failed to update point.",

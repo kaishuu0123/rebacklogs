@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { isAxiosError } from 'axios';
 import { Plus } from 'lucide-react';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -247,7 +248,17 @@ export default function TicketDetail({
       invalidate();
       onClose();
     },
-    onError: () => toast.error(t('message.failedToDelete')),
+    onError: (error) => {
+      const hasTasks =
+        isAxiosError(error) && error.response?.data?.error === 'has_tasks';
+      toast.error(
+        t(
+          hasTasks
+            ? 'message.cannotDeleteStoryWithTasks'
+            : 'message.failedToDelete',
+        ),
+      );
+    },
   });
 
   // タグは 1 件ずつ足し引きする。版では比べない
