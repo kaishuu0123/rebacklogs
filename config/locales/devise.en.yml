@@ -53,12 +53,14 @@ en:
       new:
         sign_in_title: "Sign in to %{app_name}"
         no_account: "Don't have an account?"
+        show_password: Show password
       signed_in: "Signed in successfully."
       signed_out: "Signed out successfully."
       already_signed_out: "Signed out successfully."
     shared:
       minimum_password_length: "(%{count} characters minimum)"
       links:
+        or: "or"
         sign_in: "Sign in"
         sign_up: "Sign up"
         forgot_your_password: "Forgot your password?"

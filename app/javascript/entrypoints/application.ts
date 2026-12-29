@@ -2,8 +2,12 @@ import './application.css';
 import '~/lib/i18n';
 import * as Turbo from '@hotwired/turbo';
 import {
+  Copy,
   createIcons,
+  Eye,
+  EyeOff,
   HelpCircle,
+  LogIn,
   Pencil,
   Search,
   Settings,
@@ -33,9 +37,65 @@ Turbo.session.drive = false;
 
 document.addEventListener('DOMContentLoaded', () => {
   createIcons({
-    icons: { HelpCircle, Pencil, Search, Settings, Trash2, User, Users },
+    icons: {
+      Copy,
+      Eye,
+      EyeOff,
+      HelpCircle,
+      LogIn,
+      Pencil,
+      Search,
+      Settings,
+      Trash2,
+      User,
+      Users,
+    },
   });
   applyDemoTheme(getDemoTheme());
+});
+
+// クリップボード API は https か localhost でしか使えないので、だめなときは古い方法で写す
+async function copyText(value: string) {
+  try {
+    await navigator.clipboard.writeText(value);
+    return true;
+  } catch {
+    const area = document.createElement('textarea');
+    area.value = value;
+    document.body.appendChild(area);
+    area.select();
+    const copied = document.execCommand('copy');
+    area.remove();
+    return copied;
+  }
+}
+
+// ERB の画面の小さな操作。data-copy は値の写し、data-reveal はパスワードの表示の切り替え
+document.addEventListener('click', (event) => {
+  const target = event.target as Element;
+
+  const copy = target.closest<HTMLElement>('[data-copy]');
+  if (copy) {
+    copyText(copy.dataset.copy ?? '').then((copied) => {
+      if (!copied) return;
+
+      const status = document.querySelector('[data-copy-status]');
+      if (status) status.textContent = copy.dataset.copied ?? '';
+      copy.classList.add('text-green-700');
+    });
+  }
+
+  const reveal = target.closest<HTMLElement>('[data-reveal]');
+  if (reveal) {
+    const input = document.getElementById(
+      reveal.dataset.reveal ?? '',
+    ) as HTMLInputElement | null;
+    if (!input) return;
+
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    reveal.setAttribute('aria-pressed', String(show));
+  }
 });
 
 const turboMount = new TurboMount();

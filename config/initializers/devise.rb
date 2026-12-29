@@ -269,6 +269,7 @@ Devise.setup do |config|
   # ルートを読む前の最初の要求が 404 にならないように、道筋をここで決める
   config.omniauth_path_prefix = '/users/auth'
   OmniAuth.config.path_prefix = '/users/auth'
+  OmniAuth.config.full_host = ->(env) { OmniauthSetup.full_host(env) }
 
   # ==> Warden configuration
   # If you want to use other strategies, that are not supported by Devise, or

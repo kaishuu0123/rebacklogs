@@ -17,10 +17,17 @@
 #
 class AuthConnection < ApplicationRecord
   KINDS = %w[github google_oauth2].freeze
+  NAMES = { 'github' => 'GitHub', 'google_oauth2' => 'Google' }.freeze
+  # 環境変数の値を使うときの、変数の名前
+  ENVIRONMENT_KEYS = {
+    'github' => %w[GITHUB_OAUTH_KEY GITHUB_OAUTH_SECRET],
+    'google_oauth2' => %w[GOOGLE_OAUTH_KEY GOOGLE_OAUTH_SECRET]
+  }.freeze
 
   encrypts :client_secret
 
   validates :kind, inclusion: { in: KINDS }, uniqueness: true
+  validate :credentials_come_in_pairs
 
   # その種類の接続。まだ保存していなければ、空の 1 行
   def self.for(kind)
@@ -29,6 +36,32 @@ class AuthConnection < ApplicationRecord
 
   def self.available
     KINDS.map { |kind| self.for(kind) }.select(&:available?)
+  end
+
+  def name
+    NAMES.fetch(kind)
+  end
+
+  def to_param
+    kind
+  end
+
+  # :active(使える) / :disabled(切ってある) / :unset(値がない)
+  def status
+    return :unset if credentials.values.any?(&:blank?)
+
+    enabled? ? :active : :disabled
+  end
+
+  # 管理画面の入力を反映する。ID を空にすると環境変数の値に戻り、
+  # シークレットを空のままにすると、保存した値を残す
+  def apply(input)
+    self.enabled = input[:enabled] == '1'
+    id = input[:client_id].to_s.strip.presence
+    secret = input[:client_secret].to_s.strip.presence
+
+    self.client_secret = secret if secret || id.nil?
+    self.client_id = id
   end
 
   # ログイン画面に出して、使える状態か
@@ -51,6 +84,11 @@ class AuthConnection < ApplicationRecord
   end
 
   private
+
+  def credentials_come_in_pairs
+    errors.add(:base, I18n.t('auth_connections.errors.secret_missing')) if client_id.present? && client_secret.blank?
+    errors.add(:base, I18n.t('auth_connections.errors.id_missing')) if client_id.blank? && client_secret.present?
+  end
 
   def environment
     settings = Settings.omniauth&.public_send(kind)

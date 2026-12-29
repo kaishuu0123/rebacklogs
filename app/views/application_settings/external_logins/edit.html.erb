@@ -1,0 +1,74 @@
+<% callback_url = (Setting.site_url.presence || request.base_url) + public_send("user_#{@connection.kind}_omniauth_callback_path") %>
+<% from_environment = @connection.source == :environment %>
+<% saved = AuthConnection.for(@connection.kind) %>
+
+<div class="flex min-h-[calc(100vh-3.5rem)]">
+  <%= render 'application_settings/common/sidebar' %>
+
+  <div class="min-w-0 max-w-[55.5rem] flex-1 p-6 space-y-4">
+    <nav aria-label="<%= t('.breadcrumb') %>" class="text-sm">
+      <%= link_to t('application_settings.external_logins.index.title'), application_settings_external_logins_path, class: 'text-muted-foreground hover:text-foreground' %>
+      <span class="mx-1.5 text-muted-foreground">/</span>
+      <span aria-current="page"><%= @connection.name %></span>
+    </nav>
+
+    <%= form_with url: application_settings_external_login_path(@connection), method: :patch, scope: :connection, class: 'space-y-4' do %>
+      <div class="flex items-center justify-between gap-4">
+        <h1 class="text-xl font-bold"><%= @connection.name %></h1>
+        <label class="flex cursor-pointer items-center gap-2 text-sm">
+          <input type="hidden" name="connection[enabled]" value="0">
+          <input type="checkbox" name="connection[enabled]" value="1" role="switch" class="peer sr-only" <%= 'checked' if @connection.enabled? %>>
+          <span aria-hidden="true" class="relative h-5 w-9 shrink-0 rounded-full bg-input transition-colors after:absolute after:top-0.5 after:left-0.5 after:size-4 after:rounded-full after:bg-background after:transition-transform peer-checked:bg-primary peer-checked:after:translate-x-4 peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2"></span>
+          <%= t('.enabled') %>
+        </label>
+      </div>
+
+      <% if @connection.errors.any? %>
+        <div role="alert" class="rounded-lg bg-destructive/10 px-3 py-2.5 text-sm text-destructive">
+          <% @connection.errors.full_messages.each do |message| %>
+            <p><%= message %></p>
+          <% end %>
+        </div>
+      <% end %>
+
+      <% if from_environment %>
+        <% id_key, secret_key = AuthConnection::ENVIRONMENT_KEYS.fetch(@connection.kind) %>
+        <p class="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2.5 text-sm text-blue-900 dark:border-blue-900 dark:bg-blue-950 dark:text-blue-200">
+          <%= t('.environment_notice_html', id_key: tag.code(id_key), secret_key: tag.code(secret_key)) %>
+        </p>
+      <% end %>
+
+      <div class="grid gap-3.5 sm:grid-cols-2">
+        <div class="space-y-1.5">
+          <label for="connection_client_id" class="block text-sm font-medium"><%= t('.client_id') %></label>
+          <input type="text" id="connection_client_id" name="connection[client_id]" value="<%= @connection.client_id %>" autocomplete="off"
+                 placeholder="<%= t('.from_environment') if from_environment %>" class="h-9 w-full rounded-md border border-input bg-background px-3 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        </div>
+        <div class="space-y-1.5">
+          <label for="connection_client_secret" class="block text-sm font-medium"><%= t('.client_secret') %></label>
+          <input type="password" id="connection_client_secret" name="connection[client_secret]" autocomplete="new-password" aria-describedby="client-secret-note"
+                 placeholder="<%= from_environment ? t('.from_environment') : (t('.secret_saved') if saved.client_secret.present?) %>" class="h-9 w-full rounded-md border border-input bg-background px-3 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <p id="client-secret-note" class="text-xs text-muted-foreground"><%= t('.secret_note') %></p>
+        </div>
+      </div>
+
+      <div class="space-y-1.5">
+        <label for="callback_url" class="block text-sm font-medium"><%= t('.callback_url') %></label>
+        <div class="flex gap-2">
+          <input type="text" id="callback_url" value="<%= callback_url %>" readonly class="h-9 w-full rounded-md border border-input bg-background px-3 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring bg-muted text-muted-foreground">
+          <button type="button" data-copy="<%= callback_url %>" data-copied="<%= t('.copied') %>" aria-label="<%= t('.copy_callback_url') %>" title="<%= t('.copy_callback_url') %>"
+                  class="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md border border-input bg-background hover:bg-accent hover:text-accent-foreground">
+            <i data-lucide="copy" class="size-4"></i>
+          </button>
+        </div>
+        <p class="text-xs text-muted-foreground"><%= t('.callback_note', name: @connection.name) %></p>
+        <p class="sr-only" role="status" data-copy-status></p>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <%= link_to t('.cancel'), application_settings_external_logins_path, class: 'inline-flex h-9 cursor-pointer items-center rounded-md border border-input bg-background px-3.5 text-sm font-medium hover:bg-accent hover:text-accent-foreground' %>
+        <%= submit_tag t('.save'), class: 'h-9 cursor-pointer rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90' %>
+      </div>
+    <% end %>
+  </div>
+</div>

@@ -16,11 +16,11 @@ ja:
         last_sign_in_ip: 最終ログインIPアドレス
         locked_at: ロック時刻
         username: ユーザ名
-        login: メールアドレスまたはユーザ名
+        login: メールアドレスまたはユーザー名
         password: パスワード
         password_confirmation: パスワード（確認用）
         remember_created_at: ログイン記憶時刻
-        remember_me: ログインを記憶する
+        remember_me: ログインしたままにする
         reset_password_sent_at: パスワードリセット送信時刻
         reset_password_token: パスワードリセット用トークン
         sign_in_count: ログイン回数
@@ -130,17 +130,17 @@ ja:
       new:
         sign_in_title: "%{app_name} にログイン"
         sign_in: ログイン
-        no_account: アカウントをお持ちでない方は
-        login_placeholder: メールアドレスまたはユーザ名を入力
-        password_placeholder: パスワードを入力
+        no_account: アカウントがないときは
+        show_password: パスワードを表示
       signed_in: ログインしました。
       signed_out: ログアウトしました。
     shared:
       links:
+        or: または
         back: 戻る
         didn_t_receive_confirmation_instructions: アカウント確認のメールを受け取っていませんか?
         didn_t_receive_unlock_instructions: アカウントの凍結解除方法のメールを受け取っていませんか?
-        forgot_your_password: パスワードを忘れましたか?
+        forgot_your_password: パスワードを忘れたとき
         sign_in: ログイン
         sign_in_with_provider: "%{provider} でログイン"
         sign_up: 新規登録

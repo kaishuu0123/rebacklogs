@@ -37,4 +37,7 @@ class Setting < RailsSettings::Base
   field :body_custom_script, type: :string, default: ''
 
   field :theme_name, type: :string, default: ''
+
+  # このサイトの URL。コールバック URL を作るのに使う。空なら、要求の URL を使う
+  field :site_url, type: :string, default: ''
 end
