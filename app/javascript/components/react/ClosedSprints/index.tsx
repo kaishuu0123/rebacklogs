@@ -3,7 +3,7 @@ import {
   QueryClientProvider,
   useQuery,
 } from '@tanstack/react-query';
-import { ChevronRight, LayoutGrid } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Toaster } from 'sonner';
@@ -15,6 +15,7 @@ import {
 } from '~/components/ui/tooltip';
 import api from '~/lib/api';
 import { categoryBadgeStyle } from '../shared/colorUtils';
+import KanbanIcon from '../shared/KanbanIcon';
 import TicketModal from '../shared/TicketModal';
 import type { BacklogsData, Sprint, Story } from '../shared/types';
 
@@ -130,9 +131,10 @@ function ClosedSprintCard({
             <TooltipTrigger asChild>
               <a
                 href={`/projects/${projectId}/sprints/${sprint.id}/kanban`}
+                aria-label={t('action.viewKanban')}
                 className="h-7 rounded px-2 text-sm text-foreground hover:bg-accent"
               >
-                <LayoutGrid size={16} />
+                <KanbanIcon size={16} />
               </a>
             </TooltipTrigger>
             <TooltipContent>{t('action.viewKanban')}</TooltipContent>
