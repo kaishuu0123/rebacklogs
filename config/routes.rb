@@ -8,6 +8,9 @@ Rails.application.routes.draw do
   root to: 'projects#index'
   get '/:ticket_number', to: 'projects#show_with_ticket_number', ticket_number: /[A-Za-z]+-[0-9]+/
 
+  # MCP (Streamable HTTP)。認証はアクセストークンだけ
+  match '/mcp', to: 'mcp#handle', via: %i[get post delete]
+
   resources :projects do
     resources :sprints, constraints: { format: :json }
     get '/api/closed_sprints', to: 'sprints#closed_sprints', as: 'closed_sprints_api'
