@@ -1,7 +1,6 @@
 import {
   ChevronRightIcon,
   Columns2Icon,
-  LayoutGridIcon,
   LayoutTemplateIcon,
   PanelLeftIcon,
   WrenchIcon,
@@ -26,6 +25,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '~/components/ui/tooltip';
+import KanbanIcon from './shared/KanbanIcon';
 
 type Sprint = {
   id: number;
@@ -134,13 +134,14 @@ export default function ProjectSidebar({
                   <PopoverTrigger asChild>
                     <button
                       type="button"
+                      aria-label={t('title.kanban')}
                       className={`flex h-9 w-9 items-center justify-center rounded-md ${
                         sprints.some((s) => isActive(s.kanbanPath))
                           ? 'bg-secondary text-secondary-foreground'
                           : 'text-muted-foreground hover:bg-accent hover:text-foreground'
                       }`}
                     >
-                      <LayoutGridIcon size={18} />
+                      <KanbanIcon size={18} />
                     </button>
                   </PopoverTrigger>
                 </TooltipTrigger>
@@ -267,7 +268,7 @@ export default function ProjectSidebar({
                 className="w-full justify-between"
               >
                 <span className="flex items-center gap-2">
-                  <LayoutGridIcon size={16} />
+                  <KanbanIcon size={16} />
                   {t('title.kanban')}
                 </span>
                 <ChevronRightIcon

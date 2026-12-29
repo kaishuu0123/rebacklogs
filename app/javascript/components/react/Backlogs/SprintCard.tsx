@@ -10,7 +10,6 @@ import {
   Check,
   ChevronRight,
   DoorOpen,
-  LayoutGrid,
   MoreHorizontal,
   Pencil,
 } from 'lucide-react';
@@ -25,6 +24,7 @@ import {
   DropdownMenuTrigger,
 } from '~/components/ui/dropdown-menu';
 import api from '~/lib/api';
+import KanbanIcon from '../shared/KanbanIcon';
 import type { Sprint } from '../shared/types';
 import StoryListItem from './StoryListItem';
 
@@ -221,9 +221,10 @@ export default function SprintCard({
           <div className="flex shrink-0 items-center gap-1">
             <a
               href={`/projects/${projectId}/sprints/${sprint.id}/kanban`}
+              aria-label={t('action.viewKanban')}
               className="inline-flex h-7 w-7 items-center justify-center rounded text-muted-foreground hover:bg-accent hover:text-foreground"
             >
-              <LayoutGrid size={16} />
+              <KanbanIcon size={16} />
             </a>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -240,7 +241,7 @@ export default function SprintCard({
                     href={`/projects/${projectId}/sprints/${sprint.id}/kanban`}
                     className="inline-flex items-center gap-2"
                   >
-                    <LayoutGrid size={14} />
+                    <KanbanIcon size={14} />
                     {t('action.viewKanban')}
                   </a>
                 </DropdownMenuItem>
