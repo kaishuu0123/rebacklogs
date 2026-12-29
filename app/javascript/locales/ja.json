@@ -212,7 +212,18 @@
     "moveStory": "{{place}} の {{position}} 番目に移動",
     "moveTask": "{{story}} の {{status}} の {{position}} 番目に移動",
     "setField": "{{field}}を「{{value}}」にする",
-    "editRow": "タイトルを「{{title}}」、ポイントを「{{point}}」にする"
+    "editRow": "タイトルを「{{title}}」、ポイントを「{{point}}」にする",
+    "notSaved": "保存できませんでした。",
+    "moveLines": "ほかの人が先にこのチケットを変更しています。必要な行を移してから、もう一度保存してください。",
+    "theirs": "相手の変更",
+    "mine": "あなたがしようとした変更",
+    "copyAll": "全文をコピー",
+    "copyTheirs": "相手の文章の全文をコピー",
+    "copyMine": "自分の文章の全文をコピー",
+    "otherChanges": "相手はほかの項目も変えています：",
+    "changedWhileEditing": "ほかの人がこのチケットを変更しました。",
+    "seeTheirs": "相手の変更を見る",
+    "closeTheirs": "相手の変更を閉じる"
   },
   "field": {
     "title": "タイトル",

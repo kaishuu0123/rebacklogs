@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import api from '~/lib/api';
 import { showRejected } from '../RejectedNotice';
-import { ConflictError, patchTicket } from '../ticketUpdate';
+import { ConflictError, latestGeneration, patchTicket } from '../ticketUpdate';
 import type {
   Story,
   StoryTask,
@@ -43,6 +43,26 @@ interface Props {
   trailing?: ReactNode;
   onOpenTicket?: (ticket: OpenTicket) => void;
   onNewTask?: (storyId: number) => void;
+}
+
+interface TextUpdate {
+  field: 'title' | 'body';
+  value: string;
+  generation: number;
+}
+
+// 相手が何を変えたかを出すための、項目の写し(名前で持つ)
+function snapshotOf(ticket?: Ticket): Record<string, string> {
+  if (!ticket) return {};
+  const story = ticket as Partial<Story>;
+  return {
+    title: ticket.title,
+    body: ticket.body ?? '',
+    status: ticket.project_ticket_status?.title ?? '-',
+    assignee: ticket.assignee?.username ?? '-',
+    category: story.project_ticket_category?.title ?? '-',
+    point: story.point != null ? String(story.point) : '-',
+  };
 }
 
 interface FieldUpdate {
@@ -89,8 +109,14 @@ export default function TicketDetail({
     enabled: !isNew,
   });
 
-  const titleEdit = useFieldEdit(ticket?.title ?? '');
-  const bodyEdit = useFieldEdit(ticket?.body ?? '');
+  // 画面が持つ版。自分の保存のぶんは進めておく
+  const generation =
+    ticket && ticketId !== null
+      ? latestGeneration(ticketId, ticket.generation_number)
+      : 0;
+  const snapshot = snapshotOf(ticket);
+  const titleEdit = useFieldEdit(ticket?.title ?? '', generation, snapshot);
+  const bodyEdit = useFieldEdit(ticket?.body ?? '', generation, snapshot);
 
   const newDraft =
     isNew &&
@@ -186,21 +212,32 @@ export default function TicketDetail({
 
   // タイトルか説明の保存。返ってきた内容をすぐ出してから、編集を終える
   const updateMutation = useMutation({
-    mutationFn: (data: { title: string } | { body: string }) =>
-      api.patch<Ticket>(
-        `/projects/${projectId}/${ticketType}/${ticketId}`,
-        data,
+    mutationFn: ({ field, value, generation }: TextUpdate) =>
+      patchTicket<Ticket>(
+        projectId,
+        ticketType,
+        ticketId as number,
+        { [field]: value },
+        generation,
       ),
-    onSuccess: (response, data) => {
-      queryClient.setQueryData(
-        [ticketType, ticketId, projectId],
-        response.data,
-      );
+    onSuccess: (data, { field }) => {
+      queryClient.setQueryData([ticketType, ticketId, projectId], data);
       invalidate();
-      if ('title' in data) titleEdit.close();
+      if (field === 'title') titleEdit.close();
       else bodyEdit.close();
     },
-    onError: () => toast.error(t('message.failedToUpdate')),
+    onError: (error, { field }) => {
+      if (error instanceof ConflictError) {
+        const theirs = error.conflict.current[field] ?? '';
+        (field === 'title' ? titleEdit : bodyEdit).collide(
+          error.conflict,
+          theirs,
+        );
+        invalidate();
+      } else {
+        toast.error(t('message.failedToUpdate'));
+      }
+    },
   });
 
   const deleteMutation = useMutation({
@@ -230,7 +267,12 @@ export default function TicketDetail({
         data,
         generation,
       ),
-    onSuccess: () => invalidate(),
+    onSuccess: (data) => {
+      for (const edit of [titleEdit, bodyEdit]) {
+        edit.advance(data.id, data.generation_number, snapshotOf(data));
+      }
+      invalidate();
+    },
     onError: (error, update) => {
       if (error instanceof ConflictError) {
         showRejected(error.conflict, update.operation, (generation) =>
@@ -419,6 +461,9 @@ export default function TicketDetail({
   }
 
   const parent = taskTicket?.story;
+  // 最後に変えた人。お知らせに名前と時刻を出す
+  const lastHistory =
+    displayTicket.histories?.[displayTicket.histories.length - 1];
 
   return (
     <>
@@ -448,10 +493,22 @@ export default function TicketDetail({
             title={titleEdit}
             body={bodyEdit}
             onSave={(field, value) =>
-              updateMutation.mutate(
-                field === 'title' ? { title: value } : { body: value },
-              )
+              updateMutation.mutate({
+                field,
+                value,
+                generation: (field === 'title' ? titleEdit : bodyEdit)
+                  .generation,
+              })
             }
+            latest={{
+              isNewer: (since) =>
+                generation > latestGeneration(displayTicket.id, since),
+              values: snapshot,
+              who: {
+                name: lastHistory?.changed_by ?? null,
+                at: lastHistory?.changed_at ?? null,
+              },
+            }}
             isSaving={updateMutation.isPending}
             parent={
               parent && (

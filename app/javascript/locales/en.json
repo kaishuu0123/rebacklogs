@@ -214,7 +214,18 @@
     "moveStory": "Move to position {{position}} in {{place}}",
     "moveTask": "Move to position {{position}} in {{status}} of {{story}}",
     "setField": "Set {{field}} to \"{{value}}\"",
-    "editRow": "Set the title to \"{{title}}\" and the points to \"{{point}}\""
+    "editRow": "Set the title to \"{{title}}\" and the points to \"{{point}}\"",
+    "notSaved": "Not saved. ",
+    "moveLines": "Someone else changed this ticket first. Move over the lines you need, then save again.",
+    "theirs": "Their change",
+    "mine": "Your change",
+    "copyAll": "Copy all",
+    "copyTheirs": "Copy all of their text",
+    "copyMine": "Copy all of your text",
+    "otherChanges": "They also changed other fields:",
+    "changedWhileEditing": "Someone else changed this ticket.",
+    "seeTheirs": "See their change",
+    "closeTheirs": "Close their change"
   },
   "field": {
     "title": "Title",
