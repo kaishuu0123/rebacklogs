@@ -48,6 +48,13 @@ Rails.application.routes.draw do
   end
 
   get '/groups_by_name', to: 'groups#search_by_name'
+  resources :groups, only: [:index, :show, :create, :update, :destroy] do
+    member do
+      post 'members', action: 'add_member'
+      patch 'members/:user_id', action: 'update_member', as: 'member'
+      delete 'members/:user_id', action: 'remove_member'
+    end
+  end
 
   get '/profiles', to: 'profiles#index'
   patch '/profiles', to: 'profiles#update'

@@ -1,0 +1,28 @@
+<div class="mx-auto max-w-2xl space-y-4 px-4 py-8 text-sm">
+  <h1 class="text-2xl font-bold"><%= t('groups.title') %></h1>
+  <p class="text-muted-foreground"><%= t('groups.lead') %></p>
+
+  <%= form_with model: Group.new, url: groups_path, local: true, class: 'flex gap-2' do |f| %>
+    <%= f.text_field :name, required: true, placeholder: t('groups.name'), 'aria-label': t('groups.name'),
+          class: 'h-9 min-w-0 flex-1 rounded-md border border-input bg-background px-3' %>
+    <%= f.submit t('groups.create'),
+          class: 'h-9 cursor-pointer rounded-md bg-primary px-4 font-medium text-primary-foreground hover:bg-primary/90' %>
+  <% end %>
+
+  <ul class="divide-y rounded-md border bg-card shadow-card">
+    <% @groups.each do |group| %>
+      <li class="flex items-center gap-3 px-4 py-3">
+        <img src="<%= group.group_image_url %>" width="32" height="32" class="shrink-0 rounded" alt="" />
+        <div class="min-w-0 flex-1">
+          <%= link_to group.name, group_path(group), class: 'font-medium hover:underline' %>
+          <p class="text-xs text-muted-foreground">
+            <%= group.personal? ? t('groups.personal_note') : t('groups.summary', members: group.group_users.size, projects: group.group_projects.size) %>
+          </p>
+        </div>
+        <span class="shrink-0 rounded-full border px-2 py-0.5 text-xs">
+          <%= group.personal? ? t('groups.personal') : t("role.name.#{@roles[group.id]}") %>
+        </span>
+      </li>
+    <% end %>
+  </ul>
+</div>

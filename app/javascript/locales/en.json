@@ -116,7 +116,8 @@
       "projectImage": "Project Image",
       "currentImage": "Current Image"
     },
-    "members": "Members"
+    "members": "Members",
+    "groups": "Groups"
   },
   "message": {
     "readOnly": "You are viewing this project as a viewer. It is read-only.",
@@ -264,6 +265,8 @@
     "remove": "Remove",
     "removeName": "Remove {{name}}",
     "summary": "{{count}} people, administered by {{admins}}",
-    "note": "People join as their personal group. Everyone in a group joins with the same role. Someone who joins in more than one way gets the strongest role."
+    "note": "People join as their personal group. Everyone in a group joins with the same role. Someone who joins in more than one way gets the strongest role.",
+    "noGroupYet": "No group for them yet? Create one here:",
+    "manageGroups": "Manage groups"
   }
 }

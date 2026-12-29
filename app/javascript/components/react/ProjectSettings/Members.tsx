@@ -187,6 +187,12 @@ export default function Members({ projectId }: { projectId: string }) {
             {t('members.add')}
           </Button>
         </div>
+        <p className="text-xs text-muted-foreground">
+          {t('members.noGroupYet')}{' '}
+          <a href="/groups" className="underline hover:text-foreground">
+            {t('members.manageGroups')}
+          </a>
+        </p>
       </form>
 
       <div className="overflow-x-auto rounded-md border bg-card shadow-card">
