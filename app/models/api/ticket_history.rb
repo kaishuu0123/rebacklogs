@@ -1,0 +1,52 @@
+# 変更履歴。版には「変える前の状態」が残っているので、次の版(なければいまの値)と比べる
+class Api::TicketHistory
+  # 名前、参照先、表示する値
+  FIELDS = {
+    'title' => ['title'],
+    'body' => ['body'],
+    'point' => ['points'],
+    'is_done' => ['done'],
+    'project_ticket_status_id' => ['status', ProjectTicketStatus, :title],
+    'project_ticket_category_id' => ['category', ProjectTicketCategory, :title],
+    'assignee_id' => ['assignee', User, :username],
+    'sprint_id' => ['sprint', Sprint, :title],
+    'ticket_id' => ['story', Ticket, :title]
+  }.freeze
+
+  def initialize(ticket)
+    @ticket = ticket
+    @names = {}
+  end
+
+  def entries
+    versions = @ticket.versions.reorder(:id).to_a
+    users = User.where(id: versions.map(&:whodunnit)).pluck(:id, :username).to_h
+    states = versions.map { |version| version.object.present? ? PaperTrail.serializer.load(version.object) : nil }
+
+    versions.each_with_index.filter_map do |version, index|
+      changes = version.event == 'update' ? changes_between(states[index], states[index + 1] || @ticket.attributes) : []
+      next if version.event == 'update' && changes.empty?
+
+      { at: version.created_at, by: users[version.whodunnit.to_i], event: version.event, changes: changes }
+    end
+  end
+
+  private
+
+  def changes_between(before, after)
+    return [] unless before
+
+    FIELDS.filter_map do |column, (name, model, label)|
+      next if before[column] == after[column]
+
+      { field: name, before: value(before[column], model, label), after: value(after[column], model, label) }
+    end
+  end
+
+  def value(raw, model, label)
+    return raw unless model
+    return if raw.nil?
+
+    @names[[model, raw]] ||= { id: raw, name: model.find_by(id: raw)&.public_send(label) }
+  end
+end

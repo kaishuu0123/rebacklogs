@@ -131,6 +131,9 @@ ja:
         read: "読む"
         write: "書く"
     created:
+      usage: "使い方"
+      token: "トークン"
+      basic_auth_html: "Basic 認証の裏で使う場合は、Authorization の代わりに %{header} で送れます。"
       title: "「%{name}」を作りました"
       copy_now: "いまコピーしてください。この画面を閉じると、トークンは二度と表示されません。"
       copy: "コピー"

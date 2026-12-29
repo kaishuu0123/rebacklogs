@@ -18,6 +18,14 @@
     <p><%= t('access_tokens.projects') %>: <%= access_token_projects(@access_token, @project_titles) %> / <%= t('access_tokens.expires') %>: <%= access_token_expiry(@access_token) %></p>
   </div>
 
+  <div class="space-y-1.5 pt-2">
+    <h3 class="font-medium"><%= t('.usage') %></h3>
+    <p class="text-xs text-muted-foreground">API</p>
+    <pre class="overflow-x-auto rounded-lg bg-zinc-900 px-3 py-2.5 text-xs text-zinc-100"><code>curl -H "Authorization: Bearer &lt;<%= t('.token') %>&gt;" \
+  <%= Setting.site_url.presence || request.base_url %>/api/v1/projects</code></pre>
+    <p class="text-xs text-muted-foreground"><%= t('.basic_auth_html', header: tag.code("X-Rebacklogs-Token: <#{t('.token')}>")) %></p>
+  </div>
+
   <div class="flex justify-end">
     <%= link_to t('.back'), access_tokens_path, class: 'inline-flex h-9 cursor-pointer items-center rounded-md border border-input bg-background px-4 font-medium hover:bg-accent' %>
   </div>

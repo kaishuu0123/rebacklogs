@@ -60,6 +60,18 @@ Rails.application.routes.draw do
     get 'created', on: :collection
   end
 
+  namespace :api do
+    namespace :v1, defaults: { format: :json } do
+      resources :projects, only: [:index, :show], param: :prefix do
+        resources :sprints, only: :index
+      end
+      resources :sprints, only: :show
+      resources :tickets, only: [:index, :show], param: :number do
+        get 'history', on: :member
+      end
+    end
+  end
+
   get '/profiles', to: 'profiles#index'
   patch '/profiles', to: 'profiles#update'
   patch '/profiles/update_password', to: 'profiles#update_password'
