@@ -115,11 +115,12 @@
       "ticketPrefix": "Ticket Prefix",
       "projectImage": "Project Image",
       "currentImage": "Current Image"
-    }
+    },
+    "members": "Members"
   },
   "message": {
     "readOnly": "You are viewing this project as a viewer. It is read-only.",
-    "noDescription": "No description.",
+    "noDescription": "No description",
     "closeSprintTitle": "Close {{title}}?",
     "closeSprintDescription_one": "{{count}} story is not done. It stays in {{title}} after the sprint is closed.",
     "closeSprintDescription_other": "{{count}} stories are not done. They stay in {{title}} after the sprint is closed.",
@@ -166,7 +167,6 @@
     "withStory": "With Story",
     "leaveAComment": "Leave a comment",
     "leaveADescription": "Enter a description (Markdown available)",
-    "noDescription": "No description",
     "confirmDiscardChanges": "You have unsaved changes. Discard them?",
     "groups": "Groups",
     "chooseAFile": "Choose a file ...",
@@ -183,7 +183,9 @@
     "addDescription": "No description. Click here to add one",
     "discardTitle": "Discard your changes?",
     "discardDescription": "Your changes are not saved. Discarding them cannot be undone.",
-    "enterUrl": "Enter the link URL"
+    "enterUrl": "Enter the link URL",
+    "failedToAddMember": "Failed to add the member.",
+    "failedToRemoveMember": "Failed to remove the member."
   },
   "sync": {
     "unavailable": "sync unavailable",
@@ -241,5 +243,27 @@
     "sort_order": "Order",
     "is_done": "Done",
     "ticket_id": "Story"
+  },
+  "role": {
+    "project_admin": "Project administrator",
+    "project_member": "Project member",
+    "project_viewer": "Project viewer",
+    "group_admin": "Group administrator",
+    "group_member": "Group member"
+  },
+  "members": {
+    "who": "Who to add",
+    "placeholder": "Username (3+ characters) or one of your groups",
+    "add": "Add",
+    "name": "Who",
+    "kind": "Kind",
+    "role": "Role",
+    "personal": "Personal group",
+    "group": "Group",
+    "you": "You",
+    "remove": "Remove",
+    "removeName": "Remove {{name}}",
+    "summary": "{{count}} people, administered by {{admins}}",
+    "note": "People join as their personal group. Everyone in a group joins with the same role. Someone who joins in more than one way gets the strongest role."
   }
 }

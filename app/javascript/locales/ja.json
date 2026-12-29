@@ -114,11 +114,12 @@
       "ticketPrefix": "チケットプレフィックス",
       "projectImage": "プロジェクトのイメージ画像",
       "currentImage": "現在のイメージ"
-    }
+    },
+    "members": "メンバー"
   },
   "message": {
     "readOnly": "プロジェクト閲覧者として開いています。読むだけです。",
-    "noDescription": "説明はありません。",
+    "noDescription": "説明文なし",
     "closeSprintTitle": "{{title}} をクローズしますか？",
     "closeSprintDescription": "未完了のストーリーが {{count}} 件あります。クローズしても、ストーリーは {{title}} に入ったまま残ります。",
     "doneRatio": "{{done}} / {{total}}（{{percent}}%）",
@@ -164,7 +165,6 @@
     "withStory": "ストーリーと一緒に",
     "leaveAComment": "コメントを入力",
     "leaveADescription": "説明文を入力（Markdown 記法が使えます）",
-    "noDescription": "説明文なし",
     "confirmDiscardChanges": "編集中の内容が失われますが、よろしいですか？",
     "groups": "グループ",
     "chooseAFile": "ファイルを選択 ...",
@@ -181,7 +181,9 @@
     "addDescription": "説明文なし。ここを押して説明を追加",
     "discardTitle": "編集中の内容を破棄しますか？",
     "discardDescription": "編集中の内容は保存されていません。破棄すると元に戻せません。",
-    "enterUrl": "リンク先の URL を入力してください"
+    "enterUrl": "リンク先の URL を入力してください",
+    "failedToAddMember": "メンバーの追加に失敗しました。",
+    "failedToRemoveMember": "メンバーを外せませんでした。"
   },
   "sync": {
     "unavailable": "同期不可",
@@ -239,5 +241,27 @@
     "sort_order": "並び順",
     "is_done": "完了",
     "ticket_id": "ストーリー"
+  },
+  "role": {
+    "project_admin": "プロジェクト管理者",
+    "project_member": "プロジェクトメンバー",
+    "project_viewer": "プロジェクト閲覧者",
+    "group_admin": "グループ管理者",
+    "group_member": "グループメンバー"
+  },
+  "members": {
+    "who": "足す相手",
+    "placeholder": "ユーザー名（3 文字以上）か、あなたが入っているグループ",
+    "add": "追加",
+    "name": "だれ",
+    "kind": "種類",
+    "role": "役割",
+    "personal": "個人グループ",
+    "group": "グループ",
+    "you": "あなた",
+    "remove": "外す",
+    "removeName": "{{name}} を外す",
+    "summary": "{{count}} 人・グループ管理者 {{admins}}",
+    "note": "人は個人グループとして入ります。グループを足すと、そのグループの全員が同じ役割で入ります。複数の道で入っている人は、いちばん強い役割が効きます。"
   }
 }

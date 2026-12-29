@@ -6,7 +6,7 @@ class ProjectsController < ApplicationController
     :show, :edit, :update,
     :settings,
     :users,
-    :groups, :add_group, :delete_group,
+    :groups, :add_group, :update_group, :delete_group,
     :delete_image,
     :project_tags
   ]
@@ -111,15 +111,27 @@ class ProjectsController < ApplicationController
   end
 
   def groups
-    @groups = @project.groups
+    @links = @project.group_projects.includes(group: { group_users: :user }).order(:created_at, :id)
   end
 
   def add_group
     group = Group.find(params[:group_id])
     return head :forbidden unless current_user.can_add_to_project?(group)
 
-    link = @project.group_projects.create(group: group)
-    head :unprocessable_content unless link.persisted?
+    link = @project.group_projects.create(group: group, **role_params)
+    return head :unprocessable_content unless link.persisted?
+
+    head :no_content
+  end
+
+  def update_group
+    link = @project.group_projects.find_by!(group_id: params[:group_id])
+
+    if link.update(role_params)
+      head :no_content
+    else
+      render json: { error: link.errors.full_messages.first }, status: :unprocessable_content
+    end
   end
 
   def delete_group
@@ -146,6 +158,16 @@ class ProjectsController < ApplicationController
 
   def project_params
     params.fetch(:project, {}).permit(:title, :body, :ticket_prefix, :is_public, :image)
+  end
+
+  # 知らない役割は無視せず、既定値にもしない
+  def role_params
+    return {} if params[:role].blank?
+
+    role = params[:role].to_s
+    raise ActionController::BadRequest unless GroupProject.roles.key?(role)
+
+    { role: role }
   end
 
   def set_project

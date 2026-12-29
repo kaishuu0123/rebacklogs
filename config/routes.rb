@@ -41,6 +41,7 @@ Rails.application.routes.draw do
       get 'project_tags'
 
       post 'add_group'
+      patch 'update_group/:group_id', action: 'update_group'
       delete 'delete_group/:group_id', action: 'delete_group'
       delete 'delete_image'
     end
