@@ -19,7 +19,9 @@ export default function TicketHeader({
   isEdit,
   onEdit,
   onDelete,
-  closeButton,
+  full = false,
+  leading,
+  trailing,
 }: {
   ticket: Ticket | undefined; // 読み込み中は undefined
   ticketType: TicketType;
@@ -27,7 +29,10 @@ export default function TicketHeader({
   isEdit: boolean;
   onEdit: () => void;
   onDelete: () => void;
-  closeButton: ReactNode;
+  full?: boolean;
+  // 全画面では、左に戻る入口とパンくずを出す
+  leading?: ReactNode;
+  trailing: ReactNode;
 }) {
   const { t } = useTranslation();
   const story =
@@ -44,13 +49,19 @@ export default function TicketHeader({
 
   return (
     <div className="sticky top-0 z-10 flex items-center gap-2 border-b bg-background px-4 py-3">
-      <span className="text-muted-foreground">
-        {ticketType === 'stories' ? t('title.story') : t('title.task')}
-      </span>
-      <span className="rounded border border-border bg-background px-1.5 py-0.5 font-mono">
-        {ticketNumber}
-      </span>
-      <div className="ml-auto flex items-center gap-2 text-muted-foreground">
+      {full ? (
+        leading
+      ) : (
+        <>
+          <span className="text-muted-foreground">
+            {ticketType === 'stories' ? t('title.story') : t('title.task')}
+          </span>
+          <span className="rounded border border-border bg-background px-1.5 py-0.5 font-mono">
+            {ticketNumber}
+          </span>
+        </>
+      )}
+      <div className="ml-auto flex shrink-0 items-center gap-2 text-muted-foreground">
         {ticket && !isEdit && (
           <button
             type="button"
@@ -116,7 +127,7 @@ export default function TicketHeader({
             </DropdownMenuContent>
           </DropdownMenu>
         )}
-        {closeButton}
+        {trailing}
       </div>
     </div>
   );

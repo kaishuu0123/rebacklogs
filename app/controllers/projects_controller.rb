@@ -90,10 +90,10 @@ class ProjectsController < ApplicationController
 
       redirect_to(root_path, alert: t('message.ticket_not_found', ticket_number: ticket_number, default: "Ticket #{ticket_number} not Found")) && return if ticket.blank?
 
-      redirect_to_with_ticket(ticket_number, project, ticket)
+      return render_full_screen(project, ticket)
     end
 
-    redirect_to(root_path, alert: t('message.ticket_not_found', ticket_number: ticket_number, default: "Ticket #{ticket_number} not Found")) && return if ticket.blank?
+    redirect_to(root_path, alert: t('message.ticket_not_found', ticket_number: ticket_number, default: "Ticket #{ticket_number} not Found"))
   end
 
   def destroy
@@ -145,20 +145,23 @@ class ProjectsController < ApplicationController
     @project = Project.find(params[:id])
   end
 
-  def redirect_to_with_ticket(ticket_number, project, ticket)
-    case ticket.type
-    when 'Story'
-      redirect_to project_path(project, ticket: ticket.ticket_number_with_ticket_prefix)
-    when 'Task'
-      story = ticket.story
-      sprint = story.sprint
+  # チケットだけを全画面で出す。下に敷く一覧は、タスクなら Sprint のカンバン、ほかはバックログ
+  def render_full_screen(project, ticket)
+    @project = project
+    @full_ticket = {
+      type: ticket.type == 'Task' ? 'tasks' : 'stories',
+      id: ticket.id,
+      number: ticket.ticket_number_with_ticket_prefix
+    }
 
-      if sprint.blank?
-        redirect_to(project_path(project, ticket: story.ticket_number_with_ticket_prefix),
-                    alert: t('message.task_is_not_in_sprint', ticket_number: ticket_number, default: 'Task is not in Sprint. Currently showing Story.')) && return
-      end
-
-      redirect_to project_sprint_kanban_path(project, sprint, ticket: ticket.ticket_number_with_ticket_prefix)
+    @sprint = ticket.story&.sprint if ticket.type == 'Task'
+    if @sprint
+      @list_path = project_sprint_kanban_path(project, @sprint)
+      render 'sprints/kanban'
+    else
+      @list_path = project_path(project)
+      @opening_sprints = project.sprints.opening
+      render 'projects/show'
     end
   end
 end

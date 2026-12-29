@@ -19,6 +19,7 @@ if @ticket.class == Story
     json.array! @ticket.tasks do |task|
       json.extract! task, *Task.attribute_names
       json.project_ticket_status task&.project_ticket_status&.title
+      json.assignee task.assignee&.username
     end
   end
 end

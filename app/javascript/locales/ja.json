@@ -32,7 +32,12 @@
     "actions": "操作",
     "copyToClipboard": "コピー",
     "copiedToClipboard": "クリップボードにコピーしました",
-    "cannotCopiedToClipboard": "クリップボードにコピーできませんでした"
+    "cannotCopiedToClipboard": "クリップボードにコピーできませんでした",
+    "fullScreen": "全画面で開く",
+    "backToPanel": "パネルに戻す",
+    "backToBacklog": "バックログに戻る",
+    "backToSprint": "{{name}} に戻る",
+    "backToClosedSprints": "クローズされた Sprint に戻る"
   },
   "title": {
     "relatedTasks": "関連するタスク",
@@ -54,7 +59,8 @@
     "backlogs": "バックログ",
     "kanban": "カンバン",
     "openingSprints": "進行中の Sprint",
-    "closedSprints": "クローズされた Sprint"
+    "closedSprints": "クローズされた Sprint",
+    "backlog": "バックログ"
   },
   "ticket": {
     "title": "タイトル",

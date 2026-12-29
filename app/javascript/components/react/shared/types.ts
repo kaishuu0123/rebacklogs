@@ -101,3 +101,12 @@ export interface BacklogsData {
   sprints: Sprint[];
   storiesInBacklogs: Story[];
 }
+
+/** ストーリーの詳細に入るタスク。ステータスと担当者は名前だけが来る */
+export interface StoryTask {
+  id: number;
+  title: string;
+  ticket_number_with_ticket_prefix: string;
+  project_ticket_status: string | null;
+  assignee: string | null;
+}

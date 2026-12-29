@@ -12,6 +12,7 @@ import { toast } from 'sonner';
 import api from '~/lib/api';
 import type {
   Story,
+  StoryTask,
   Tag,
   Task,
   TicketCategory,
@@ -40,7 +41,9 @@ interface Props {
   onSuccess?: () => void;
   // 閉じる操作は枠の側にあるので、未保存の入力があるかを知らせる
   onDirtyChange: (dirty: boolean) => void;
-  closeButton?: ReactNode;
+  full?: boolean;
+  leading?: ReactNode;
+  trailing?: ReactNode;
   onOpenTicket?: (ticket: OpenTicket) => void;
   onNewTask?: (storyId: number) => void;
 }
@@ -55,7 +58,9 @@ export default function TicketDetail({
   onClose,
   onSuccess,
   onDirtyChange,
-  closeButton,
+  full = false,
+  leading,
+  trailing,
   onOpenTicket,
   onNewTask,
 }: Props) {
@@ -314,7 +319,7 @@ export default function TicketDetail({
 
   const fields = (
     <TicketFields
-      layout={isNew ? 'column' : 'grid'}
+      layout={isNew ? 'column' : full ? 'stack' : 'grid'}
       projectId={projectId}
       ticketId={ticketId}
       ticketType={ticketType}
@@ -362,7 +367,9 @@ export default function TicketDetail({
       isEdit={isEdit}
       onEdit={startEdit}
       onDelete={handleDelete}
-      closeButton={closeButton}
+      full={full}
+      leading={leading}
+      trailing={trailing}
     />
   );
 
@@ -382,109 +389,160 @@ export default function TicketDetail({
   return (
     <>
       {header}
-      <div className="space-y-4 p-4">
-        {isEdit ? (
-          editForm
-        ) : (
-          <TicketView
-            ticket={displayTicket}
-            parent={
-              parent && (
-                <ParentStory
-                  story={parent}
-                  onOpen={() =>
-                    onOpenTicket?.({
-                      type: 'stories',
-                      id: parent.id,
-                      number: parent.ticket_number_with_ticket_prefix,
-                    })
-                  }
-                />
-              )
-            }
-          />
-        )}
-
-        {storyTicket && (
-          <div className="space-y-1">
-            <div className="flex items-center justify-between">
-              <span className="font-medium text-muted-foreground">
-                {t('title.relatedTasks')}
+      {/* 全画面は左に本文、右に項目。パネルは縦に並べる */}
+      <div
+        className={
+          full
+            ? 'mx-auto grid w-full max-w-[1080px] grid-cols-[minmax(0,1fr)_280px] grid-rows-[auto_1fr] items-start gap-x-8 gap-y-5 p-6'
+            : 'flex flex-col gap-4 p-4'
+        }
+      >
+        <div className="min-w-0 space-y-4">
+          {full && (
+            <div className="flex items-center gap-1.5">
+              <span className="text-muted-foreground">
+                {ticketType === 'stories' ? t('title.story') : t('title.task')}
               </span>
-              <button
-                type="button"
-                onClick={() => onNewTask?.(storyTicket.id)}
-                className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-md px-2 hover:bg-accent"
-              >
-                <Plus size={14} /> {t('action.addTask')}
-              </button>
+              <span className="rounded border border-border bg-background px-1.5 py-0.5 font-mono">
+                {ticketNumber}
+              </span>
             </div>
-            {storyTicket.tasks?.map((task) => (
-              <div key={task.id} className="flex items-center gap-2">
-                <span className="shrink-0 rounded border border-border bg-background px-1 py-0.5 font-mono text-foreground">
-                  {task.ticket_number_with_ticket_prefix}
+          )}
+          {isEdit ? (
+            editForm
+          ) : (
+            <TicketView
+              ticket={displayTicket}
+              large={full}
+              parent={
+                parent && (
+                  <ParentStory
+                    story={parent}
+                    onOpen={() =>
+                      onOpenTicket?.({
+                        type: 'stories',
+                        id: parent.id,
+                        number: parent.ticket_number_with_ticket_prefix,
+                      })
+                    }
+                  />
+                )
+              }
+            />
+          )}
+
+          {storyTicket && (
+            <div className="space-y-1">
+              <div className="flex items-center justify-between">
+                <span className="font-medium text-muted-foreground">
+                  {t('title.relatedTasks')}
                 </span>
-                <span className="min-w-0 break-words">{task.title}</span>
-                <span className="ml-auto shrink-0 text-muted-foreground">
-                  {task.project_ticket_status?.title}
-                </span>
+                <button
+                  type="button"
+                  onClick={() => onNewTask?.(storyTicket.id)}
+                  className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-md px-2 hover:bg-accent"
+                >
+                  <Plus size={14} /> {t('action.addTask')}
+                </button>
               </div>
-            ))}
-          </div>
-        )}
-
-        {fields}
-
-        {/* Tabs (comments + history) */}
-        <div>
-          <div className="flex gap-2 border-b">
-            <button
-              type="button"
-              onClick={() => setTab('comments')}
-              className={`inline-flex items-center gap-1 px-3 py-2 font-medium ${tab === 'comments' ? 'border-b-2 border-primary text-primary' : 'text-muted-foreground'}`}
-            >
-              <MessageCircle size={16} /> {t('tab.comment')}
-            </button>
-            <button
-              type="button"
-              onClick={() => setTab('history')}
-              className={`inline-flex items-center gap-1 px-3 py-2 text-sm font-medium ${tab === 'history' ? 'border-b-2 border-primary text-primary' : 'text-muted-foreground'}`}
-            >
-              <Clock size={16} /> {t('tab.history')}
-            </button>
-          </div>
-          <div className="mt-3">
-            {tab === 'comments' && (
-              <CommentsTab
-                comments={displayTicket?.comments}
-                commentBody={commentBody}
-                setCommentBody={setCommentBody}
-                onSubmit={() => {
-                  if (commentBody.trim()) {
-                    createCommentMutation.mutate(commentBody.trim());
-                  }
-                }}
-                onDelete={(id) => deleteCommentMutation.mutate(id)}
-                isPending={createCommentMutation.isPending}
-              />
-            )}
-            {tab === 'history' && (
-              <HistoryTab histories={displayTicket?.histories} />
-            )}
-          </div>
+              <ul
+                className={
+                  full
+                    ? 'divide-y overflow-hidden rounded-md border shadow-card empty:hidden'
+                    : 'space-y-1'
+                }
+              >
+                {(storyTicket.tasks as unknown as StoryTask[])?.map((task) => (
+                  <li
+                    key={task.id}
+                    className={`flex items-center gap-2 ${full ? 'min-h-10 px-2.5' : ''}`}
+                  >
+                    <span className="shrink-0 rounded border border-border bg-background px-1 py-0.5 font-mono text-foreground">
+                      {task.ticket_number_with_ticket_prefix}
+                    </span>
+                    <span className="min-w-0 flex-1 break-words">
+                      {task.title}
+                    </span>
+                    {full && task.assignee && (
+                      <span className="shrink-0 text-xs text-muted-foreground">
+                        {task.assignee}
+                      </span>
+                    )}
+                    {task.project_ticket_status && (
+                      <span
+                        className={
+                          full
+                            ? 'shrink-0 rounded-full border px-2 text-xs'
+                            : 'shrink-0 text-muted-foreground'
+                        }
+                      >
+                        {task.project_ticket_status}
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
 
-        <div className="space-y-0.5 text-xs text-muted-foreground">
-          {displayTicket.created_user && (
-            <p>
-              {t('ticket.createdBy')} {displayTicket.created_user.username}
-            </p>
-          )}
-          {displayTicket.last_updated_user && (
-            <p>
-              {t('ticket.updatedBy')} {displayTicket.last_updated_user.username}
-            </p>
-          )}
+        <div className={full ? 'col-start-2 row-span-2 row-start-1' : ''}>
+          {fields}
+        </div>
+
+        <div className="min-w-0 space-y-4">
+          {/* Tabs (comments + history) */}
+          <div>
+            <div className="flex gap-2 border-b">
+              <button
+                type="button"
+                onClick={() => setTab('comments')}
+                className={`inline-flex items-center gap-1 px-3 py-2 font-medium ${tab === 'comments' ? 'border-b-2 border-primary text-primary' : 'text-muted-foreground'}`}
+              >
+                <MessageCircle size={16} /> {t('tab.comment')}
+              </button>
+              <button
+                type="button"
+                onClick={() => setTab('history')}
+                className={`inline-flex items-center gap-1 px-3 py-2 text-sm font-medium ${tab === 'history' ? 'border-b-2 border-primary text-primary' : 'text-muted-foreground'}`}
+              >
+                <Clock size={16} /> {t('tab.history')}
+              </button>
+            </div>
+            <div className="mt-3">
+              {tab === 'comments' && (
+                <CommentsTab
+                  comments={displayTicket?.comments}
+                  commentBody={commentBody}
+                  setCommentBody={setCommentBody}
+                  onSubmit={() => {
+                    if (commentBody.trim()) {
+                      createCommentMutation.mutate(commentBody.trim());
+                    }
+                  }}
+                  onDelete={(id) => deleteCommentMutation.mutate(id)}
+                  isPending={createCommentMutation.isPending}
+                />
+              )}
+              {tab === 'history' && (
+                <HistoryTab histories={displayTicket?.histories} />
+              )}
+            </div>
+          </div>
+
+          <div className="space-y-0.5 text-xs text-muted-foreground">
+            {displayTicket.created_user && (
+              <p>
+                {t('ticket.createdBy')} {displayTicket.created_user.username}
+              </p>
+            )}
+            {displayTicket.last_updated_user && (
+              <p>
+                {t('ticket.updatedBy')}{' '}
+                {displayTicket.last_updated_user.username}
+              </p>
+            )}
+          </div>
         </div>
       </div>
     </>

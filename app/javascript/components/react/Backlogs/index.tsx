@@ -36,6 +36,8 @@ interface Props {
   projectTitle: string;
   isPublic: boolean;
   initialTicket?: OpenTicket | null;
+  initialFull?: boolean;
+  listPath?: string | null;
 }
 
 export default function Backlogs(props: Props) {
@@ -55,14 +57,24 @@ function BacklogsInner({
   projectTitle,
   isPublic,
   initialTicket,
+  initialFull,
+  listPath,
 }: Props) {
   const { t } = useTranslation();
   const { lastReceivedAt, connectionStatus } = useProjectChannel(projectId);
   const qc = useQueryClient();
   const [searchKeyword, setSearchKeyword] = useState('');
   const [layout, setLayout] = useState<Layout>('DEFAULT');
-  const { ticket, openTicket, closeTicket, dirtyRef } =
-    useOpenTicket(initialTicket);
+  const {
+    ticket,
+    full,
+    openTicket,
+    closeTicket,
+    expand,
+    shrink,
+    backToList,
+    dirtyRef,
+  } = useOpenTicket(initialTicket, { initialFull, listPath });
   const [newStoryOpen, setNewStoryOpen] = useState(false);
   const [activeId, setActiveId] = useState<number | null>(null);
   const [dragWidth, setDragWidth] = useState<number | null>(null);
@@ -197,7 +209,9 @@ function BacklogsInner({
   return (
     <SelectedTicketContext.Provider value={ticket?.id ?? null}>
       <div className="flex items-start">
-        <div className="min-w-0 flex-1 text-sm">
+        <div
+          className={`min-w-0 flex-1 text-sm ${ticket && full ? 'hidden' : ''}`}
+        >
           {/* Top bar */}
           <div className="sticky top-0 z-10 flex flex-wrap items-center gap-3 bg-background px-4 py-3">
             <div className="flex min-w-0 items-center gap-1.5 text-sm">
@@ -359,6 +373,12 @@ function BacklogsInner({
             ticket={ticket}
             onClose={closeTicket}
             onOpenTicket={openTicket}
+            full={full}
+            onExpand={expand}
+            onShrink={shrink}
+            onBack={backToList}
+            backLabel={t('action.backToBacklog')}
+            crumbs={[projectTitle, t('title.backlog')]}
             projectId={projectId}
             dirtyRef={dirtyRef}
             onSuccess={() =>
