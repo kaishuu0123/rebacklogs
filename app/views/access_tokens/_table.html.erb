@@ -1,0 +1,51 @@
+<%# access_tokens: 並べるもの / owner: 持ち主の列を出すか / revoke_path: 取り消し先を作る %>
+<div class="overflow-x-auto rounded-lg border bg-card">
+  <table class="w-full text-sm">
+    <thead class="border-b bg-muted/50 text-left text-muted-foreground">
+      <tr>
+        <th scope="col" class="whitespace-nowrap px-3 py-2 font-medium"><%= t('access_tokens.name') %></th>
+        <% if owner %><th scope="col" class="whitespace-nowrap px-3 py-2 font-medium"><%= t('access_tokens.owner') %></th><% end %>
+        <th scope="col" class="whitespace-nowrap px-3 py-2 font-medium"><%= t('access_tokens.abilities') %></th>
+        <th scope="col" class="whitespace-nowrap px-3 py-2 font-medium"><%= t('access_tokens.projects') %></th>
+        <th scope="col" class="whitespace-nowrap px-3 py-2 font-medium"><%= t('access_tokens.expires') %></th>
+        <th scope="col" class="whitespace-nowrap px-3 py-2 font-medium"><%= t('access_tokens.last_used') %></th>
+        <th scope="col" class="px-3 py-2"><span class="sr-only"><%= t('access_tokens.revoke') %></span></th>
+      </tr>
+    </thead>
+    <tbody class="divide-y">
+      <% access_tokens.each do |access_token| %>
+        <tr>
+          <th scope="row" class="px-3 py-2 text-left font-medium"><%= access_token.name %></th>
+          <% if owner %><td class="px-3 py-2"><%= access_token.user.username %></td><% end %>
+          <td class="max-w-xs px-3 py-2 leading-6"><%= ability_tags(access_token.abilities) %></td>
+          <td class="px-3 py-2 text-muted-foreground"><%= access_token_projects(access_token, @project_titles) %></td>
+          <td class="whitespace-nowrap px-3 py-2 tabular-nums"><%= access_token_expiry(access_token) %></td>
+          <td class="whitespace-nowrap px-3 py-2 text-muted-foreground"><%= access_token_last_used(access_token) %></td>
+          <td class="px-3 py-2 text-right">
+            <% dialog = "revoke-#{access_token.id}" %>
+            <button type="button" onclick="document.getElementById('<%= dialog %>').showModal()"
+                    class="h-8 cursor-pointer whitespace-nowrap rounded-md border border-input px-3 text-destructive hover:bg-destructive/10"><%= t('access_tokens.revoke') %></button>
+            <dialog id="<%= dialog %>" class="m-auto w-full max-w-md rounded-lg border bg-background p-5 text-left text-foreground shadow-xl backdrop:bg-black/50">
+              <div class="space-y-4">
+                <h2 class="text-base font-semibold"><%= t('access_tokens.confirm_revoke', name: access_token.name) %></h2>
+                <p class="text-muted-foreground"><%= t('access_tokens.revoke_note') %></p>
+                <div class="rounded-md bg-muted px-3 py-2 text-xs text-muted-foreground">
+                  <p><%= t('access_tokens.last_used') %>: <%= access_token_last_used(access_token) %></p>
+                  <p><%= t('access_tokens.projects') %>: <%= access_token_projects(access_token, @project_titles) %> / <%= t('access_tokens.expires') %>: <%= access_token_expiry(access_token) %></p>
+                </div>
+                <div class="flex justify-end gap-2">
+                  <form method="dialog"><button class="h-9 cursor-pointer rounded-md border border-input px-4 font-medium hover:bg-accent"><%= t('access_tokens.cancel') %></button></form>
+                  <%= button_to t('access_tokens.revoke'), revoke_path.call(access_token), method: :delete,
+                        class: 'h-9 cursor-pointer rounded-md border border-destructive/40 px-4 font-medium text-destructive hover:bg-destructive/10' %>
+                </div>
+              </div>
+            </dialog>
+          </td>
+        </tr>
+      <% end %>
+      <% if access_tokens.empty? %>
+        <tr><td colspan="<%= owner ? 7 : 6 %>" class="px-3 py-3 text-muted-foreground"><%= t('access_tokens.empty') %></td></tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

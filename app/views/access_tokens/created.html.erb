@@ -1,0 +1,24 @@
+<div class="container mx-auto max-w-4xl space-y-4 px-4 py-8 text-sm">
+  <h1 class="text-xl font-bold"><%= t('access_tokens.title') %></h1>
+  <h2 class="text-base font-semibold"><%= t('.title', name: @access_token.name) %></h2>
+
+  <p class="rounded-lg bg-amber-100 px-3 py-2.5 text-amber-900 dark:bg-amber-950 dark:text-amber-200"><%= t('.copy_now') %></p>
+
+  <div class="flex items-center gap-3 rounded-lg border bg-muted/50 px-3 py-2.5">
+    <code id="new-access-token" class="min-w-0 flex-1 break-all font-medium"><%= @token %></code>
+    <button type="button" data-copy="<%= @token %>" data-copied="<%= t('.copied') %>"
+            class="inline-flex h-9 shrink-0 cursor-pointer items-center gap-2 rounded-md bg-primary px-4 font-medium text-primary-foreground hover:bg-primary/90">
+      <i data-lucide="copy" class="size-4"></i><%= t('.copy') %>
+    </button>
+  </div>
+  <p class="sr-only" role="status" data-copy-status></p>
+
+  <div class="space-y-1 text-muted-foreground">
+    <p><%= t('access_tokens.abilities') %>: <%= ability_tags(@access_token.abilities) %></p>
+    <p><%= t('access_tokens.projects') %>: <%= access_token_projects(@access_token, @project_titles) %> / <%= t('access_tokens.expires') %>: <%= access_token_expiry(@access_token) %></p>
+  </div>
+
+  <div class="flex justify-end">
+    <%= link_to t('.back'), access_tokens_path, class: 'inline-flex h-9 cursor-pointer items-center rounded-md border border-input bg-background px-4 font-medium hover:bg-accent' %>
+  </div>
+</div>

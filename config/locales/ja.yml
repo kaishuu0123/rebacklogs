@@ -35,6 +35,7 @@ ja:
     remove: 削除
     settings: 管理
   message:
+    access_token_revoked: "「%{name}」を取り消しました。"
     invitation_revoked: "招待リンクを取り消しました。"
     invitation_required: "登録には招待リンクが必要です。管理者に確認してください。"
     invitation_invalid: "この招待リンクは使えません。期限が切れたか、すでに使われています。"
@@ -84,6 +85,57 @@ ja:
       change_password: パスワード変更
       choose_a_file: ファイルを選択 ...
       user_gravatar: Gravatar アイコンを使う
+  access_tokens:
+    title: "アクセストークン"
+    name: "名前"
+    owner: "持ち主"
+    abilities: "アビリティ"
+    projects: "プロジェクト"
+    expires: "期限"
+    last_used: "最後に使った"
+    revoke: "取り消す"
+    cancel: "キャンセル"
+    all_projects: "すべて"
+    never: "期限なし"
+    expired: "期限切れ"
+    never_used: "一度も使っていない"
+    ago: "%{time}前"
+    empty: "トークンはありません。"
+    confirm_revoke: "「%{name}」を取り消しますか？"
+    revoke_note: "このトークンを使っている道具やスクリプトは、すぐに使えなくなります。元に戻せません。"
+    days_left:
+      one: "あと %{count} 日"
+      other: "あと %{count} 日"
+    ability_descriptions:
+      projects_read: "プロジェクト、Sprint、選べる値（ステータス、カテゴリ、メンバー）を読む"
+      tickets_read: "チケット、コメント、変更履歴を読む"
+      tickets_write: "チケットを作る・変える・動かす"
+      comments_write: "コメントを書く"
+    index:
+      lead: "API や MCP から、あなたとして Re:Backlogs を使うための鍵です。できることは、あなた自身の権限を超えません。"
+      create: "トークンを作る"
+      note: "トークンそのものは、作った直後にしか表示しません。ここに出るのは名前と使われ方だけです。"
+    new:
+      title: "トークンを作る"
+      name_note: "あとで見分けるための名前です。"
+      expiry: "%{days} 日（%{date} まで）"
+      abilities: "できること（アビリティ）"
+      implied_note: "書くアビリティを選ぶと、対応する読むアビリティも一緒に選ばれます。"
+      projects: "使えるプロジェクト"
+      scope_all: "すべてのプロジェクト（あなたが入れるもの全部）"
+      scope_selected: "選んだプロジェクトだけ"
+      no_projects: "選べるプロジェクトがありません。"
+      role_note: "実際にできることは、あなたの役割と、ここで選んだアビリティの、弱いほうになります。あなたがプロジェクト閲覧者のプロジェクトでは、tickets:write を選んでも書けません。"
+      submit: "作る"
+      kinds:
+        read: "読む"
+        write: "書く"
+    created:
+      title: "「%{name}」を作りました"
+      copy_now: "いまコピーしてください。この画面を閉じると、トークンは二度と表示されません。"
+      copy: "コピー"
+      copied: "コピーしました。"
+      back: "一覧に戻る"
   auth_connections:
     local: ローカル認証
     certificate_regenerated: "署名の鍵と証明書を作り直しました。新しい証明書を IdP に登録してください。"
@@ -105,6 +157,9 @@ ja:
       id_missing: クライアント ID を入れてください。
       site_url: このサイトの URL は、https://example.com の形で入れてください。
   application_settings:
+    access_tokens:
+      index:
+        lead: "全員のトークンです。漏れたときや、使う人がいなくなったときに取り消せます。トークンそのものは保存していないので、表示できません。"
     title: アプリケーション設定
     common:
       sidebar:
@@ -112,6 +167,7 @@ ja:
         group_managements: グループ管理
         user_managements: ユーザー管理
         external_logins: 外部ログイン
+        access_tokens: "アクセストークン"
     dashboard:
       index:
         title: 一般設定

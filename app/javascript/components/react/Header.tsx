@@ -1,4 +1,5 @@
 import {
+  KeyRoundIcon,
   LogOutIcon,
   PaletteIcon,
   SettingsIcon,
@@ -32,6 +33,7 @@ type CurrentUser = {
   isAdmin: boolean;
   settingsPath: string;
   profilePath: string;
+  accessTokensPath: string;
   groupsPath: string;
   signOutPath: string;
 };
@@ -227,6 +229,12 @@ export default function Header({
                     <a href={currentUser.profilePath}>
                       <UserIcon size={14} />
                       {t('settings.profile')}
+                    </a>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <a href={currentUser.accessTokensPath}>
+                      <KeyRoundIcon size={14} />
+                      {t('settings.accessTokens')}
                     </a>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>

@@ -119,6 +119,7 @@
       "ticketPrefix": "チケットプレフィックス"
     },
     "members": "メンバー",
+    "accessTokens": "アクセストークン",
     "groups": "グループ",
     "deleteProject": {
       "title": "プロジェクトを削除",

@@ -120,6 +120,7 @@
       "ticketPrefix": "Ticket Prefix"
     },
     "members": "Members",
+    "accessTokens": "Access tokens",
     "groups": "Groups",
     "deleteProject": {
       "title": "Delete project",

@@ -41,6 +41,57 @@ en:
     user_settings: User settings
     remove: Remove
     settings: Settings
+  access_tokens:
+    title: "Access tokens"
+    name: "Name"
+    owner: "Owner"
+    abilities: "Abilities"
+    projects: "Projects"
+    expires: "Expires"
+    last_used: "Last used"
+    revoke: "Revoke"
+    cancel: "Cancel"
+    all_projects: "All"
+    never: "Never"
+    expired: "Expired"
+    never_used: "Never used"
+    ago: "%{time} ago"
+    empty: "No tokens."
+    confirm_revoke: "Revoke \"%{name}\"?"
+    revoke_note: "Tools and scripts that use this token stop working right away. This cannot be undone."
+    days_left:
+      one: "%{count} day left"
+      other: "%{count} days left"
+    ability_descriptions:
+      projects_read: "Read projects, sprints and the values you can choose (statuses, categories, members)"
+      tickets_read: "Read tickets, comments and change history"
+      tickets_write: "Create, change and move tickets"
+      comments_write: "Write comments"
+    index:
+      lead: "Keys for using Re:Backlogs as yourself through the API or MCP. A token can never do more than you can."
+      create: "Create a token"
+      note: "A token is shown only right after it is created. This list shows only its name and how it is used."
+    new:
+      title: "Create a token"
+      name_note: "A name to recognize it later."
+      expiry: "%{days} days (until %{date})"
+      abilities: "What it can do (abilities)"
+      implied_note: "Choosing a write ability also chooses the matching read ability."
+      projects: "Projects it can use"
+      scope_all: "All projects (everything you can get into)"
+      scope_selected: "Only the chosen projects"
+      no_projects: "There is no project to choose."
+      role_note: "What it can actually do is the weaker of your role and the abilities chosen here. In a project where you are a viewer, it cannot write even with tickets:write."
+      submit: "Create"
+      kinds:
+        read: "Read"
+        write: "Write"
+    created:
+      title: "Created \"%{name}\""
+      copy_now: "Copy it now. Once you leave this page, the token is never shown again."
+      copy: "Copy"
+      copied: "Copied."
+      back: "Back to the list"
   auth_connections:
     local: Local account
     certificate_regenerated: "Regenerated the signing key and certificate. Register the new certificate in the provider."
@@ -62,6 +113,9 @@ en:
       id_missing: Enter the client ID.
       site_url: Enter the URL of this site like https://example.com.
   application_settings:
+    access_tokens:
+      index:
+        lead: "Everyone's tokens. Revoke one that has leaked or is no longer used by anyone. The tokens themselves are not stored, so they cannot be shown."
     title: Application settings
     common:
       sidebar:
@@ -69,6 +123,7 @@ en:
         group_managements: Group Managements
         user_managements: User Managements
         external_logins: External login
+        access_tokens: "Access tokens"
     dashboard:
       index:
         title: General Settings
@@ -255,6 +310,7 @@ en:
         cancel: Cancel
         save: Save
   message:
+    access_token_revoked: "Revoked \"%{name}\"."
     invitation_revoked: "The invitation link was revoked."
     invitation_required: "You need an invitation link to sign up. Ask an administrator."
     invitation_invalid: "This invitation link cannot be used. It has expired or has already been used."
