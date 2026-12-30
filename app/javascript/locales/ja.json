@@ -280,6 +280,14 @@
     "history": "更新履歴"
   },
   "editor": {
+    "paragraph": "本文",
+    "headingLevel": "見出し {{level}}",
+    "strike": "打ち消し線",
+    "orderedList": "番号付きリスト",
+    "taskList": "チェックリスト",
+    "quote": "引用",
+    "code": "コードブロック",
+    "table": "表",
     "attach": "画像やファイルを添付",
     "uploading": "添付しています…",
     "attachHint": "画像を貼り付けるか、ファイルをドロップすると、本文に入ります。",
