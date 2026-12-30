@@ -1,17 +1,9 @@
 <!DOCTYPE html>
 <html lang="<%= I18n.locale %>">
   <head>
-    <% custom_title = [] %>
-    <% custom_title << @project.title if @project.present? %>
-    <% custom_title << Setting.site_title if Setting.site_title.present? %>
-
     <%= raw(Setting.head_custom_script) if Setting.head_custom_script.present? %>
 
-    <% if custom_title.present? %>
-    <title><%= custom_title.push('Re:Backlogs').join(' | ') %></title>
-    <% else %>
-    <title>Re:Backlogs</title>
-    <% end %>
+    <title><%= [@project&.title, app_name].compact_blank.join(' | ') %></title>
 
     <link rel="icon" href="/favicon.ico" sizes="48x48">
     <link rel="icon" href="/icon.svg" type="image/svg+xml">

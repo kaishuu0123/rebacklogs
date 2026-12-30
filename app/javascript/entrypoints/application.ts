@@ -189,6 +189,14 @@ document.addEventListener('click', (event) => {
   }
 });
 
+// ファイルを選んだら、そのまま送る
+document.addEventListener('change', (event) => {
+  const input = event.target as HTMLInputElement;
+  if (input.matches('input[type="file"][data-auto-submit]')) {
+    input.form?.requestSubmit();
+  }
+});
+
 // 書くアビリティを選ぶと読むアビリティも選び、読むほうを外すと書くほうも外す
 document.addEventListener('change', (event) => {
   const box = event.target as HTMLInputElement;

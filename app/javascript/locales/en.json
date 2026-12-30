@@ -112,7 +112,12 @@
     "ticketCategories": "Ticket Categories",
     "ticketStatuses": "Ticket Statuses",
     "theme": {
-      "default": "Default (shadcn)"
+      "default": "Default (shadcn)",
+      "title": "Theme",
+      "search": "Search themes",
+      "notFound": "No themes found.",
+      "showAll": "Show all themes ({{count}})",
+      "showLess": "Show main themes only"
     },
     "general": {
       "title": "Project name",

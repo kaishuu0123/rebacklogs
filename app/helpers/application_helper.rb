@@ -1,4 +1,9 @@
 module ApplicationHelper
+  # 画面の左上とタブに出す名前。一般設定の「サイト名」で変えられる
+  def app_name
+    Setting.site_title.presence || 'Re:Backlogs'
+  end
+
   # 種類や役割の丸いラベル。個人グループは点線にする
   def pill(text, dashed: false)
     tag.span(text, class: "inline-block whitespace-nowrap rounded-full border px-2 py-0.5 text-xs #{'border-dashed' if dashed}")

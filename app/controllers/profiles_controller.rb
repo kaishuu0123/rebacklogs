@@ -9,7 +9,7 @@ class ProfilesController < ApplicationController
       if current_user.update(profile_params)
         format.html { redirect_to profiles_path, notice: 'Profile was successfully updated.' }
       else
-        format.html { render :edit }
+        format.html { render :index, status: :unprocessable_entity }
       end
     end
   end

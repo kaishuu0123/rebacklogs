@@ -1,53 +1,49 @@
 <div class="flex min-h-[calc(100vh-3.5rem)]">
   <%= render 'application_settings/common/sidebar' %>
 
-  <div class="flex-1 p-6 space-y-6">
-    <h1 class="text-2xl font-bold"><%= t('.title', default: 'General Settings') %></h1>
+  <div class="flex-1 min-w-0 p-6">
+    <h1 class="text-xl font-bold mb-4"><%= t('.title') %></h1>
 
-    <%= form_with url: application_settings_path, local: true do |f| %>
-      <div class="space-y-6">
+    <%= form_with url: application_settings_path, local: true, class: 'max-w-4xl space-y-4' do |f| %>
+      <section class="rounded-xl border bg-card shadow-sm p-5 space-y-3">
+        <h2 class="font-semibold"><%= t('.site') %></h2>
+        <div class="space-y-1.5">
+          <label for="settings_site_title" class="block text-sm font-medium"><%= t('.site_name') %></label>
+          <%= text_field_tag 'settings[site_title]', Setting.site_title, placeholder: 'Re:Backlogs', 'aria-describedby': 'site-name-note', class: 'h-9 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring' %>
+          <p id="site-name-note" class="text-xs text-muted-foreground"><%= t('.site_name_note') %></p>
+        </div>
+      </section>
 
-        <%# Site settings card %>
-        <div class="rounded-xl border bg-card shadow-sm p-6">
-          <h2 class="text-base font-semibold mb-4"><%= t('.site_settings', default: 'Site Settings') %></h2>
-          <div class="space-y-4">
-            <div class="space-y-2">
-              <label class="block text-sm font-medium"><%= t('simple_form.labels.settings.site_title', default: 'Site title') %></label>
-              <%= text_field_tag 'settings[site_title]', Setting.site_title,
-                    class: 'h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring' %>
-            </div>
+      <section class="rounded-xl border bg-card shadow-sm p-5">
+        <%# 選んだテーマは、中の hidden の入力でフォームと一緒に送る %>
+        <%= turbo_mount "ThemePicker", props: {
+          currentTheme: Setting.theme_name.to_s,
+          inputName: "settings[theme_name]"
+        } %>
+      </section>
 
-            <div class="space-y-2">
-              <label class="block text-sm font-medium"><%= t('simple_form.labels.settings.head_custom_script', default: 'Head custom script') %></label>
-              <%= text_area_tag 'settings[head_custom_script]', Setting.head_custom_script, rows: 5,
-                    class: 'w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring font-mono' %>
-            </div>
-
-            <div class="space-y-2">
-              <label class="block text-sm font-medium"><%= t('simple_form.labels.settings.body_custom_script', default: 'Body custom script') %></label>
-              <%= text_area_tag 'settings[body_custom_script]', Setting.body_custom_script, rows: 5,
-                    class: 'w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring font-mono' %>
-            </div>
+      <% scripts_set = Setting.head_custom_script.present? || Setting.body_custom_script.present? %>
+      <details class="group rounded-xl border bg-card">
+        <summary class="flex cursor-pointer list-none flex-wrap items-center gap-2 px-4 py-2.5">
+          <i data-lucide="chevron-right" class="size-4 transition-transform group-open:rotate-90"></i>
+          <span class="font-medium"><%= t('.advanced_scripts') %></span>
+          <span class="ml-auto text-xs text-muted-foreground"><%= t(scripts_set ? '.scripts_set' : '.scripts_unset') %></span>
+        </summary>
+        <div class="space-y-4 border-t p-5">
+          <div class="space-y-1.5">
+            <label for="settings_head_custom_script" class="block text-sm font-medium"><%= t('simple_form.labels.settings.head_custom_script') %></label>
+            <%= text_area_tag 'settings[head_custom_script]', Setting.head_custom_script, rows: 5, class: 'w-full rounded-md border border-input bg-background px-3 py-2 font-mono text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring' %>
+          </div>
+          <div class="space-y-1.5">
+            <label for="settings_body_custom_script" class="block text-sm font-medium"><%= t('simple_form.labels.settings.body_custom_script') %></label>
+            <%= text_area_tag 'settings[body_custom_script]', Setting.body_custom_script, rows: 5, class: 'w-full rounded-md border border-input bg-background px-3 py-2 font-mono text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring' %>
           </div>
         </div>
+      </details>
 
-        <%# Theme settings card %>
-        <div class="rounded-xl border bg-card shadow-sm p-6">
-          <h2 class="text-base font-semibold mb-1"><%= t('.theme_settings', default: 'Theme') %></h2>
-          <p class="text-sm text-muted-foreground mb-4"><%= t('.theme_description', default: 'Choose a color theme for the entire application.') %></p>
-
-          <%# ThemePicker mounts inside this form — its hidden input is submitted with the form %>
-          <%= turbo_mount "ThemePicker", props: {
-            currentTheme: Setting.theme_name.to_s,
-            inputName: "settings[theme_name]"
-          } %>
-        </div>
-
-        <div class="flex justify-end">
-          <%= f.submit nil,
-                class: 'h-9 cursor-pointer rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90' %>
-        </div>
-
+      <div class="flex items-center justify-between gap-3">
+        <p class="text-xs text-muted-foreground"><%= t('.unsaved_note') %></p>
+        <%= f.submit t('.save'), class: 'h-9 cursor-pointer rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90' %>
       </div>
     <% end %>
   </div>

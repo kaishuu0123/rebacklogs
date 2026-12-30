@@ -128,10 +128,15 @@ en:
         access_tokens: "Access tokens"
     dashboard:
       index:
-        title: General Settings
-        site_settings: Site Settings
-        theme_settings: Theme
-        theme_description: Choose a color theme for the entire application.
+        title: "General Settings"
+        site: "Site"
+        site_name: "Site name"
+        site_name_note: "Shown at the top left of the screen and in the browser tab."
+        advanced_scripts: "Advanced: custom scripts"
+        scripts_set: "Scripts inserted into <head> and <body>. Set"
+        scripts_unset: "Scripts inserted into <head> and <body>. Not set"
+        unsaved_note: "Changes apply after you save"
+        save: "Save"
     external_logins:
       saml:
         sign_requests: "Sign the requests to the provider"
@@ -342,6 +347,23 @@ en:
       public_help: Anyone signed in to this server can read it (read only). If off, only the people in the project can see it.
       cancel: Cancel
       submit: Create
+  profiles:
+    index:
+      user_settings: "User settings"
+      profile: "Profile"
+      profile_image: "Profile image"
+      choose_image: "Choose image"
+      remove_image: "Remove image"
+      readonly_note: "The username and email address cannot be changed here."
+      change_password: "Change password"
+      new_password: "New password"
+      new_password_confirmation: "Confirm new password"
+      submit_password: "Change password"
+  omniauth_finished:
+    finish_signup:
+      title: "Almost there"
+      lead: "Your external account has been verified. Choose the name and email address to use on %{app_name}."
+      sign_up: "Register"
   message:
     access_token_revoked: "Revoked \"%{name}\"."
     invitation_revoked: "The invitation link was revoked."
@@ -378,6 +400,8 @@ en:
         is_public: Public Project?
       group:
         name: Group name
+      user:
+        username: Username
   groups:
     personal_note_other: "A group for this user alone. Nobody else can be added."
     personal_row: "Personal group, for you alone. Nobody else can be added."
