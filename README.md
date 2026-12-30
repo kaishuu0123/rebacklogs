@@ -77,9 +77,15 @@ I hope to see Backlogs-style project management become widely used once again.
 
 ```bash
 git clone https://github.com/kaishuu0123/rebacklogs
+cd rebacklogs
+
+# Run this once. The app does not start without it
+echo "SECRET_KEY_BASE=$(openssl rand -hex 64)" >> .env
 
 docker compose up -d
 ```
+
+`SECRET_KEY_BASE` signs logins and encrypts the secrets entered in the application settings. Keep the `.env` file with your backups, and do not change the value.
 
 Once started, open http://localhost:3000 in your browser.
 
@@ -177,6 +183,10 @@ docker compose exec app bundle exec rails attachments:purge_unattached
 ```
 
 ## Upgrading
+
+### From 5.0.0 to 5.0.1
+
+The new `docker-compose.yml` reads `SECRET_KEY_BASE` from a `.env` file. If you wrote the value in `docker-compose.yml` yourself, move **the same value** to `.env` (`SECRET_KEY_BASE=...`) when you take the new file. A new value logs everyone out and makes the saved secrets unreadable.
 
 ### From 4.x to 5.0
 

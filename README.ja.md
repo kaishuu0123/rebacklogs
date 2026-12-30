@@ -72,9 +72,15 @@ Re: の本来の意味は Email における「返信」を意味しますが、
 
 ```bash
 git clone https://github.com/kaishuu0123/rebacklogs
+cd rebacklogs
+
+# 最初に 1 回だけ実行します。これがないと起動しません
+echo "SECRET_KEY_BASE=$(openssl rand -hex 64)" >> .env
 
 docker compose up -d
 ```
+
+`SECRET_KEY_BASE` は、ログインの署名と、アプリケーション設定に入力した秘密の値の暗号化に使います。`.env` はバックアップと一緒に保管し、値は変えないでください。
 
 起動後、ブラウザで http://localhost:3000 を開いてください。
 
@@ -172,6 +178,10 @@ docker compose exec app bundle exec rails attachments:purge_unattached
 ```
 
 ## アップグレード
+
+### 5.0.0 から 5.0.1 へ
+
+新しい `docker-compose.yml` は、`SECRET_KEY_BASE` を `.env` ファイルから読みます。`docker-compose.yml` に値を直接書いていた場合は、新しいファイルに入れ替えるときに、**同じ値**を `.env` に移してください（`SECRET_KEY_BASE=...`）。値を変えると、全員がログアウトされ、保存した秘密の値が読めなくなります。
 
 ### 4.x から 5.0 へ
 
