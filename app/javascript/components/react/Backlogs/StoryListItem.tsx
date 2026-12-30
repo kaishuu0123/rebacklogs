@@ -10,7 +10,7 @@ import { useAccess } from '../shared/access';
 import { idealTextColor } from '../shared/colorUtils';
 import { ignoreComposingEnter } from '../shared/ime';
 import { showRejected } from '../shared/RejectedNotice';
-import { useIsSelectedTicket } from '../shared/selectedTicket';
+import { selectedRing, useIsSelectedTicket } from '../shared/selectedTicket';
 import { badgeHover } from '../shared/ticketBadge';
 import { ConflictError, patchTicket } from '../shared/ticketUpdate';
 import type { Story } from '../shared/types';
@@ -159,7 +159,7 @@ export default function StoryListItem({
     <li
       ref={setNodeRef}
       style={{ ...style, ...bgStyle }}
-      className={`flex min-h-9 flex-col justify-center list-none border-b border-background py-1 pr-2.5 pl-1.5 text-sm${canWrite && !isEdit ? ' cursor-grab active:cursor-grabbing' : ''}${isSelected ? ' ring-2 ring-inset ring-primary' : ''} pointer-coarse:select-none pointer-coarse:[-webkit-touch-callout:none]`}
+      className={`flex min-h-9 flex-col justify-center list-none border-b border-background py-1 pr-2.5 pl-1.5 text-sm${canWrite && !isEdit ? ' cursor-grab active:cursor-grabbing' : ''}${isSelected ? ` ring-inset ${selectedRing}` : ''} pointer-coarse:select-none pointer-coarse:[-webkit-touch-callout:none]`}
       aria-current={isSelected || undefined}
       {...(canWrite ? attributes : undefined)}
       {...(canWrite && !isEdit ? listeners : undefined)}

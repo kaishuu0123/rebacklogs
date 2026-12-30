@@ -39,6 +39,7 @@ import SprintMenu from '../shared/SprintMenu';
 import SyncIndicator from '../shared/SyncIndicator';
 import {
   SelectedTicketContext,
+  selectedRing,
   useIsSelectedTicket,
 } from '../shared/selectedTicket';
 import { formatSprintPeriod } from '../shared/sprintPeriod';
@@ -769,7 +770,7 @@ function StoryRows({
             <button
               type="button"
               onClick={() => onOpenStoryModal(story.id)}
-              className={`group/ticket flex cursor-pointer items-center gap-1.5 rounded text-left${isSelected ? ' ring-2 ring-primary ring-offset-2' : ''}`}
+              className={`group/ticket flex cursor-pointer items-center gap-1.5 rounded text-left${isSelected ? ` ${selectedRing} ring-offset-2` : ''}`}
               aria-current={isSelected || undefined}
             >
               <span
