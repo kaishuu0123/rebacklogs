@@ -49,7 +49,8 @@
     "reorder": "並べ替え",
     "reorderItem": "{{name}} の位置を変える",
     "openMenu": "メニューを開く",
-    "menu": "メニュー"
+    "menu": "メニュー",
+    "moreSprints": "他 {{count}}"
   },
   "title": {
     "relatedTasks": "関連するタスク",

@@ -50,7 +50,8 @@
     "reorder": "Reorder",
     "reorderItem": "Move {{name}}",
     "openMenu": "Open menu",
-    "menu": "Menu"
+    "menu": "Menu",
+    "moreSprints": "{{count}} more"
   },
   "title": {
     "relatedTasks": "Related Tasks",

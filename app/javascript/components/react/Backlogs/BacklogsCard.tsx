@@ -3,14 +3,12 @@ import {
   SortableContext,
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { toast } from 'sonner';
-import api from '~/lib/api';
 import { useAccess } from '../shared/access';
 import type { Story } from '../shared/types';
 import StoryListItem from './StoryListItem';
+import { useCreateSprint } from './useCreateSprint';
 
 interface Props {
   stories: Story[];
@@ -31,16 +29,9 @@ export default function BacklogsCard({
 }: Props) {
   const { t } = useTranslation();
   const { canWrite } = useAccess();
-  const queryClient = useQueryClient();
   const { setNodeRef } = useDroppable({ id: 'sprint-null' });
 
-  const createSprintMutation = useMutation({
-    mutationFn: () =>
-      api.post(`/projects/${projectId}/sprints`, { title: 'untitled sprint' }),
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: ['sprints', projectId] }),
-    onError: () => toast.error(t('message.failedToCreateSprint')),
-  });
+  const createSprintMutation = useCreateSprint(projectId);
 
   const filteredStories = searchKeyword
     ? stories.filter((s) => {
@@ -58,7 +49,7 @@ export default function BacklogsCard({
       <div className="flex flex-wrap items-center justify-between gap-1.5 border-b py-2 pr-2 pl-3">
         <h3 className="font-semibold">{t('title.productBacklogs')}</h3>
         {canWrite && (
-          <div className="flex shrink-0 items-center gap-1.5 whitespace-nowrap">
+          <div className="flex shrink-0 items-center gap-1.5 whitespace-nowrap max-md:hidden">
             <button
               type="button"
               onClick={onNewStory}
