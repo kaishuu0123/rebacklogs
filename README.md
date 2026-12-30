@@ -178,6 +178,35 @@ docker compose exec app bundle exec rails attachments:purge_unattached
 
 ## Upgrading
 
+### From 4.x to 5.0
+
+1. **Back up the database.** 5.0 changes the database schema. To go back to 4.x, restore the backup.
+   ```sh
+   docker compose exec db pg_dump -U postgres rebacklogs > backup.sql
+   ```
+2. **Add a volume for uploaded files** if your `docker-compose.yml` does not have it. Without it, attachments and icons are lost when the container is recreated.
+   ```yaml
+   services:
+     app:
+       volumes:
+         - app-storage:/opt/rebacklogs/storage
+
+   volumes:
+     app-storage:
+   ```
+3. Pull the new image and start it. The database is migrated on start.
+   ```sh
+   docker compose pull && docker compose up -d
+   ```
+
+What changes for your users:
+
+- Groups and projects now have roles. So that nobody loses access on upgrade, **every existing group member becomes a group admin, and every group on a project becomes a project admin.** Lower the roles where needed.
+- Public projects are read-only for people who are not members. They can no longer comment.
+- Groups are visible only to their members, and a personal group cannot be edited.
+
+Keep `SECRET_KEY_BASE` unchanged. Secrets entered in the application settings (external login, file storage) are encrypted with a key derived from it.
+
 ### PostgreSQL major version upgrade
 
 When the `postgres` image version in `docker-compose.yml` jumps to a new
