@@ -283,6 +283,14 @@
     "history": "History"
   },
   "editor": {
+    "paragraph": "Body text",
+    "headingLevel": "Heading {{level}}",
+    "strike": "Strikethrough",
+    "orderedList": "Numbered list",
+    "taskList": "Checklist",
+    "quote": "Quote",
+    "code": "Code block",
+    "table": "Table",
     "attach": "Attach images or files",
     "uploading": "Attaching…",
     "attachHint": "Paste an image or drop files here to add them to the text.",

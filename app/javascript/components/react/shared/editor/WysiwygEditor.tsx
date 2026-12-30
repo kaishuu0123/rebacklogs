@@ -1,22 +1,48 @@
 import type { Editor } from '@milkdown/kit/core';
 import {
+  createCodeBlockCommand,
   toggleEmphasisCommand,
   toggleLinkCommand,
   toggleStrongCommand,
+  turnIntoTextCommand,
+  wrapInBlockquoteCommand,
   wrapInBulletListCommand,
   wrapInHeadingCommand,
+  wrapInOrderedListCommand,
 } from '@milkdown/kit/preset/commonmark';
+import {
+  insertTableCommand,
+  toggleStrikethroughCommand,
+} from '@milkdown/kit/preset/gfm';
 import {
   callCommand,
   getMarkdown,
   insert,
   replaceAll,
 } from '@milkdown/kit/utils';
-import { Bold, Heading, Italic, Link, List } from 'lucide-react';
+import {
+  Bold,
+  Heading,
+  Italic,
+  Link,
+  List,
+  ListChecks,
+  ListOrdered,
+  Quote,
+  SquareCode,
+  Strikethrough,
+  Table,
+} from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '~/components/ui/dropdown-menu';
 import type { InsertRef } from './MarkdownEditor';
-import { createEditor, focusEditor } from './milkdown';
+import { createEditor, focusEditor, toggleTaskList } from './milkdown';
 import { preserveMarkdown } from './preserveMarkdown';
 
 export default function WysiwygEditor({
@@ -107,6 +133,16 @@ export default function WysiwygEditor({
     if (href) run([toggleLinkCommand.key, { href }]);
   };
 
+  // 0 は本文
+  const headings = [0, 1, 2, 3];
+  const setHeading = (level: number) =>
+    run(
+      level === 0
+        ? [turnIntoTextCommand.key]
+        : [wrapInHeadingCommand.key, level],
+    );
+  const toolClass = `inline-flex shrink-0 cursor-pointer items-center justify-center rounded hover:bg-accent ${screen ? 'size-11' : 'h-7 w-7'}`;
+
   const tools = [
     {
       label: t('editor.bold'),
@@ -119,14 +155,43 @@ export default function WysiwygEditor({
       onClick: () => run([toggleEmphasisCommand.key]),
     },
     {
-      label: t('editor.heading'),
-      icon: Heading,
-      onClick: () => run([wrapInHeadingCommand.key, 2]),
+      label: t('editor.strike'),
+      icon: Strikethrough,
+      onClick: () => run([toggleStrikethroughCommand.key]),
     },
     {
       label: t('editor.list'),
       icon: List,
       onClick: () => run([wrapInBulletListCommand.key]),
+    },
+    {
+      label: t('editor.orderedList'),
+      icon: ListOrdered,
+      onClick: () => run([wrapInOrderedListCommand.key]),
+    },
+    {
+      label: t('editor.taskList'),
+      icon: ListChecks,
+      onClick: () => {
+        if (!editor) return;
+        toggleTaskList(editor);
+        focusEditor(editor);
+      },
+    },
+    {
+      label: t('editor.quote'),
+      icon: Quote,
+      onClick: () => run([wrapInBlockquoteCommand.key]),
+    },
+    {
+      label: t('editor.code'),
+      icon: SquareCode,
+      onClick: () => run([createCodeBlockCommand.key]),
+    },
+    {
+      label: t('editor.table'),
+      icon: Table,
+      onClick: () => run([insertTableCommand.key, { row: 3, col: 3 }]),
     },
     { label: t('editor.link'), icon: Link, onClick: addLink },
   ];
@@ -134,8 +199,36 @@ export default function WysiwygEditor({
   return (
     <>
       <div
-        className={`flex gap-0.5 bg-muted/30 px-1 py-0.5 ${screen ? 'order-last shrink-0 border-t' : 'border-b'}`}
+        className={`flex gap-0.5 overflow-x-auto bg-muted/30 px-1 py-0.5 ${screen ? 'order-last shrink-0 border-t' : 'border-b'}`}
       >
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button
+              type="button"
+              aria-label={t('editor.heading')}
+              title={t('editor.heading')}
+              className={toolClass}
+            >
+              <Heading size={14} />
+            </button>
+          </DropdownMenuTrigger>
+          {/* 閉じたあとは、ボタンではなく本文へ戻す */}
+          <DropdownMenuContent
+            align="start"
+            onCloseAutoFocus={(e) => {
+              e.preventDefault();
+              if (editor) focusEditor(editor);
+            }}
+          >
+            {headings.map((level) => (
+              <DropdownMenuItem key={level} onSelect={() => setHeading(level)}>
+                {level === 0
+                  ? t('editor.paragraph')
+                  : t('editor.headingLevel', { level })}
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
         {tools.map(({ label, icon: Icon, onClick }) => (
           <button
             key={label}
@@ -145,7 +238,7 @@ export default function WysiwygEditor({
             // 選択している範囲を保つ
             onMouseDown={(e) => e.preventDefault()}
             onClick={onClick}
-            className={`inline-flex cursor-pointer items-center justify-center rounded hover:bg-accent ${screen ? 'size-11' : 'h-7 w-7'}`}
+            className={toolClass}
           >
             <Icon size={14} />
           </button>
