@@ -1,5 +1,5 @@
 <% content_for :mobile_title, t('mobile_title.closed_sprints') %>
-<div class="flex min-h-[calc(100vh-3.5rem)]">
+<div class="flex min-h-[calc(100vh-var(--header-height))]">
   <%= render 'commons/sidebar', { project: @project } %>
   <div class="flex-1 min-w-0">
     <%= turbo_mount "ClosedSprints", props: {
