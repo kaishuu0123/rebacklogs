@@ -57,9 +57,9 @@ ja:
     user_destroyed: "ユーザーを削除しました。"
     unknown_role: "その権限はありません。"
     last_system_admin: "最後のシステム管理者は、削除することも権限を下げることもできません。"
-    cannot_delete_sole_admin: "ほかに管理者がいないため削除できません。先に次の管理者を決めるか、削除してください: %{names}"
-    last_group_admin: 最後のグループ管理者は、外すことも役割を下げることもできません。
-    last_project_admin: 最後のプロジェクト管理者は、外すことも役割を下げることもできません。
+    cannot_delete_sole_admin: "管理者が 1 人だけのプロジェクトやグループがあるため、アカウントを削除できません。別の管理者を決めるか、そのプロジェクトやグループを先に削除してください: %{names}"
+    last_group_admin: グループ管理者が 1 人だけのときは、その人をグループから外したり、グループメンバーに変更したりできません。
+    last_project_admin: プロジェクト管理者が 1 人だけのときは、その人をプロジェクトから外したり、別の役割に変更したりできません。
     cannot_delete_personal_group: 個人グループは削除できません。
     cannot_delete_user_with_comments: コメントがあるので削除できません。
     ticket_not_found: チケット %{ticket_number} が見つかりませんでした

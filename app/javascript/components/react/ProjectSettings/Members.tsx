@@ -193,10 +193,10 @@ export default function Members({ projectId }: { projectId: string }) {
           </Button>
         </div>
         <p className="flex flex-wrap gap-x-3 text-muted-foreground">
+          {t('members.noGroupYet')}
           <a href="/groups" className="text-foreground underline">
             {t('members.manageGroups')}
           </a>
-          {t('members.noGroupYet')}
         </p>
       </form>
 

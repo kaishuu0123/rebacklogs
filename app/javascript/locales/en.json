@@ -346,8 +346,8 @@
     "removeName": "Remove {{name}}",
     "summary": "{{count}} people, administered by {{admins}}",
     "note": "People join as their personal group. Everyone in a group joins with the same role. Someone who joins in more than one way gets the strongest role.",
-    "noGroupYet": "If the group you need does not exist yet, you can create it there.",
-    "manageGroups": "Manage groups",
+    "noGroupYet": "If the group you need does not exist yet, create it first.",
+    "manageGroups": "Create a group",
     "limits": "You can only add groups you belong to. The last project administrator cannot be removed or demoted."
   },
   "ticketList": {
