@@ -1,73 +1,57 @@
-<div class="container max-w-7xl mx-auto px-4 mt-6 mb-6">
-  <div class="flex items-center justify-between mb-4">
-    <h1 class="text-2xl font-bold"><%= t('.title', default: 'Projects') %></h1>
-    <%= link_to t('actions.create_project', default: 'Create Project'), new_project_path,
-          class: 'inline-flex items-center px-3 py-1.5 text-sm font-medium rounded-md bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm' %>
-  </div>
-
-  <div class="flex justify-end mb-4">
-    <%= form_tag projects_path, method: :get, class: 'flex items-center gap-2' do %>
-      <%= text_field_tag :keywords, params[:keywords],
-            placeholder: t('.placeholder_for_search', default: 'Search Projects'),
-            class: 'w-56 px-3 py-1.5 text-sm border border-input rounded-md bg-background focus:outline-none focus:ring-2 focus:ring-ring' %>
-      <%= button_tag type: :submit,
-            class: 'inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium rounded-md border border-input bg-background hover:bg-accent' do %>
-        <i data-lucide="search" class="size-3.5"></i>
-        <%= t('.search', default: 'Search') %>
+<div class="mx-auto w-full max-w-4xl px-4 py-6 text-sm">
+  <%= form_with url: projects_path, method: :get, class: 'space-y-3', data: { live_filter: 'project-list' } do %>
+    <div class="flex flex-wrap items-center gap-3">
+      <h1 class="mr-auto text-xl font-bold"><%= t('.title') %></h1>
+      <div class="relative">
+        <i data-lucide="search" class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"></i>
+        <%= search_field_tag :keywords, params[:keywords], placeholder: t('.filter_by_name'), 'aria-label': t('.filter_by_name'), autocomplete: 'off',
+              class: 'h-9 w-64 rounded-md border border-input bg-background pl-9 pr-3 focus:outline-none focus:ring-2 focus:ring-ring' %>
+      </div>
+      <%= link_to new_project_path, class: 'inline-flex h-9 items-center gap-2 rounded-md bg-primary px-4 font-medium text-primary-foreground hover:bg-primary/90' do %>
+        <i data-lucide="plus" class="size-4"></i><%= t('actions.create_project') %>
       <% end %>
+    </div>
+    <div class="flex items-center gap-2">
+      <label for="sort" class="text-muted-foreground"><%= t('.sort') %></label>
+      <%= select_tag :sort, options_for_select(ProjectsController::SORTS.keys.map { |key| [t(".sorts.#{key}"), key] }, @sort),
+            class: 'h-9 cursor-pointer rounded-md border border-input bg-background px-2' %>
+    </div>
+  <% end %>
+
+  <div id="project-list" aria-live="polite" class="mt-4">
+    <% if @is_not_exits_own_project && @projects.any? %>
+      <div class="mb-4 rounded-md border border-blue-200 bg-blue-50 px-4 py-3 text-blue-800">
+        <%= t('.is_not_exists_own_project') %>
+      </div>
     <% end %>
-  </div>
 
-  <% if @is_not_exits_own_project %>
-    <div class="mb-4 px-4 py-3 rounded-md border border-blue-200 bg-blue-50 text-blue-800 text-sm">
-      <%= t('.is_not_exists_own_project', default: "Can't find your own project. Create your project with the \"Create Project\" button") %>
-    </div>
-  <% end %>
-
-  <% if @projects.empty? && params[:keywords].blank? %>
-    <div class="mt-4 bg-muted p-4 rounded-md text-sm text-muted-foreground">
-      <%= t('.project_does_not_exists', default: "Project doesn't exists. Let's create a project with the \"Create Project\" button.") %>
-    </div>
-  <% elsif @projects.empty? %>
-    <div class="mt-4 bg-muted p-4 rounded-md text-sm text-muted-foreground">
-      <%= t('.project_does_not_exists_when_keywords', default: "Project doesn't exists.") %>
-      <%= link_to t('.back_to_projects_index', default: 'Back to project index'), projects_path, class: 'underline hover:no-underline' %>
-    </div>
-  <% end %>
-
-  <ul class="w-full divide-y">
-    <% @projects.each do |project| %>
-      <li class="flex items-start gap-4 px-4 py-3 hover:bg-muted/50">
-        <div class="shrink-0">
-          <img src="<%= project.project_image_url %>" width="64" class="rounded" />
-        </div>
-        <div class="flex flex-col flex-1 min-w-0">
-          <div class="flex items-center gap-2 mb-1">
-            <% if project.is_public %>
-              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800"
-                title="<%= t('.public_project_message', default: 'This is a public project. Non-member users are only allowed to comment on tickets.') %>">
-                <%= t('.is_public', default: 'Public') %>
-                <i data-lucide="help-circle" class="size-3"></i>
-              </span>
-            <% end %>
-            <%= link_to project.title, project_path(project), class: 'font-medium hover:underline' %>
-          </div>
-          <div class="text-sm text-muted-foreground"><%= project.body %></div>
-        </div>
-        <% if can?(:update, project) %>
-          <div class="shrink-0 self-center">
-            <%= link_to edit_project_path(project),
-                  class: 'inline-flex items-center gap-1 px-2 py-1 text-sm text-muted-foreground hover:text-foreground rounded-md hover:bg-muted' do %>
-              <i data-lucide="pencil" class="size-3.5"></i>
-              <%= t('.edit', default: 'Edit') %>
-            <% end %>
-          </div>
+    <% if @projects.empty? %>
+      <div class="rounded-md bg-muted p-4 text-muted-foreground">
+        <%= params[:keywords].blank? ? t('.project_does_not_exists') : t('.project_does_not_exists_when_keywords') %>
+      </div>
+    <% else %>
+      <ul class="divide-y border-y">
+        <% @projects.each do |project| %>
+          <li class="relative flex items-center gap-3 px-1 py-3 hover:bg-muted/50">
+            <img src="<%= project.project_image_url %>" alt="" width="32" height="32" class="size-8 shrink-0 rounded-md object-cover">
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <%# 行のどこを押しても開くように、リンクを行いっぱいに広げる %>
+                <%= link_to project.title, project_path(project), class: 'font-medium after:absolute after:inset-0' %>
+                <span class="rounded-md border px-1.5 py-px font-mono text-xs"><%= project.ticket_prefix %></span>
+                <% if project.is_public %>
+                  <span class="rounded-full bg-blue-100 px-2 py-px text-xs text-blue-800"><%= t('.is_public') %></span>
+                <% end %>
+              </div>
+              <div class="truncate text-muted-foreground"><%= project.body %></div>
+            </div>
+            <span class="shrink-0 text-xs text-muted-foreground"><%= t('.opening_sprints', count: @opening_sprint_counts.fetch(project.id, 0)) %></span>
+            <i data-lucide="chevron-right" class="size-4 shrink-0 text-muted-foreground"></i>
+          </li>
         <% end %>
-      </li>
+      </ul>
+      <p class="mt-3 text-xs text-muted-foreground"><%= t('.count', count: @projects.total_count) %></p>
+      <div class="mt-4 flex justify-center"><%= paginate @projects %></div>
     <% end %>
-  </ul>
-
-  <div class="flex justify-center mt-6">
-    <%= paginate @projects %>
   </div>
 </div>

@@ -28,7 +28,6 @@ ja:
     sign_in: 'ログイン'
     sign_out: 'ログアウト'
     create_project: 'プロジェクトを作成'
-    edit_project: 'プロジェクトの編集'
     back: 戻る
     upload: アップロード
     user_settings: '個人設定'
@@ -52,7 +51,6 @@ ja:
     last_project_admin: 最後のプロジェクト管理者は、外すことも役割を下げることもできません。
     cannot_delete_personal_group: 個人グループは削除できません。
     cannot_delete_user_with_comments: コメントがあるので削除できません。
-    ticket_prefix_description: チケットプレフィックスとは、チケット作成時にチケット番号に付与される特定の文字列です。好きな文字(英字の大文字か小文字)を数文字入力してください
     ticket_not_found: チケット %{ticket_number} が見つかりませんでした
   commons:
     sidebar:
@@ -61,21 +59,36 @@ ja:
       closed_sprints: クローズした Sprint
   projects:
     index:
-      title: プロジェクト一覧
+      title: プロジェクト
+      filter_by_name: 名前で絞り込む
+      sort: 並び順
+      sorts:
+        updated: 更新が新しい順
+        title: 名前順
+        created: 作成が新しい順
+      opening_sprints:
+        one: 進行中の Sprint %{count}
+        other: 進行中の Sprint %{count}
+      count:
+        one: "%{count} 件"
+        other: "%{count} 件"
       project_does_not_exists: プロジェクトが作成されていません。「プロジェクトを作成」ボタンからプロジェクトを作成してみましょう。
       project_does_not_exists_when_keywords: プロジェクトが見つかりませんでした。
       is_public: 公開
-      placeholder_for_search: プロジェクトを検索する
-      search: 検索する
-      back_to_projects_index: プロジェクト一覧に戻る
-      edit: 編集する
       is_not_exists_own_project: あなた自身のプロジェクトが見つかりません。「プロジェクトを作成」ボタンであなたのプロジェクトを作ってみましょう。
     show:
     form:
-      placeholder:
-        title: プロジェクト名を入力してください
-        description: ここにプロジェクトの説明文を書きます
-        ticket_prefix: 例) "RE" や "FAB"
+      required: 必須
+      optional: 任意
+      title_example: "例: Web サイト改修"
+      body_example: 何のためのプロジェクトかを 1〜2 行で
+      numbers_become: チケット番号は
+      numbers_become_suffix: になります
+      prefix_help: 英字の大文字で数文字。
+      public: ログインした人全員に公開する
+      public_help: このサーバーにログインした人なら、だれでも読めます（読むだけ）。オフにすると、プロジェクトに入っている人だけが見られます。
+      cancel: キャンセル
+      submit: 作成する
   sprints:
     kanban:
   profiles:

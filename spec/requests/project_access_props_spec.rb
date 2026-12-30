@@ -20,8 +20,9 @@ RSpec.describe '画面に渡す、自分にできること', type: :request do
       expect(props('backlogs')['access']).to eq('canWrite' => write, 'canAdmin' => admin, 'userId' => user.id)
       expect(props('project-sidebar')['project']['settingsPath'].present?).to eq(admin)
 
-      get projects_path
-      expect(response.body.include?(edit_project_path(project))).to eq(admin)
+      # 古い編集の URL は、管理できる人だけ設定へ移る
+      get edit_project_path(project)
+      expect(response.location.to_s.end_with?(settings_project_path(project))).to eq(admin)
     end
   end
 end

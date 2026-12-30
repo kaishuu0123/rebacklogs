@@ -1,6 +1,7 @@
-<%= form_with model: project, local: true do |f| %>
+<% input = 'w-full rounded-md border border-input bg-background px-3 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring' %>
+<%= form_with model: project, local: true, class: 'space-y-4' do |f| %>
   <% if project.errors.any? %>
-    <div class="rounded-md bg-destructive/10 px-4 py-3 text-sm text-destructive">
+    <div class="rounded-md bg-destructive/10 px-4 py-3 text-destructive" role="alert">
       <ul class="space-y-1">
         <% project.errors.full_messages.each do |message| %>
           <li><%= message %></li>
@@ -9,37 +10,49 @@
     </div>
   <% end %>
 
-  <div class="space-y-2">
-    <%= f.label :title, class: 'text-sm font-medium' %>
-    <%= f.text_field :title,
-          placeholder: t('.placeholder.title', default: 'My awesome project'),
-          class: 'h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring' %>
+  <div class="space-y-1.5">
+    <div class="flex items-center gap-2">
+      <%= f.label :title, class: 'font-medium' %><span class="text-xs text-destructive"><%= t('.required') %></span>
+    </div>
+    <%= f.text_field :title, required: true, placeholder: t('.title_example'), class: "h-9 #{input}" %>
   </div>
 
-  <div class="space-y-2">
-    <%= f.label :body, class: 'text-sm font-medium' %>
-    <%= f.text_area :body, rows: 5,
-          placeholder: t('.placeholder.description', default: 'Description format'),
-          class: 'w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring' %>
+  <div class="space-y-1.5">
+    <div class="flex items-center gap-2">
+      <%= f.label :body, class: 'font-medium' %><span class="text-xs text-muted-foreground"><%= t('.optional') %></span>
+    </div>
+    <%= f.text_area :body, rows: 3, placeholder: t('.body_example'), class: "py-2 #{input}" %>
   </div>
 
-  <div class="space-y-2">
-    <%= f.label :ticket_prefix, class: 'text-sm font-medium' %>
-    <%= f.text_field :ticket_prefix,
-          placeholder: t('.placeholder.ticket_prefix', default: 'e.g.) AWE'),
-          class: 'h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring' %>
-    <p class="text-xs text-muted-foreground"><%= t('message.ticket_prefix_description', default: 'Ticket Prefix is an arbitrary string that is added to the beginning of the ticket number.') %></p>
+  <div class="space-y-1.5">
+    <div class="flex items-center gap-2">
+      <%= f.label :ticket_prefix, class: 'font-medium' %><span class="text-xs text-destructive"><%= t('.required') %></span>
+    </div>
+    <div class="flex flex-wrap items-center gap-3">
+      <%= f.text_field :ticket_prefix, required: true, placeholder: 'RE', 'aria-describedby': 'prefix-help',
+            data: { prefix_preview: 'prefix-example' }, class: "h-9 max-w-28 #{input}" %>
+      <p id="prefix-example" class="text-muted-foreground">
+        <%= t('.numbers_become') %>
+        <% prefix = project.ticket_prefix.presence || 'RE' %>
+        <% [1, 2].each do |n| %>
+          <span class="rounded-md border px-1.5 py-px font-mono text-xs text-foreground"><span data-prefix><%= prefix %></span>-<%= n %></span>
+        <% end %>
+        … <%= t('.numbers_become_suffix') %>
+      </p>
+    </div>
+    <p id="prefix-help" class="text-xs text-muted-foreground"><%= t('.prefix_help') %></p>
   </div>
 
-  <div class="flex items-center gap-2">
-    <%= f.check_box :is_public, class: 'h-4 w-4 rounded border-input' %>
-    <%= f.label :is_public, class: 'text-sm font-medium' %>
+  <div class="flex items-start gap-2.5">
+    <%= f.check_box :is_public, class: 'mt-0.5 size-4 shrink-0 rounded border-input', 'aria-describedby': 'public-help' %>
+    <div class="space-y-1">
+      <%= f.label :is_public, t('.public'), class: 'font-medium' %>
+      <p id="public-help" class="text-xs text-muted-foreground"><%= t('.public_help') %></p>
+    </div>
   </div>
 
-  <div class="flex justify-end gap-2 pt-2">
-    <%= link_to t('actions.back', default: 'Back'), projects_path,
-          class: 'h-9 rounded-md border border-input bg-background px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground inline-flex items-center' %>
-    <%= f.submit nil,
-          class: 'h-9 cursor-pointer rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90' %>
+  <div class="flex justify-end gap-2 pt-1">
+    <%= link_to t('.cancel'), projects_path, class: 'inline-flex h-9 items-center rounded-md border border-input bg-background px-4 font-medium hover:bg-accent' %>
+    <%= f.submit t('.submit'), class: 'h-9 cursor-pointer rounded-md bg-primary px-4 font-medium text-primary-foreground hover:bg-primary/90' %>
   </div>
 <% end %>
