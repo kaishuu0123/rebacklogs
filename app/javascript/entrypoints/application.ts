@@ -2,6 +2,7 @@ import './application.css';
 import '~/lib/i18n';
 import * as Turbo from '@hotwired/turbo';
 import {
+  ChevronRight,
   Copy,
   createIcons,
   Eye,
@@ -10,6 +11,7 @@ import {
   KeyRound,
   LogIn,
   Pencil,
+  Plus,
   Search,
   Settings,
   Trash2,
@@ -37,9 +39,10 @@ Turbo.session.drive = false;
 // 型定義には stop がない
 (Turbo.session.history as unknown as { stop: () => void }).stop();
 
-document.addEventListener('DOMContentLoaded', () => {
+const drawIcons = () =>
   createIcons({
     icons: {
+      ChevronRight,
       Copy,
       Eye,
       EyeOff,
@@ -47,6 +50,7 @@ document.addEventListener('DOMContentLoaded', () => {
       KeyRound,
       LogIn,
       Pencil,
+      Plus,
       Search,
       Settings,
       Trash2,
@@ -54,6 +58,9 @@ document.addEventListener('DOMContentLoaded', () => {
       Users,
     },
   });
+
+document.addEventListener('DOMContentLoaded', () => {
+  drawIcons();
   applyDemoTheme(getDemoTheme());
 });
 
@@ -198,6 +205,48 @@ document.addEventListener('change', (event) => {
   } else {
     for (const other of boxes) {
       if (other.dataset.implies === box.value) other.checked = false;
+    }
+  }
+});
+
+// 打つそばから一覧を絞る。JS がなくても、Enter で同じ結果になる
+let filterTimer: ReturnType<typeof setTimeout> | undefined;
+let filterRequest: AbortController | undefined;
+const filterList = (form: HTMLFormElement) => {
+  clearTimeout(filterTimer);
+  filterTimer = setTimeout(async () => {
+    const url = new URL(form.action);
+    for (const [key, value] of new FormData(form)) {
+      if (value) url.searchParams.set(key, String(value));
+    }
+    filterRequest?.abort();
+    filterRequest = new AbortController();
+    const response = await fetch(url, { signal: filterRequest.signal }).catch(
+      () => null,
+    );
+    if (!response?.ok) return;
+    const id = form.dataset.liveFilter ?? '';
+    const next = new DOMParser()
+      .parseFromString(await response.text(), 'text/html')
+      .getElementById(id);
+    const list = document.getElementById(id);
+    if (!next || !list) return;
+    list.replaceChildren(...next.childNodes);
+    window.history.replaceState(window.history.state, '', url);
+    drawIcons();
+  }, 250);
+};
+
+document.addEventListener('input', (event) => {
+  const target = event.target as HTMLInputElement;
+  const form = target.closest<HTMLFormElement>('form[data-live-filter]');
+  if (form) filterList(form);
+
+  // チケット番号の例を、打ったプレフィックスに合わせる
+  const preview = target.dataset?.prefixPreview;
+  if (preview) {
+    for (const part of document.querySelectorAll(`#${preview} [data-prefix]`)) {
+      part.textContent = target.value || target.placeholder;
     }
   }
 });

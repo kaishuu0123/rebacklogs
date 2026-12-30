@@ -35,7 +35,6 @@ en:
     sign_in: Sign in
     sign_out: Sign out
     create_project: Create project
-    edit_project: Edit project
     back: Back
     upload: Upload
     user_settings: User settings
@@ -312,6 +311,37 @@ en:
         role: Role
         cancel: Cancel
         save: Save
+  projects:
+    index:
+      title: Projects
+      filter_by_name: Filter by name
+      sort: Sort
+      sorts:
+        updated: Recently updated
+        title: Name
+        created: Recently created
+      opening_sprints:
+        one: "%{count} open sprint"
+        other: "%{count} open sprints"
+      count:
+        one: "%{count} project"
+        other: "%{count} projects"
+      project_does_not_exists: "Project doesn't exist. Create one with the \"Create Project\" button."
+      project_does_not_exists_when_keywords: "No project was found."
+      is_public: Public
+      is_not_exists_own_project: "Can't find your own project. Create your project with the \"Create Project\" button."
+    form:
+      required: Required
+      optional: Optional
+      title_example: "e.g. Website renewal"
+      body_example: One or two lines about what this project is for
+      numbers_become: Ticket numbers look like
+      numbers_become_suffix: ""
+      prefix_help: A few capital letters.
+      public: Visible to everyone who is signed in
+      public_help: Anyone signed in to this server can read it (read only). If off, only the people in the project can see it.
+      cancel: Cancel
+      submit: Create
   message:
     access_token_revoked: "Revoked \"%{name}\"."
     invitation_revoked: "The invitation link was revoked."

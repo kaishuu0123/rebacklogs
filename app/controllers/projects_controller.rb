@@ -13,9 +13,16 @@ class ProjectsController < ApplicationController
   ]
 
   PROJECT_PER_PAGE = 25
+  SORTS = {
+    'updated' => { updated_at: :desc },
+    'title' => { title: :asc },
+    'created' => { created_at: :desc }
+  }.freeze
 
   def index
-    @projects = @projects.order(updated_at: :desc).search_by_keyword(params[:keywords]).page(params[:page]).per(PROJECT_PER_PAGE)
+    @sort = SORTS.key?(params[:sort]) ? params[:sort] : 'updated'
+    @projects = @projects.order(SORTS[@sort]).search_by_keyword(params[:keywords]).page(params[:page]).per(PROJECT_PER_PAGE)
+    @opening_sprint_counts = Sprint.opening.where(project_id: @projects.map(&:id)).group(:project_id).count
     # 自分が属している自身のプロジェクトがない場合には作成を促すメッセージを表示するためのフラグ
     @is_not_exits_own_project = @projects.all? { |project| project.is_public && !project.users.include?(current_user) }
   end
@@ -28,7 +35,9 @@ class ProjectsController < ApplicationController
     @project = Project.new
   end
 
+  # 編集は設定の「一般」にまとめた。古い URL はそちらへ送る
   def edit
+    redirect_to settings_project_path(@project)
   end
 
   def create
@@ -72,7 +81,7 @@ class ProjectsController < ApplicationController
         format.html { redirect_to projects_path, notice: 'Project was successfully updated.' }
         format.json { render :show, status: :ok, location: @project }
       else
-        format.html { render :edit }
+        format.html { redirect_to settings_project_path(@project), alert: @project.errors.full_messages.to_sentence }
         format.json { render json: @project.errors, status: :unprocessable_entity }
       end
     end

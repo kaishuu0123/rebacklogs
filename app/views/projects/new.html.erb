@@ -1,11 +1,11 @@
-<div class="flex min-h-[calc(100vh-3.5rem)] items-center justify-center p-4">
-  <div class="w-full max-w-lg space-y-6">
-    <div class="space-y-2 text-center">
-      <h1 class="text-2xl font-bold"><%= t('actions.create_project', default: 'Create Project') %></h1>
-    </div>
+<div class="mx-auto w-full max-w-xl space-y-3 px-4 py-6 text-sm">
+  <nav class="flex items-center gap-2" aria-label="breadcrumb">
+    <%= link_to t('projects.index.title'), projects_path, class: 'text-muted-foreground hover:text-foreground' %>
+    <span class="text-muted-foreground/40">/</span>
+    <h1 class="font-medium"><%= t('actions.create_project') %></h1>
+  </nav>
 
-    <div class="rounded-xl border bg-card shadow-sm p-8 space-y-4">
-      <%= render 'form', project: @project %>
-    </div>
+  <div class="space-y-4 rounded-md border bg-card p-5 shadow-card">
+    <%= render 'form', project: @project %>
   </div>
 </div>
