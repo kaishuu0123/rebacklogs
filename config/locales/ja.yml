@@ -259,7 +259,7 @@ ja:
         site: "サイト"
         site_name: "サイト名"
         site_name_note: "画面の左上とブラウザのタブに出る名前です。"
-        advanced_scripts: "上級者向け: カスタムスクリプト"
+        advanced_scripts: "詳細設定: カスタムスクリプト"
         scripts_set: "<head> と <body> に差し込むスクリプト。設定あり"
         scripts_unset: "<head> と <body> に差し込むスクリプト。未設定"
         unsaved_note: "保存するまで反映されません"
@@ -304,12 +304,12 @@ ja:
         username_attribute_note: "空なら、username や uid などを順に探します。メールアドレスの形の値は、@ より前を使います。新しく作る人にだけ使います。"
       index:
         idp_examples: Entra ID、Okta、Keycloak など
-        new_user_policy: 新しい人が来たとき
+        new_user_policy: 新規ユーザーの扱い
         link: 既存ユーザーとの紐づけ
         title: 外部ログイン
         local_note: ユーザー名とパスワード
         fixed_by_environment: 環境変数で固定されています
-        lead: ログインの方法と、新しい人の扱いを決めます。外部ログインは種類ごとに 1 つ設定できます。保存すると、すぐに切り替わります。
+        lead: ログインの方法と、新規登録したユーザーの扱いを決めます。外部ログインは種類ごとに 1 つ設定できます。保存すると、すぐに切り替わります。
         method: 方法
         status: 状態
         statuses:
@@ -334,7 +334,7 @@ ja:
         confirm_regenerate: "作り直すと、IdP に新しい証明書を登録するまで、ログインできなくなります。作り直しますか？"
         claim_lead_saml: "応答にこの属性と値がある人だけを通します。グループの同期はしません。"
         trust_saml_email: "この IdP のメールアドレスを、確認済みとして扱う"
-        trust_saml_email_note: "SAML には、メールアドレスを確認したかどうかの印がありません。"
+        trust_saml_email_note: "SAML には、メールアドレスが確認済みかどうかを示す情報がありません。"
         button_label: ログイン画面のボタンの名前（任意）
         issuer: 発行元（Issuer）の URL
         test: 接続を試す
@@ -351,8 +351,8 @@ ja:
         claim_value: 値
         trust_unverified_email: IdP がメールアドレスの確認を返さなくても、確認済みとして扱う
         trust_unverified_email_note: IdP が email_verified を返さないとき（Entra ID など）に使います。
-        new_user_policy: 新しい人が来たとき
-        new_user_policy_lead: この方法で、はじめてログインした人の扱いです。
+        new_user_policy: 新規ユーザーの扱い
+        new_user_policy_lead: この方法で初めてログインしたユーザーの扱いを選びます。
         new_user_policies:
           create:
             name: 自動で作る
@@ -363,7 +363,7 @@ ja:
         external_descriptions:
           create: すぐにアカウントを作成して、利用できます。社内の IdP 向けです。
           approval: アカウントは作成しますが、管理者が承認するまで利用できません。
-          none: 先に招待された人と、下の紐づけで見つかった人だけが入れます。
+          none: 招待された人と、「既存ユーザーとの紐づけ」でアカウントが一致した人だけがログインできます。
         fixed_by_environment_html: "環境変数で固定されています（%{key}）。"
         link: 既存ユーザーとの紐づけ
         link_lead: すでにアカウントがある人が、この方法でログインしたときの扱いです。
@@ -373,7 +373,7 @@ ja:
         link_on:
           name: メールアドレスが一致したら紐づける
           description: 同じメールアドレスのアカウントに、そのままログインします。
-        link_warning: 「メールアドレスが一致したら紐づける」は、メールアドレスを IdP 側で管理しているときだけ選んでください。利用者がメールアドレスを自由に名乗れる IdP で選ぶと、他人のアカウントに入れてしまいます。
+        link_warning: 「メールアドレスが一致したら紐づける」は、メールアドレスを IdP 側で管理しているときだけ選んでください。利用者がメールアドレスを自由に設定できる IdP でこの紐づけを有効にすると、他人のアカウントにログインできてしまいます。
         link_warning_open: いまはローカル認証で、だれでも登録できます。このサイトは登録のときにメールアドレスを確認しないので、他人のメールアドレスで先に作られたアカウントに紐づくことがあります。
         breadcrumb: パンくず
         enabled: この方法を有効にする
