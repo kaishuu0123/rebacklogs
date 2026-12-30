@@ -47,7 +47,9 @@
     "backToTicketList": "チケット一覧に戻る",
     "viewUnfinished": "未完了のチケットを見る",
     "reorder": "並べ替え",
-    "reorderItem": "{{name}} の位置を変える"
+    "reorderItem": "{{name}} の位置を変える",
+    "openMenu": "メニューを開く",
+    "menu": "メニュー"
   },
   "title": {
     "relatedTasks": "関連するタスク",
@@ -74,7 +76,9 @@
     "description": "説明",
     "ticketList": "チケット一覧",
     "storyDone": "完了",
-    "storyNotDone": "未完了"
+    "storyNotDone": "未完了",
+    "projects": "プロジェクト",
+    "applicationSettings": "アプリケーション設定"
   },
   "ticket": {
     "title": "タイトル",
