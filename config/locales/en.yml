@@ -176,7 +176,7 @@ en:
         group_managements: Group Managements
         user_managements: User Managements
         external_logins: External login
-        access_tokens: "Access tokens"
+        access_tokens: "Token management"
     dashboard:
       index:
         title: "General Settings"
