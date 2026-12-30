@@ -47,6 +47,9 @@ if project_ticket_status = @ticket.project_ticket_status
   end
 end
 
+json.attachments(@ticket.files.attachments.includes(:blob).order(:id).map { |file| AttachmentPresenter.call(file) })
+json.attachment_max_bytes Setting.attachment_max_bytes
+
 if assignee = @ticket.assignee
   json.assignee do
     json.id assignee.id

@@ -39,4 +39,11 @@ class Setting < RailsSettings::Base
 
   # このサイトの URL。コールバック URL を作るのに使う。空なら、要求の URL を使う
   field :site_url, type: :string, default: ''
+
+  # 添付ファイル 1 つの大きさの上限(MB)
+  field :attachment_max_megabytes, type: :integer, default: 20
+
+  def self.attachment_max_bytes
+    attachment_max_megabytes.megabytes
+  end
 end

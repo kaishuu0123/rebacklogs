@@ -53,6 +53,7 @@ class Ticket < ApplicationRecord
   has_many :comments, dependent: :destroy
   has_many :tag_tickets, inverse_of: :ticket, dependent: :destroy
   has_many :tags, through: :tag_tickets
+  has_many_attached :files
 
   before_validation :update_is_done, if: :will_save_change_to_project_ticket_status_id?
 

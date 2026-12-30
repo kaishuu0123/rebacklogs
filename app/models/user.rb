@@ -231,15 +231,8 @@ class User < ApplicationRecord
 
   def user_image_url
     return InitialAvatar.avatar_data_uri('?', size: 64) if deleted?
+    return Rails.application.routes.url_helpers.user_icon_path(id, v: image.blob.id) if image.attached?
 
-    if image.present?
-      base64 = Base64.strict_encode64(image.download)
-
-      return "data:#{image.blob.content_type};base64,#{base64}"
-    end
-
-    Identicon.data_url_for(email, 180)
-  rescue ActiveStorage::FileNotFoundError
     Identicon.data_url_for(email, 180)
   end
 

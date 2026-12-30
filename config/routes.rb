@@ -6,6 +6,12 @@ Rails.application.routes.draw do
   # For details on the DSL available within this file, see https://guides.rubyonrails.org/routing.html
 
   root to: 'projects#index'
+
+  # 添付ファイルとアイコン。権限を確かめて返す(Active Storage の既定のルートは使わない)
+  get '/attachments/:id/:filename', to: 'attachments#show', as: 'attachment_file',
+                                    constraints: { filename: %r{[^/]+} }, format: false
+  get '/icons/users/:id', to: 'icons#user', as: 'user_icon'
+  get '/icons/projects/:id', to: 'icons#project', as: 'project_icon'
   get '/:ticket_number', to: 'projects#show_with_ticket_number', ticket_number: /[A-Za-z]+-[0-9]+/
 
   # MCP (Streamable HTTP)。認証はアクセストークンだけ
@@ -37,6 +43,8 @@ Rails.application.routes.draw do
       member do
         post 'tags', to: 'ticket_tags#create'
         delete 'tags', to: 'ticket_tags#destroy'
+        post 'attachments', to: 'ticket_attachments#create'
+        delete 'attachments/:attachment_id', to: 'ticket_attachments#destroy'
       end
     end
     resources :tasks, controller: :tickets, type: Task, constraints: { format: :json } do
@@ -44,6 +52,8 @@ Rails.application.routes.draw do
       member do
         post 'tags', to: 'ticket_tags#create'
         delete 'tags', to: 'ticket_tags#destroy'
+        post 'attachments', to: 'ticket_attachments#create'
+        delete 'attachments/:attachment_id', to: 'ticket_attachments#destroy'
       end
     end
     member do

@@ -428,6 +428,15 @@
     "next": "Next page",
     "closedSprints": "{{total}} sprints · {{perPage}} per page · newest first"
   },
+  "attachment": {
+    "title": "Attachments",
+    "choose": "Choose files",
+    "delete": "Delete {{name}}",
+    "confirmDelete": "Delete {{name}}? This cannot be undone.",
+    "limit": "Up to {{size}} per file.",
+    "tooLarge": "{{name}} is too large (up to {{size}})",
+    "failed": "Could not attach {{name}}"
+  },
   "velocity": {
     "title": "Velocity (average of the last {{count}})",
     "unit": "points / sprint",
