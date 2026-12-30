@@ -53,7 +53,7 @@ class GroupsController < ApplicationController
 
   def add_member
     authorize! :manage_members, @group
-    user = User.find_by('lower(username) = ?', params[:username].to_s.strip.downcase)
+    user = User.kept.find_by('lower(username) = ?', params[:username].to_s.strip.downcase)
     return redirect_back_or_to group_path(@group), alert: t('groups.user_not_found'), status: :see_other unless user
 
     membership = @group.group_users.create(user: user)

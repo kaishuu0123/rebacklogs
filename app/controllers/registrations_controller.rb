@@ -14,12 +14,13 @@ class RegistrationsController < Devise::RegistrationsController
     end
   end
 
-  # Devise は削除の結果を見ずにログアウトするので、断られる場合を先に扱う
+  # 本人による削除も、行は残して中身を消す
   def destroy
-    reason = resource.deletion_blocker
-    return super unless reason
+    return redirect_to edit_user_registration_path, alert: resource.errors.full_messages.first, status: :see_other unless resource.anonymize!
 
-    redirect_to edit_user_registration_path, alert: reason, status: :see_other
+    Devise.sign_out_all_scopes ? sign_out : sign_out(resource_name)
+    set_flash_message! :notice, :destroyed
+    redirect_to after_sign_out_path_for(resource_name), status: :see_other
   end
 
   protected

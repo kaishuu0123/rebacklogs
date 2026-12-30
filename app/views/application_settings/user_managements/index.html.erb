@@ -9,8 +9,17 @@
       <%= form_with url: application_settings_user_managements_path, method: :get, local: true, class: 'ml-auto w-72 max-md:w-full' do %>
         <%= hidden_field_tag :sort, @sort, id: nil %>
         <%= hidden_field_tag :direction, @direction, id: nil %>
+        <%= hidden_field_tag :deleted, '1', id: nil if @include_deleted %>
         <input type="search" name="q" value="<%= @query %>" aria-label="<%= t('.search') %>" placeholder="<%= t('.search') %>"
                class="h-9 w-full rounded-md border border-input bg-background px-3" />
+      <% end %>
+    </div>
+
+<div class="flex justify-end">
+      <%= link_to application_settings_user_managements_path(q: @query.presence, sort: @sort, direction: @direction, deleted: (@include_deleted ? nil : '1')),
+            class: 'inline-flex h-9 max-md:h-11 items-center gap-2 rounded-md border border-input px-4 font-medium hover:bg-accent',
+            aria: { pressed: @include_deleted } do %>
+        <%= t('.include_deleted') %> <span aria-hidden="true"><%= '✓' if @include_deleted %></span>
       <% end %>
     </div>
 
@@ -36,7 +45,7 @@
               <% current = @sort == key %>
               <% if key == 'created_at' %><th class="px-4 py-2 font-medium"><%= t('.status') %></th><% end %>
               <th class="px-4 py-2 font-medium" <%= tag.attributes(aria: { sort: (current ? "#{@direction}ending" : nil) }) %>>
-                <%= link_to application_settings_user_managements_path(q: @query.presence, sort: key, direction: (current && @direction == 'asc' ? 'desc' : 'asc')),
+                <%= link_to application_settings_user_managements_path(q: @query.presence, sort: key, direction: (current && @direction == 'asc' ? 'desc' : 'asc'), deleted: ('1' if @include_deleted)),
                       class: "whitespace-nowrap hover:text-foreground #{'text-foreground' if current}" do %>
                   <%= label %> <span aria-hidden="true"><%= current ? (@direction == 'asc' ? '↑' : '↓') : '↕' %></span>
                 <% end %>
@@ -47,6 +56,25 @@
         </thead>
         <tbody class="divide-y">
           <% @users.each do |user| %>
+            <% if user.deleted? %>
+              <tr class="text-muted-foreground">
+                <td class="px-4 py-2">
+                  <div class="flex items-center gap-2">
+                    <img src="<%= user.user_image_url %>" width="28" height="28" class="shrink-0 rounded opacity-50" alt="" />
+                    <div>
+                      <span><%= user.username %></span>
+                      <span class="block text-xs"><%= t('.original_name', name: user.deleted_username) %></span>
+                    </div>
+                  </div>
+                </td>
+                <td class="px-4 py-2 max-md:hidden">—</td>
+                <td class="px-4 py-2 max-md:hidden">—</td>
+                <td class="px-4 py-2"><span class="inline-block whitespace-nowrap rounded-full bg-red-100 px-2 py-0.5 text-xs text-red-800"><%= t('.deleted') %></span></td>
+                <td class="whitespace-nowrap px-4 py-2 tabular-nums" data-label="<%= t('.created_at') %>"><%= user.created_at.to_date.iso8601 %></td>
+                <td class="px-4 py-2"></td>
+              </tr>
+              <% next %>
+            <% end %>
             <tr>
               <td class="px-4 py-2">
                 <div class="flex items-center gap-2">
@@ -57,9 +85,14 @@
               <td class="px-4 py-2 text-muted-foreground"><%= user.email %></td>
               <td class="px-4 py-2"><%= pill(t("role.name.#{user.system_role}")) %></td>
               <td class="px-4 py-2">
-                <span class="inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-xs <%= user.pending_approval? ? 'bg-yellow-100 text-yellow-800' : 'bg-green-100 text-green-800' %>">
-                  <%= user.pending_approval? ? t('.pending') : t('.active') %>
-                </span>
+                <% state, color = if user.pending_approval?
+                                    ['.pending', 'bg-yellow-100 text-yellow-800']
+                                  elsif user.suspended?
+                                    ['.suspended', 'bg-muted text-muted-foreground']
+                                  else
+                                    ['.active', 'bg-green-100 text-green-800']
+                                  end %>
+                <span class="inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-xs <%= color %>"><%= t(state) %></span>
               </td>
               <td class="whitespace-nowrap px-4 py-2 tabular-nums text-muted-foreground" data-label="<%= t('.created_at') %>"><%= user.created_at.to_date.iso8601 %></td>
               <td class="px-4 py-2">
@@ -69,6 +102,17 @@
                     <%= button_to t('.approve'), application_settings_user_managements_approve_path(user), method: :patch, class: small %>
                     <%= button_to t('.refuse'), application_settings_user_management_path(user), method: :delete,
                           form: { onsubmit: "return confirm(#{t('.confirm_refuse', name: user.username).to_json})" }, class: small %>
+                  <% end %>
+                  <% if user.suspended? %>
+                    <%= button_to t('.resume'), application_settings_user_managements_resume_path(user), method: :patch,
+                          class: 'h-8 cursor-pointer whitespace-nowrap rounded-md border border-input px-3 hover:bg-accent' %>
+                  <% elsif !user.pending_approval? && user != current_user %>
+                    <%= button_to application_settings_user_managements_suspend_path(user), method: :patch,
+                          form: { class: 'flex', onsubmit: "return confirm(#{t('.confirm_suspend', name: user.username).to_json})" },
+                          class: 'cursor-pointer text-muted-foreground hover:text-foreground',
+                          aria: { label: t('.suspend', name: user.username) }, title: t('.suspend', name: user.username) do %>
+                      <i data-lucide="ban" class="size-4"></i>
+                    <% end %>
                   <% end %>
                   <%= link_to edit_application_settings_user_management_path(user), class: 'text-muted-foreground hover:text-foreground',
                         aria: { label: t('.edit', name: user.username) } do %>

@@ -37,7 +37,12 @@ ja:
     user_settings: '個人設定'
     remove: 削除
     settings: 管理
+  user:
+    deleted_name: "削除されたユーザー"
   message:
+    cannot_suspend_yourself: "自分自身は停止できません。"
+    user_suspended: "%{name} を停止しました。"
+    user_resumed: "%{name} を再開しました。"
     project_archived: "プロジェクトをアーカイブしました。"
     project_unarchived: "プロジェクトを元に戻しました。"
     access_token_revoked: "「%{name}」を取り消しました。"
@@ -353,6 +358,13 @@ ja:
         note: システム管理者には、すべてのグループが見えます。ほかの人に見えるのは、自分が入っているグループだけです（ヘッダーのメニュー →「グループ」）。
     user_managements:
       index:
+        suspended: "停止中"
+        deleted: "削除済み"
+        include_deleted: "削除済みも表示"
+        original_name: "元の名前：%{name}"
+        resume: "再開する"
+        suspend: "%{name} を停止する"
+        confirm_suspend: "%{name} を停止しますか？ ログインできなくなります。名前やコメントは残ります。"
         title: ユーザー管理
         search: 名前かメールで探す
         user: ユーザー
@@ -360,7 +372,7 @@ ja:
         created_at: 登録日
         edit: "%{name} を編集"
         delete: "%{name} を削除"
-        confirm_delete: "%{name} を削除しますか？元に戻せません。"
+        confirm_delete: "%{name} を削除しますか？ メール、パスワード、アイコンを消して「削除されたユーザー」と出します。元に戻せません。"
         empty: 見つかりません。
         count: "%{total} 人"
         status: 状態

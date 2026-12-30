@@ -1,6 +1,6 @@
 class ApplicationSettings::UserManagementsController < ApplicationController
   authorize_resource class: false
-  before_action :set_user, only: [:edit, :update, :destroy, :destroy_image, :approve]
+  before_action :set_user, only: [:edit, :update, :destroy, :destroy_image, :approve, :suspend, :resume]
 
   USER_PER_PAGE = 25
   # 並べ替えに使う式。役割は、昇順で管理者が先
@@ -19,9 +19,11 @@ class ApplicationSettings::UserManagementsController < ApplicationController
     @direction = params[:direction] == 'desc' ? 'desc' : 'asc'
     order = Arel.sql("#{SORTS.fetch(@sort)} #{@direction}")
     users = User.includes(:roles, image_attachment: :blob).order(order, :id)
+    @include_deleted = params[:deleted] == '1'
+    users = users.kept unless @include_deleted
     if @query.present?
       like = "%#{User.sanitize_sql_like(@query)}%"
-      users = users.where('users.username ILIKE :like OR users.email ILIKE :like', like: like)
+      users = users.where('users.username ILIKE :like OR users.email ILIKE :like OR users.deleted_username ILIKE :like', like: like)
     end
     @users = users.page(params[:page]).per(USER_PER_PAGE)
   end
@@ -44,9 +46,28 @@ class ApplicationSettings::UserManagementsController < ApplicationController
     end
   end
 
+  # 承認を断るときは、行ごと消す。ほかは中身を消して行を残す
   def destroy
-    flash_key = @user.destroy ? { notice: t('message.user_destroyed') } : { alert: @user.errors.full_messages.first }
+    removed = @user.pending_approval? ? @user.destroy : @user.anonymize!
+    flash_key = removed ? { notice: t('message.user_destroyed') } : { alert: @user.errors.full_messages.first }
     redirect_to application_settings_user_managements_path, **flash_key, status: :see_other
+  end
+
+  def suspend
+    flash_key = if @user == current_user
+                  { alert: t('message.cannot_suspend_yourself') }
+                elsif @user.suspend!
+                  { notice: t('message.user_suspended', name: @user.username) }
+                else
+                  { alert: @user.errors.full_messages.first }
+                end
+    redirect_to application_settings_user_managements_path, **flash_key, status: :see_other
+  end
+
+  def resume
+    @user.resume!
+
+    redirect_to application_settings_user_managements_path, notice: t('message.user_resumed', name: @user.username), status: :see_other
   end
 
   def approve
@@ -83,6 +104,6 @@ class ApplicationSettings::UserManagementsController < ApplicationController
   end
 
   def set_user
-    @user = User.find(params[:id])
+    @user = User.kept.find(params[:id])
   end
 end

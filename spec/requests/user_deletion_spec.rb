@@ -14,46 +14,120 @@ RSpec.describe 'ユーザーの削除と役割の変更', type: :request do
   describe '管理画面からの削除' do
     before { sign_in admin }
 
-    it 'コメントのあるユーザーは削除できず、所属も残る' do
-      comment_by(user)
-      groups = user.groups.to_a
+    it '行は残して中身を消し、コメントと担当は残る' do
+      comment = comment_by(user)
+      story.update!(assignee: user)
+      name = user.username
+      email = user.email
 
       delete application_settings_user_management_path(user)
 
-      expect(response).to redirect_to(application_settings_user_managements_path)
-      expect(flash[:alert]).to be_present
-      expect(User.exists?(user.id)).to be true
-      expect(user.reload.groups.to_a).to eq(groups)
+      user.reload
+      expect(user).to be_deleted
+      expect(user.deleted_username).to eq(name)
+      expect(user.email).not_to eq(email)
+      expect(user.encrypted_password).to eq('')
+      expect(user.groups).to be_empty
+      expect(user.roles).to be_empty
+      expect(comment.reload.user.username).to eq(I18n.t('user.deleted_name', locale: :en))
+      expect(story.reload.assignee).to eq(user)
     end
 
-    it 'コメントのないユーザーは削除できる' do
+    it '空いた名前とメールで、もう一度登録できる' do
       target = create(:user)
+      name = target.username
+      email = target.email
+
+      delete application_settings_user_management_path(target)
+
+      expect(create(:user, username: name, email: email)).to be_persisted
+    end
+
+    it '承認を待っている人を断るときは、行ごと消す' do
+      target = create(:user, pending_approval: true)
 
       delete application_settings_user_management_path(target)
 
       expect(User.exists?(target.id)).to be false
+    end
+
+    it '一覧では隠し、頼まれたら元の名前と一緒に出す' do
+      target = create(:user, username: 'gone-person')
+      delete application_settings_user_management_path(target)
+
+      get application_settings_user_managements_path
+      expect(response.body).not_to include('gone-person ')
+      expect(response.body).not_to include('Was: gone-person')
+
+      get application_settings_user_managements_path(deleted: '1')
+      expect(response.body).to include('Was: gone-person')
+    end
+
+    it '最後のプロジェクト管理者は消せない' do
+      target = create(:user)
+      project.group_projects.create!(group: target.personal_group, role: :project_admin)
+
+      delete application_settings_user_management_path(target)
+
+      expect(flash[:alert]).to be_present
+      expect(target.reload).not_to be_deleted
+    end
+  end
+
+  describe '停止と再開' do
+    before { sign_in admin }
+
+    let!(:target) { create(:user, password: 'password123') }
+
+    it '停止した人は、ログインもトークンも使えない。再開すると戻る' do
+      token = AccessToken.issue(user: target, name: 'spec', expiry: '30', abilities: %w[projects:read], all_projects: true).token
+
+      patch application_settings_user_managements_suspend_path(target)
+
+      expect(target.reload).to be_suspended
+      expect(target).not_to be_active_for_authentication
+      expect(AccessToken.authenticate(token)).to be_nil
+
+      patch application_settings_user_managements_resume_path(target)
+
+      expect(target.reload).to be_active_for_authentication
+      expect(AccessToken.authenticate(token)).to be_present
+    end
+
+    it 'ログイン中の人は、次の要求で追い出される' do
+      sign_in target
+      target.suspend!
+
+      get projects_path
+
+      expect(response).to redirect_to(new_user_session_path)
+    end
+
+    it '自分は停止できない' do
+      patch application_settings_user_managements_suspend_path(admin)
+
+      expect(admin.reload).not_to be_suspended
+    end
+
+    it '停止した管理者は、残りの管理者に数えない' do
+      other = create(:admin_user)
+      other.suspend!
+
+      expect(admin.last_system_admin?).to be true
     end
   end
 
   describe '本人によるアカウント削除' do
     before { sign_in user }
 
-    it 'コメントがあると断り、ログインしたままにする' do
+    it 'コメントがあっても消せて、ログアウトする' do
       comment_by(user)
 
       delete user_registration_path
 
-      expect(response).to redirect_to(edit_user_registration_path)
-      expect(flash[:alert]).to be_present
-      expect(User.exists?(user.id)).to be true
-      get edit_user_registration_path
-      expect(response).to have_http_status(:ok)
-    end
-
-    it 'コメントがなければ削除できる' do
-      delete user_registration_path
-
-      expect(User.exists?(user.id)).to be false
+      expect(user.reload).to be_deleted
+      get projects_path
+      expect(response).to redirect_to(new_user_session_path)
     end
   end
 

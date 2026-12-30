@@ -105,6 +105,8 @@ Rails.application.routes.draw do
     patch 'user_managements/:id/approve', to: 'user_managements#approve', as: 'user_managements_approve'
     delete 'user_managements/:id/destroy_image', to: 'user_managements#destroy_image',
                                                  as: 'user_managements_destroy_image'
+    patch 'user_managements/:id/suspend', to: 'user_managements#suspend', as: 'user_managements_suspend'
+    patch 'user_managements/:id/resume', to: 'user_managements#resume', as: 'user_managements_resume'
     resources :invitations, only: [:create, :destroy]
     resources :access_tokens, only: [:index, :destroy]
     patch 'external_logins/site_url', to: 'external_logins#site_url', as: 'site_url'
