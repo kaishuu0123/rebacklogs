@@ -38,7 +38,7 @@ class TicketListsController < ApplicationController
   end
 
   def search
-    filter = TicketFilter.new(@project, TicketFilter.parse(params[:c]), current_user)
+    filter = TicketFilter.new(@project, TicketFilter.parse(params[:c], @project), current_user)
     Ticket.transaction do
       Ticket.connection.execute("SET LOCAL statement_timeout = #{TIMEOUT_MS}")
       @result = filter.page(params[:page], sort: params[:sort], direction: params[:dir])

@@ -3,16 +3,21 @@ class Api::TicketSearch
   PER_PAGE = 50
   STATES = %w[open done all].freeze
   FILTERS = %i[project type state status category assignee sprint tag q page].freeze
+  # { 名前か ID => 値 }。値が同じものに絞る
+  CUSTOM = :custom_fields
 
   def initialize(session, filters)
     @session = session
-    @filters = filters.to_h.symbolize_keys.slice(*FILTERS).compact_blank.transform_values(&:to_s)
+    given = filters.to_h.symbolize_keys
+    @filters = given.slice(*FILTERS).compact_blank.transform_values(&:to_s)
+    @custom = given[CUSTOM].respond_to?(:to_h) ? given[CUSTOM].to_h : {}
   end
 
   def call
     session.require!('tickets:read')
     scope = Ticket.where(project_id: project_ids)
     %i[type state status category assignee sprint tag q].each { |name| scope = send("by_#{name}", scope) }
+    scope = by_custom_fields(scope)
     page = [filters[:page].to_i, 1].max
     total = scope.count
     tickets = scope.includes(:project, :project_ticket_status, :assignee)
@@ -23,7 +28,7 @@ class Api::TicketSearch
 
   private
 
-  attr_reader :session, :filters
+  attr_reader :session, :filters, :custom
 
   def project_ids
     @project_ids ||= filters[:project] ? [session.project!(filters[:project]).id] : session.projects.pluck(:id)
@@ -96,6 +101,21 @@ class Api::TicketSearch
 
     pattern = "%#{Ticket.sanitize_sql_like(filters[:q])}%"
     scope.where(Ticket.arel_table[:title].matches(pattern).or(Ticket.arel_table[:body].matches(pattern)))
+  end
+
+  # 同じ名前の項目がプロジェクトごとにあるので、当たるもののどれかで一致すればよい
+  def by_custom_fields(scope)
+    custom.reduce(scope) do |current, (name, value)|
+      all = CustomField.where(project_id: project_ids).order(:sort_order, :id).to_a
+      fields = all.select { |field| field.title.casecmp?(name.to_s) || field.id.to_s == name.to_s }
+      raise Api::Error.unknown_value('custom_fields', name, all.map(&:title).uniq) if fields.empty?
+
+      matches = fields.map do |field|
+        Ticket.unscoped.where('tickets.custom_values ->> ? = ?', field.id.to_s, field.cast(value) || value.to_s)
+               .where(project_id: field.project_id).select(:id)
+      end
+      current.where(matches.map { |ids| Ticket.arel_table[:id].in(ids.arel) }.reduce(:or))
+    end
   end
 
   def by_reference(scope, name, model, column)

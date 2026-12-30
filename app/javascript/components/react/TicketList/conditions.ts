@@ -10,10 +10,19 @@ export const FIELDS = [
   'tag',
 ] as const;
 
-export type Field = (typeof FIELDS)[number];
-export type Operator = 'contains' | 'in' | 'not_in' | 'blank';
+type BaseField = (typeof FIELDS)[number];
+// cf_<id> はカスタムフィールド
+export type Field = BaseField | `cf_${number}`;
+export type Operator =
+  | 'contains'
+  | 'in'
+  | 'not_in'
+  | 'blank'
+  | 'eq'
+  | 'gte'
+  | 'lte';
 
-export const OPERATORS: Record<Field, Operator[]> = {
+const OPERATORS: Record<BaseField, Operator[]> = {
   title: ['contains'],
   body: ['contains'],
   type: ['in', 'not_in'],
@@ -35,6 +44,13 @@ export interface Choice {
   label: string;
 }
 
+export interface CustomFieldOption {
+  id: number;
+  title: string;
+  type: 'text' | 'number' | 'select' | 'date';
+  options: string[];
+}
+
 export interface Options {
   statuses: (Choice & { done: boolean })[];
   categories: Choice[];
@@ -42,6 +58,29 @@ export interface Options {
   members: Choice[];
   sprints: (Choice & { closed: boolean })[];
   tags: Choice[];
+  customFields: CustomFieldOption[];
+}
+
+export const customField = (field: string, options: Options) =>
+  options.customFields.find((f) => `cf_${f.id}` === field);
+
+export const allFields = (options: Options): Field[] => [
+  ...FIELDS,
+  ...options.customFields.map((f) => `cf_${f.id}` as const),
+];
+
+const CUSTOM_OPERATORS: Record<CustomFieldOption['type'], Operator[]> = {
+  text: ['contains', 'blank'],
+  select: ['in', 'not_in', 'blank'],
+  number: ['eq', 'gte', 'lte', 'blank'],
+  date: ['eq', 'gte', 'lte', 'blank'],
+};
+
+// 知らない項目なら空
+export function operatorsFor(field: string, options: Options): Operator[] {
+  if (field in OPERATORS) return OPERATORS[field as BaseField];
+  const custom = customField(field, options);
+  return custom ? CUSTOM_OPERATORS[custom.type] : [];
 }
 
 export type SortKey =
@@ -68,8 +107,8 @@ export function defaultConditions(options: Options): Condition[] {
   return done.length ? [{ field: 'status', op: 'not_in', values: done }] : [];
 }
 
-const isField = (value: string): value is Field =>
-  (FIELDS as readonly string[]).includes(value);
+const isField = (value: string, options: Options): value is Field =>
+  operatorsFor(value, options).length > 0;
 
 export function readView(search: string, options: Options): View {
   const params = new URLSearchParams(search);
@@ -77,7 +116,7 @@ export function readView(search: string, options: Options): View {
 
   for (const [key, value] of params) {
     const match = key.match(/^c\[(\w+)\]\[(op|v)\](\[\])?$/);
-    if (!match || !isField(match[1])) continue;
+    if (!match || !isField(match[1], options)) continue;
     const row = rows.get(match[1]) ?? { values: [] };
     if (match[2] === 'op') row.op = value as Operator;
     else row.values.push(value);
@@ -86,7 +125,7 @@ export function readView(search: string, options: Options): View {
 
   const conditions: Condition[] = [];
   for (const [field, row] of rows) {
-    if (row.op && OPERATORS[field].includes(row.op)) {
+    if (row.op && operatorsFor(field, options).includes(row.op)) {
       conditions.push({ field, op: row.op, values: row.values });
     }
   }
@@ -145,5 +184,5 @@ export const applied = (conditions: Condition[]) =>
     if (c.op === 'contains') {
       return (c.values[0]?.trim().length ?? 0) >= MIN_TEXT;
     }
-    return c.values.length > 0;
+    return (c.values[0] ?? '') !== '';
   });

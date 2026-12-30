@@ -14,16 +14,23 @@ class TicketFilter
     'category' => 'categories.sort_order', 'status' => 'statuses.sort_order', 'assignee' => 'users.username', 'sprint' => 'sprints.title'
   }.freeze
   MIN_TEXT = 2
+  # カスタムフィールドは cf_<id>。型で使える条件が変わる
+  CUSTOM_OPERATORS = {
+    'text' => %w[contains blank], 'select' => %w[in not_in blank],
+    'number' => %w[eq gte lte blank], 'date' => %w[eq gte lte blank]
+  }.freeze
 
   Condition = Struct.new(:field, :op, :values)
 
   # params[:c] = { 'status' => { 'op' => 'not_in', 'v' => ['1'] } }
-  def self.parse(params)
+  def self.parse(params, project = nil)
     return [] unless params.respond_to?(:to_unsafe_h) || params.is_a?(Hash)
 
     hash = params.respond_to?(:to_unsafe_h) ? params.to_unsafe_h : params
+    custom = project ? project.custom_fields.to_h { |f| ["cf_#{f.id}", CUSTOM_OPERATORS[f.field_type]] } : {}
+    operators = OPERATORS.merge(custom)
     hash.filter_map do |field, row|
-      next unless row.is_a?(Hash) && OPERATORS[field.to_s]&.include?(row['op'])
+      next unless row.is_a?(Hash) && operators[field.to_s]&.include?(row['op'])
 
       Condition.new(field.to_s, row['op'], Array(row['v']).grep(String))
     end
@@ -78,7 +85,43 @@ class TicketFilter
     when 'sprint' then choice(Arel.sql("(#{SPRINT})"), condition, ids(condition))
     when 'assignee' then choice(Ticket.arel_table[:assignee_id], condition, ids(condition))
     when 'tag' then tag(condition)
+    else custom(condition)
     end
+  end
+
+  def custom(condition)
+    field = custom_fields[condition.field]
+    return unless field
+
+    # id は整数なので、そのまま埋め込める
+    sql = "(tickets.custom_values ->> '#{field.id.to_i}')"
+    column = Arel.sql(sql)
+    case condition.op
+    when 'blank' then column.eq(nil)
+    when 'contains' then contains(Arel::Nodes::Grouping.new(column), condition)
+    when 'in', 'not_in' then choice(column, condition, condition.values)
+    else compare(field, sql, condition)
+    end
+  end
+
+  # 型に合わない値の行は、まだ選ばれていないのと同じに扱う
+  def compare(field, sql, condition)
+    value = field.cast(condition.values.first)
+    return unless value
+
+    column, operand = field.field_type == 'number' ? [Arel.sql("#{sql}::numeric"), BigDecimal(value)] : [Arel.sql(sql), value]
+    column.public_send({ 'eq' => :eq, 'gte' => :gteq, 'lte' => :lteq }.fetch(condition.op), Arel::Nodes.build_quoted(operand))
+  end
+
+  def custom_fields
+    @custom_fields ||= project.custom_fields.index_by { |field| "cf_#{field.id}" }
+  end
+
+  def contains(column, condition)
+    word = condition.values.first.to_s.strip
+    return if word.length < MIN_TEXT
+
+    Arel::Nodes::Matches.new(column, Arel::Nodes.build_quoted("%#{Ticket.sanitize_sql_like(word)}%"))
   end
 
   def ids(condition)

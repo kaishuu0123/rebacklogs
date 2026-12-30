@@ -115,3 +115,63 @@ RSpec.describe 'Custom fields', type: :request do
     expect(CustomField.count).to eq(0)
   end
 end
+
+RSpec.describe 'Custom fields in searches and the API', type: :request do
+  let(:user) { create(:user) }
+  let!(:project) { create(:project, ticket_prefix: 'CF') }
+  let!(:status) { create(:project_ticket_status, project: project) }
+  let!(:number) { project.custom_fields.create!(title: 'Hours', field_type: 'number') }
+  let!(:choice) { project.custom_fields.create!(title: 'Env', field_type: 'select', options: %w[prod dev]) }
+  let!(:small) { create(:story, project: project, project_ticket_status: status, custom_values: { number.id.to_s => '2', choice.id.to_s => 'prod' }) }
+  let!(:big) { create(:story, project: project, project_ticket_status: status, custom_values: { number.id.to_s => '10' }) }
+
+  before do
+    Setting.installed = true
+    group = create(:group)
+    group.group_users.create!(user: user)
+    project.group_projects.create!(group: group, role: :project_member)
+    sign_in user
+  end
+
+  def search(field, op, *values)
+    get project_tickets_path(project, format: :json), params: { c: { "cf_#{field.id}" => { op: op, v: values } } }
+    response.parsed_body['tickets'].pluck('id')
+  end
+
+  it 'narrows the ticket list, comparing numbers as numbers' do
+    expect(search(number, 'gte', '3')).to eq([big.id])
+    expect(search(number, 'lte', '3')).to eq([small.id])
+    expect(search(choice, 'in', 'prod')).to eq([small.id])
+    expect(search(choice, 'blank')).to eq([big.id])
+    # 型に合わない値の行は、絞らない
+    expect(search(number, 'eq', 'abc')).to contain_exactly(small.id, big.id)
+  end
+
+  describe 'over the API' do
+    let(:token) { AccessToken.issue(user: user, name: 'spec', expiry: '30', abilities: %w[projects:read tickets:write], all_projects: true).token }
+    let(:headers) { { 'Authorization' => "Bearer #{token}" } }
+
+    it 'reads, writes and searches them by name' do
+      get '/api/v1/projects/CF', headers: headers
+      expect(response.parsed_body['custom_fields'].last).to eq('id' => choice.id, 'name' => 'Env', 'type' => 'select', 'choices' => %w[prod dev])
+
+      patch "/api/v1/tickets/#{big.ticket_number_with_ticket_prefix}", headers: headers, as: :json,
+            params: { custom_fields: { 'env' => 'dev', 'Hours' => nil }, generation_number: big.generation_number }
+      expect(response.parsed_body['custom_fields']).to eq([{ 'id' => choice.id, 'name' => 'Env', 'value' => 'dev' }])
+
+      get '/api/v1/tickets', params: { custom_fields: { 'Env' => 'dev' } }, headers: headers
+      expect(response.parsed_body['tickets'].pluck('number')).to eq([big.ticket_number_with_ticket_prefix])
+
+      get "/api/v1/tickets/#{big.ticket_number_with_ticket_prefix}/history", headers: headers
+      expect(response.parsed_body['history'].last['changes']).to include('field' => 'Env', 'before' => nil, 'after' => 'dev')
+    end
+
+    it 'says what a field accepts' do
+      patch "/api/v1/tickets/#{big.ticket_number_with_ticket_prefix}", headers: headers, as: :json,
+            params: { custom_fields: { 'Env' => 'qa' }, generation_number: big.generation_number }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include('prod')
+    end
+  end
+end

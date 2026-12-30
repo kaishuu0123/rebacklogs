@@ -12,10 +12,8 @@ import {
 import {
   type Choice,
   type Condition,
-  FIELDS,
   type Field,
   MIN_TEXT,
-  OPERATORS,
   type Operator,
 } from './conditions';
 
@@ -24,6 +22,11 @@ interface Props {
   choices: Choice[];
   /** まだ条件の行がない項目。今の項目と入れ替えられる */
   unused: Field[];
+  fields: Field[];
+  nameOf: (field: Field) => string;
+  operatorsOf: (field: Field) => Operator[];
+  /** 打って入れる欄の種類 */
+  inputType: 'text' | 'number' | 'date';
   onChange: (condition: Condition) => void;
   onRemove: () => void;
 }
@@ -35,18 +38,22 @@ export default function ConditionRow({
   condition,
   choices,
   unused,
+  fields,
+  nameOf,
+  operatorsOf,
+  inputType,
   onChange,
   onRemove,
 }: Props) {
   const { t } = useTranslation();
   const { field, op, values } = condition;
-  const fieldName = t(`ticketList.fields.${field}`);
+  const fieldName = nameOf(field);
 
   return (
     <div className="flex flex-wrap items-center gap-2">
       <Select
         label={t('ticketList.fieldLabel')}
-        className="w-32 shrink-0"
+        className="w-40 shrink-0"
         text={fieldName}
       >
         <DropdownMenuRadioGroup
@@ -57,16 +64,18 @@ export default function ConditionRow({
             if (nextField !== field)
               onChange({
                 field: nextField,
-                op: OPERATORS[nextField][0],
+                op: operatorsOf(nextField)[0],
                 values: [],
               });
           }}
         >
-          {FIELDS.filter((f) => f === field || unused.includes(f)).map((f) => (
-            <DropdownMenuRadioItem key={f} value={f}>
-              {t(`ticketList.fields.${f}`)}
-            </DropdownMenuRadioItem>
-          ))}
+          {fields
+            .filter((f) => f === field || unused.includes(f))
+            .map((f) => (
+              <DropdownMenuRadioItem key={f} value={f}>
+                {nameOf(f)}
+              </DropdownMenuRadioItem>
+            ))}
         </DropdownMenuRadioGroup>
       </Select>
 
@@ -81,7 +90,7 @@ export default function ConditionRow({
             onChange({ field, op: next as Operator, values })
           }
         >
-          {OPERATORS[field as Field].map((o) => (
+          {operatorsOf(field).map((o) => (
             <DropdownMenuRadioItem key={o} value={o}>
               {t(`ticketList.ops.${o}`)}
             </DropdownMenuRadioItem>
@@ -89,13 +98,16 @@ export default function ConditionRow({
         </DropdownMenuRadioGroup>
       </Select>
 
-      {op === 'contains' && (
+      {['contains', 'eq', 'gte', 'lte'].includes(op) && (
         <input
-          type="text"
+          type={inputType}
+          step={inputType === 'number' ? 'any' : undefined}
           value={values[0] ?? ''}
           aria-label={t('ticketList.valueLabel', { field: fieldName })}
-          placeholder={t('ticketList.textPlaceholder')}
-          minLength={MIN_TEXT}
+          placeholder={
+            op === 'contains' ? t('ticketList.textPlaceholder') : undefined
+          }
+          minLength={op === 'contains' ? MIN_TEXT : undefined}
           onChange={(e) =>
             onChange({ field, op, values: [e.target.value].filter(Boolean) })
           }

@@ -365,7 +365,10 @@
       "contains": "次の文字を含む",
       "in": "次のいずれか",
       "not_in": "次のどれでもない",
-      "blank": "設定なし"
+      "blank": "設定なし",
+      "eq": "次と同じ",
+      "gte": "以上",
+      "lte": "以下"
     },
     "choose": "値を選ぶ",
     "noChoices": "選べる値がありません",
@@ -403,7 +406,10 @@
       "contains": "{{field}}に「{{value}}」を含む",
       "in": "{{field}}が {{value}} のいずれか",
       "not_in": "{{field}}が {{value}} のどれでもない",
-      "blank": "{{field}}が設定なし"
+      "blank": "{{field}}が設定なし",
+      "eq": "{{field}} が {{value}}",
+      "gte": "{{field}} が {{value}} 以上",
+      "lte": "{{field}} が {{value}} 以下"
     },
     "changeConditions": "条件を変える",
     "closeConditions": "条件を閉じる",

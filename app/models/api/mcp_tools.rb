@@ -11,6 +11,8 @@ module Api::McpTools
   def self.reference(description) = { type: %w[string integer], description: "#{description} (name or ID)" }
   def self.names(description) = { type: 'array', items: { type: 'string' }, description: description }
 
+  def self.values(description) = { type: 'object', additionalProperties: { type: %w[string number null] }, description: description }
+
   NUMBER = string('Ticket number, such as "REEN-2"')
   PREFIX = string('Project prefix, such as "REEN" (see list_projects)')
 
@@ -54,6 +56,7 @@ module Api::McpTools
       assignee: string('"me", "none", or a username'),
       sprint: reference('Sprint, or "backlog" for tickets in no sprint'),
       tag: string('Tag name'),
+      custom_fields: values('Custom field name and the value it must equal (see get_project)'),
       page: { type: 'integer', minimum: 1 }
     }
   ) { |session, input| reader(session).tickets(input) }
@@ -86,7 +89,8 @@ module Api::McpTools
     type: 'object', additionalProperties: false, required: ['title'],
     properties: {
       title: string('Title'), body: string('Description (Markdown)'), status: reference('Status'),
-      assignee: string('"me", "none", or a username'), points: { type: %w[number null] }
+      assignee: string('"me", "none", or a username'), points: { type: %w[number null] },
+      custom_fields: values('Custom field name and value')
     }
   }.freeze
 
@@ -105,6 +109,7 @@ module Api::McpTools
       points: { type: %w[number null] },
       story: string('Number of the story the task belongs to (tasks only)'),
       tags: names('Tag names. Unknown tags are created'),
+      custom_fields: values('Custom field name and value (see get_project)'),
       tasks: { type: 'array', items: TASK, description: 'Tasks to create under the story (stories only)' }
     },
     required: %w[project title]
@@ -126,6 +131,7 @@ module Api::McpTools
       points: { type: %w[number null] },
       story: string('Number of the story to move the task to (tasks only)'),
       position: { type: %w[string integer], description: '"top", "bottom", or the position from the top (0 is first)' },
+      custom_fields: values('Custom field name and value. Only the fields you send change; null clears one'),
       add_tags: names('Tag names to add'),
       remove_tags: names('Tag names to remove')
     },
