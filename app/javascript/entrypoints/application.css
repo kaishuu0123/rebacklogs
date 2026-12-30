@@ -241,3 +241,71 @@
 .wysiwyg li[data-item-type="task"][data-checked="true"]::before {
   content: "☑";
 }
+
+/* スマホ: 表は 1 行を縦に積む。data-label があれば、値の前に列名を出す */
+@media (max-width: 767px) {
+  .table-stack thead {
+    display: none;
+  }
+  .table-stack,
+  .table-stack tbody,
+  .table-stack tr,
+  .table-stack td,
+  .table-stack th {
+    display: block;
+  }
+  .table-stack tr {
+    padding-block: 0.5rem;
+  }
+  .table-stack td,
+  .table-stack th {
+    width: auto;
+    max-width: none;
+    height: auto;
+    padding: 0.125rem 0.75rem;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .table-stack td > div {
+    justify-content: flex-start;
+  }
+  .table-stack td:empty,
+  .table-stack td.stack-hide {
+    display: none;
+  }
+  .table-stack [data-label]::before {
+    content: attr(data-label) ": ";
+    color: var(--muted-foreground);
+  }
+
+  /* 画面の主なボタンは、下に固定する */
+  .sp-bottom-bar {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0.625rem 0.75rem;
+    padding-bottom: max(0.625rem, env(safe-area-inset-bottom));
+    background: var(--background);
+    border-top: 1px solid var(--border);
+  }
+  .sp-bottom-bar > :is(button, a, input[type="submit"]) {
+    display: inline-flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    height: 2.75rem;
+    text-align: center;
+  }
+  .sp-bottom-bar > p {
+    display: none;
+  }
+  body:has(.sp-bottom-bar) {
+    padding-bottom: 4.5rem;
+  }
+}

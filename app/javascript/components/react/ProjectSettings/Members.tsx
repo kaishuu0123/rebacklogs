@@ -201,7 +201,7 @@ export default function Members({ projectId }: { projectId: string }) {
       </form>
 
       <div className="overflow-x-auto rounded-md border bg-card shadow-card">
-        <table className="w-full">
+        <table className="table-stack w-full">
           <thead className="border-b bg-muted/50 text-left text-muted-foreground">
             <tr>
               <th className="px-3 py-2 font-medium">{t('members.name')}</th>

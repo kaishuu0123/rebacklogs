@@ -32,6 +32,7 @@
 en:
   hello: "Hello world"
   mobile_title:
+    settings: Settings
     ticket_list: Tickets
     closed_sprints: Closed sprints
   actions:

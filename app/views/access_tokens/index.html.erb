@@ -1,8 +1,9 @@
+<% content_for :mobile_title, t('access_tokens.title') %>
 <div class="container mx-auto max-w-4xl space-y-4 px-4 py-8 text-sm">
-  <h1 class="text-xl font-bold"><%= t('access_tokens.title') %></h1>
+  <h1 class="text-xl font-bold max-md:sr-only"><%= t('access_tokens.title') %></h1>
   <div class="flex flex-wrap items-center justify-between gap-3">
     <p class="max-w-2xl text-muted-foreground"><%= t('.lead') %></p>
-    <%= link_to "＋ #{t('.create')}", new_access_token_path, class: 'inline-flex h-9 cursor-pointer items-center rounded-md bg-primary px-4 font-medium text-primary-foreground hover:bg-primary/90' %>
+    <div class="sp-bottom-bar"><%= link_to "＋ #{t('.create')}", new_access_token_path, class: 'inline-flex h-9 cursor-pointer items-center rounded-md bg-primary px-4 font-medium text-primary-foreground hover:bg-primary/90' %></div>
   </div>
 
   <%= render 'table', access_tokens: @access_tokens, owner: false, revoke_path: ->(token) { access_token_path(token) } %>

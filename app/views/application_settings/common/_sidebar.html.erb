@@ -6,6 +6,13 @@
      ['key-round', t('.access_tokens'), application_settings_access_tokens_path, controller_path == 'application_settings/access_tokens']
    ]
    @mobile_nav = { admin: items.map { |_icon, label, path, current| { label: label, path: path, current: current } } } %>
+<% content_for :mobile_title, t('application_settings.title') %>
+<nav class="flex shrink-0 flex-wrap border-b px-2 md:hidden" aria-label="<%= t('application_settings.title') %>">
+  <% items.each do |_icon, label, path, current| %>
+    <%= link_to label, path, aria: { current: (current ? 'page' : nil) },
+          class: "shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm #{current ? 'border-primary font-medium' : 'border-transparent text-muted-foreground'}" %>
+  <% end %>
+</nav>
 <nav class="hidden md:block w-56 shrink-0 border-r bg-sidebar p-4" aria-label="<%= t('application_settings.title') %>">
   <p class="px-3 pb-2 text-xs text-muted-foreground"><%= t('application_settings.title') %></p>
   <ul class="space-y-1">

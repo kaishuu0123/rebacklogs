@@ -1,6 +1,6 @@
 <%# access_tokens: 並べるもの / owner: 持ち主の列を出すか / revoke_path: 取り消し先を作る %>
 <div class="overflow-x-auto rounded-lg border bg-card">
-  <table class="w-full text-sm">
+  <table class="table-stack w-full text-sm">
     <thead class="border-b bg-muted/50 text-left text-muted-foreground">
       <tr>
         <th scope="col" class="whitespace-nowrap px-3 py-2 font-medium"><%= t('access_tokens.name') %></th>
@@ -16,11 +16,11 @@
       <% access_tokens.each do |access_token| %>
         <tr>
           <th scope="row" class="px-3 py-2 text-left font-medium"><%= access_token.name %></th>
-          <% if owner %><td class="px-3 py-2"><%= access_token.user.username %></td><% end %>
-          <td class="max-w-xs px-3 py-2 leading-6"><%= ability_tags(access_token.abilities) %></td>
-          <td class="px-3 py-2 text-muted-foreground"><%= access_token_projects(access_token, @project_titles) %></td>
-          <td class="whitespace-nowrap px-3 py-2 tabular-nums"><%= access_token_expiry(access_token) %></td>
-          <td class="whitespace-nowrap px-3 py-2 text-muted-foreground"><%= access_token_last_used(access_token) %></td>
+          <% if owner %><td data-label="<%= t('access_tokens.owner') %>" class="px-3 py-2"><%= access_token.user.username %></td><% end %>
+          <td data-label="<%= t('access_tokens.abilities') %>" class="max-w-xs px-3 py-2 leading-6"><%= ability_tags(access_token.abilities) %></td>
+          <td data-label="<%= t('access_tokens.projects') %>" class="px-3 py-2 text-muted-foreground"><%= access_token_projects(access_token, @project_titles) %></td>
+          <td data-label="<%= t('access_tokens.expires') %>" class="whitespace-nowrap px-3 py-2 tabular-nums"><%= access_token_expiry(access_token) %></td>
+          <td data-label="<%= t('access_tokens.last_used') %>" class="whitespace-nowrap px-3 py-2 text-muted-foreground"><%= access_token_last_used(access_token) %></td>
           <td class="px-3 py-2 text-right">
             <% dialog = "revoke-#{access_token.id}" %>
             <button type="button" onclick="document.getElementById('<%= dialog %>').showModal()"

@@ -5,9 +5,9 @@
 <% confirm_submit = "return confirm(#{t('groups.confirm').to_json})" %>
 <% admin = params[:admin].present? && can?(:manage, :all) %>
 <% list_title, list_path = admin ? [t('application_settings.group_managements.index.title'), application_settings_group_managements_path] : [t('groups.title'), groups_path] %>
-<div class="<%= 'flex min-h-[calc(100vh-3.5rem)]' if admin %>">
+<div class="<%= 'flex min-h-[calc(100vh-3.5rem)] max-md:flex-col' if admin %>">
 <%= render 'application_settings/common/sidebar' if admin %>
-<div class="<%= admin ? 'min-w-0 flex-1 p-6' : 'mx-auto px-4 py-8' %> w-full max-w-3xl space-y-4 text-sm">
+<div class="<%= admin ? 'min-w-0 flex-1 p-6 max-md:p-4' : 'mx-auto px-4 py-8' %> w-full max-w-3xl space-y-4 text-sm">
   <nav class="flex items-center gap-2 text-muted-foreground">
     <%= link_to list_title, list_path, class: 'hover:text-foreground' %>
     <span class="text-muted-foreground/40">/</span>
@@ -43,7 +43,7 @@
   <% end %>
 
   <div class="overflow-x-auto rounded-md border bg-card shadow-card">
-    <table class="w-full">
+    <table class="table-stack w-full">
       <thead class="border-b bg-muted/50 text-left text-muted-foreground">
         <tr>
           <th class="px-3 py-2 font-medium"><%= t('groups.member') %></th>

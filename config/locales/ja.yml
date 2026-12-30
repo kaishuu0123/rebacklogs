@@ -25,6 +25,7 @@ ja:
       group:
         name: グループ名
   mobile_title:
+    settings: 設定
     ticket_list: チケット一覧
     closed_sprints: クローズされた Sprint
   actions:

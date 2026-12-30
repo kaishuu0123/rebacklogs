@@ -1,3 +1,4 @@
+<% content_for :mobile_title, t('mobile_title.settings') %>
 <div class="flex min-h-[calc(100vh-3.5rem)]">
   <%= render 'commons/sidebar', { project: @project, active_settings_tab: params[:tab] || 'general' } %>
   <div class="flex-1 min-w-0">

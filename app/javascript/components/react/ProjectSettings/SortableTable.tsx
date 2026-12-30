@@ -87,14 +87,16 @@ export default function SortableTable<T extends Item>({
     <div className="max-w-3xl space-y-4">
       <div className="flex items-start justify-between gap-4">
         <p className="text-sm text-muted-foreground">{lead}</p>
-        <button
-          type="button"
-          onClick={onAdd}
-          className="flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground hover:bg-primary/90"
-        >
-          <Plus size={16} aria-hidden="true" />
-          {addLabel}
-        </button>
+        <div className="sp-bottom-bar shrink-0">
+          <button
+            type="button"
+            onClick={onAdd}
+            className="flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+          >
+            <Plus size={16} aria-hidden="true" />
+            {addLabel}
+          </button>
+        </div>
       </div>
 
       <div className="overflow-x-auto rounded-lg border">

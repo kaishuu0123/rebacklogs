@@ -1,10 +1,10 @@
 <% field = 'h-10 w-full rounded-md border border-input bg-background px-3' %>
 <% outline = 'h-9 cursor-pointer inline-flex items-center rounded-md border border-input bg-background px-4 font-medium hover:bg-accent' %>
 <% name = @user.username_in_database %>
-<div class="flex min-h-[calc(100vh-3.5rem)]">
+<div class="flex min-h-[calc(100vh-3.5rem)] max-md:flex-col">
   <%= render 'application_settings/common/sidebar' %>
 
-  <div class="min-w-0 flex-1 p-6 space-y-4 text-sm">
+  <div class="min-w-0 flex-1 p-6 max-md:p-4 space-y-4 text-sm">
     <nav class="flex items-center gap-2 text-base text-muted-foreground">
       <%= link_to t('.title'), application_settings_user_managements_path, class: 'hover:text-foreground' %>
       <span class="text-muted-foreground/40">/</span>
@@ -54,7 +54,7 @@
         <% end %>
       </fieldset>
 
-      <div class="flex justify-end gap-2">
+      <div class="sp-bottom-bar flex justify-end gap-2">
         <%= link_to t('.cancel'), application_settings_user_managements_path, class: outline %>
         <%= f.submit t('.save'), class: 'h-9 cursor-pointer rounded-md bg-primary px-4 font-medium text-primary-foreground hover:bg-primary/90' %>
       </div>
