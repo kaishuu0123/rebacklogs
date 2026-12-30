@@ -89,6 +89,7 @@
     "storyDone": "Done",
     "storyNotDone": "Not done",
     "projects": "Projects",
+    "projectList": "All projects",
     "applicationSettings": "Application settings",
     "noTasks": "No tasks",
     "noComments": "No comments yet"
