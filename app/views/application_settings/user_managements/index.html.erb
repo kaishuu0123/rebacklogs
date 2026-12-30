@@ -13,9 +13,6 @@
         <input type="search" name="q" value="<%= @query %>" aria-label="<%= t('.search') %>" placeholder="<%= t('.search') %>"
                class="h-9 w-full rounded-md border border-input bg-background px-3" />
       <% end %>
-    </div>
-
-<div class="flex justify-end">
       <%= link_to application_settings_user_managements_path(q: @query.presence, sort: @sort, direction: @direction, deleted: (@include_deleted ? nil : '1')),
             class: 'inline-flex h-9 max-md:h-11 items-center gap-2 rounded-md border border-input px-4 font-medium hover:bg-accent',
             aria: { pressed: @include_deleted } do %>

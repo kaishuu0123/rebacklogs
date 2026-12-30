@@ -161,6 +161,16 @@ claude mcp add --transport http rebacklogs https://rebacklogs.example.com/mcp \
 curl -u ユーザー:パスワード -H "X-Rebacklogs-Token: <トークン>" https://rebacklogs.example.com/api/v1/projects
 ```
 
+## 添付ファイル
+
+ファイルは、はじめはサーバーのディスクに置きます。管理者は、アプリケーション設定の「ファイルの保存先」で S3（互換ストレージを含む）か Google Cloud Storage に切り替えられます。
+
+サーバーの再起動などで、ファイルが消し残ることがあります。どこにも付いていない、2 日以上前のファイルは、次のコマンドで消せます。
+
+```bash
+docker compose exec app bundle exec rails attachments:purge_unattached
+```
+
 ## アップグレード
 
 ### PostgreSQL メジャーバージョンアップ

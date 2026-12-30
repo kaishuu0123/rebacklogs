@@ -1,5 +1,6 @@
 {
   "action": {
+    "resizePanel": "Resize the detail panel",
     "showAllSprints_one": "Show {{count}} more sprint",
     "showAllSprints_other": "Show {{count}} more sprints",
     "save": "Save",
@@ -432,6 +433,7 @@
     "closedSprints": "{{total}} sprints · {{perPage}} per page · newest first"
   },
   "attachment": {
+    "titleWithCount": "Attachments ({{total}})",
     "title": "Attachments",
     "choose": "Choose files",
     "delete": "Delete {{name}}",

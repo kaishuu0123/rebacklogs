@@ -1,3 +1,4 @@
+import { ChevronsUpDown } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { CustomField } from '../types';
 
@@ -27,26 +28,34 @@ export default function CustomFieldInput({
         {field.title}
       </label>
       {field.field_type === 'select' ? (
-        <select
-          id={id}
-          value={value}
-          onChange={(e) => {
-            setValue(e.target.value);
-            onSave(e.target.value);
-          }}
-          className={`${inputClass} cursor-pointer disabled:cursor-default`}
-        >
-          <option value="">-</option>
-          {/* 選べる値から外したあとも、入っている値は出す */}
-          {initialValue && !field.options.includes(initialValue) && (
-            <option value={initialValue}>{initialValue}</option>
-          )}
-          {field.options.map((option) => (
-            <option key={option} value={option}>
-              {option}
-            </option>
-          ))}
-        </select>
+        <div className="relative">
+          <select
+            id={id}
+            value={value}
+            onChange={(e) => {
+              setValue(e.target.value);
+              onSave(e.target.value);
+            }}
+            // ほかの選ぶ欄と同じ見た目にする
+            className={`${inputClass} cursor-pointer appearance-none pr-7 disabled:cursor-default`}
+          >
+            <option value="">-</option>
+            {/* 選べる値から外したあとも、入っている値は出す */}
+            {initialValue && !field.options.includes(initialValue) && (
+              <option value={initialValue}>{initialValue}</option>
+            )}
+            {field.options.map((option) => (
+              <option key={option} value={option}>
+                {option}
+              </option>
+            ))}
+          </select>
+          <ChevronsUpDown
+            size={12}
+            aria-hidden="true"
+            className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-muted-foreground"
+          />
+        </div>
       ) : (
         <input
           id={id}
