@@ -52,7 +52,9 @@
     "menu": "メニュー",
     "moreSprints": "他 {{count}}",
     "rowMenu": "{{number}} の操作",
-    "chooseDestination": "移動先を選ぶ"
+    "chooseDestination": "移動先を選ぶ",
+    "chooseStory": "どのストーリーに追加するか",
+    "addTaskTo": "{{number}} に Task を追加"
   },
   "title": {
     "relatedTasks": "関連するタスク",
@@ -81,7 +83,8 @@
     "storyDone": "完了",
     "storyNotDone": "未完了",
     "projects": "プロジェクト",
-    "applicationSettings": "アプリケーション設定"
+    "applicationSettings": "アプリケーション設定",
+    "noTasks": "タスクなし"
   },
   "ticket": {
     "title": "タイトル",

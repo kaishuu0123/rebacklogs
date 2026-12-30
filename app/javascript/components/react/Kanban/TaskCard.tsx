@@ -3,6 +3,7 @@ import { CSS } from '@dnd-kit/utilities';
 import { Pencil } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useIsNarrow, useIsTouch } from '~/hooks/useMediaQuery';
 import { useAccess } from '../shared/access';
 import { useIsSelectedTicket } from '../shared/selectedTicket';
 import type { Task, User } from '../shared/types';
@@ -23,6 +24,10 @@ export default function TaskCard({
   const { t } = useTranslation();
   const isSelected = useIsSelectedTicket(task.id);
   const { canWrite } = useAccess();
+  const narrow = useIsNarrow();
+  const touch = useIsTouch();
+  // 指で触るときは、カードのどこを押しても開く
+  const tapToOpen = narrow || touch;
   const {
     attributes,
     listeners,
@@ -59,11 +64,16 @@ export default function TaskCard({
   }
 
   return (
+    // biome-ignore lint/a11y/useKeyWithClickEvents: 指で押すための近道。キーボードでは番号のボタンから開く
+    // biome-ignore lint/a11y/noStaticElementInteractions: 指で押すための近道。キーボードでは番号のボタンから開く
     <div
       ref={setNodeRef}
       style={style}
+      onClick={
+        tapToOpen ? () => onOpenModal(task.story_id, task.id) : undefined
+      }
       {...(canWrite ? { ...attributes, ...listeners } : {})}
-      className={`group/card relative mb-2 rounded-md border bg-card shadow-[0_2px_6px_rgba(0,0,0,0.08)]${canWrite ? ' cursor-grab' : ''}${isSelected ? ' ring-2 ring-primary' : ''}`}
+      className={`group/card relative mb-2 pointer-coarse:select-none pointer-coarse:[-webkit-touch-callout:none] rounded-md border bg-card shadow-[0_2px_6px_rgba(0,0,0,0.08)]${canWrite ? ' cursor-grab' : ''}${isSelected ? ' ring-2 ring-primary' : ''}`}
       aria-current={isSelected || undefined}
     >
       <TaskCardBody
@@ -75,7 +85,7 @@ export default function TaskCard({
               e.stopPropagation();
               onOpenModal(task.story_id, task.id);
             }}
-            onPointerDown={(e) => e.stopPropagation()}
+            data-no-drag
             className={`cursor-pointer ${numberClass}`}
           >
             {task.ticket_number_with_ticket_prefix}
@@ -90,8 +100,8 @@ export default function TaskCard({
             e.stopPropagation();
             onOpenModalAsEdit(task.story_id, task.id);
           }}
-          onPointerDown={(e) => e.stopPropagation()}
-          className="absolute top-2 right-2 cursor-pointer opacity-0 transition-opacity group-hover/card:opacity-40 hover:!opacity-100 focus-visible:opacity-100"
+          data-no-drag
+          className="absolute top-2 right-2 cursor-pointer pointer-coarse:hidden opacity-0 transition-opacity group-hover/card:opacity-40 hover:!opacity-100 focus-visible:opacity-100"
         >
           <Pencil size={14} />
         </button>
@@ -113,7 +123,7 @@ export function TaskCardBody({
 }) {
   const { t } = useTranslation();
   return (
-    <div className="flex flex-col items-start gap-1 px-2.5 py-2 text-[13px]">
+    <div className="flex flex-col items-start gap-1 px-2.5 py-2 text-[13px] max-md:text-sm">
       {number}
       <div className="leading-snug break-words">
         {task.is_done ? <s>{task.title}</s> : task.title}
