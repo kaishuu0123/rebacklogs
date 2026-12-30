@@ -110,7 +110,7 @@ export default function MobileMenu({
                 </p>
               </div>
             </div>
-            <div className="grid grid-cols-2">
+            <div className="flex flex-col">
               <Item href={currentUser.profilePath}>
                 <UserIcon size={14} />
                 {t('settings.profile')}
