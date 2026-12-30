@@ -71,6 +71,11 @@ class Project < ApplicationRecord
   def project_image_url
     return Rails.application.routes.url_helpers.project_icon_path(id, v: image.blob.id) if image.attached?
 
+    generated_image_url
+  end
+
+  # 画像を登録していないときの絵。data: の URL
+  def generated_image_url
     InitialAvatar.avatar_data_uri(title.chars.first, size: 64)
   end
 end
