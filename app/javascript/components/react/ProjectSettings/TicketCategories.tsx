@@ -1,5 +1,4 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Pencil, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -11,22 +10,22 @@ import {
   DialogTitle,
 } from '~/components/ui/dialog';
 import api from '~/lib/api';
+import { idealTextColor } from '../shared/colorUtils';
 import ColorPicker from './ColorPicker';
+import SortableTable from './SortableTable';
 
 interface Category {
   id: number;
   title: string;
-  sort_order: number | null;
   color: string | null;
 }
 
 interface CategoryForm {
   title: string;
-  sort_order: string;
   color: string;
 }
 
-const emptyForm: CategoryForm = { title: '', sort_order: '', color: '#e2e3e5' };
+const emptyForm: CategoryForm = { title: '', color: '#e2e3e5' };
 
 interface Props {
   projectId: string;
@@ -94,7 +93,6 @@ export default function TicketCategories({ projectId }: Props) {
     setEditingId(category.id);
     setForm({
       title: category.title,
-      sort_order: String(category.sort_order ?? ''),
       color: category.color ?? '#e2e3e5',
     });
     setDialogOpen(true);
@@ -120,83 +118,47 @@ export default function TicketCategories({ projectId }: Props) {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-xl border bg-card shadow-sm">
-        <div className="flex items-center justify-between border-b px-4 py-3">
-          <h3 className="text-sm font-semibold">
-            {t('settings.ticketCategories')}
-          </h3>
-          <button
-            type="button"
-            onClick={openNew}
-            className="h-8 cursor-pointer rounded-md bg-primary px-3 text-xs font-medium text-primary-foreground hover:bg-primary/90"
-          >
-            {t('action.addCategory')}
-          </button>
-        </div>
-        <table className="w-full text-sm">
-          <thead className="border-b bg-muted/50">
-            <tr>
-              <th className="px-4 py-2 text-left font-medium">
-                {t('category.title')}
-              </th>
-              <th className="px-4 py-2 text-left font-medium">
-                {t('category.sort_order')}
-              </th>
-              <th className="px-4 py-2 text-left font-medium">
-                {t('category.color')}
-              </th>
-              <th className="px-4 py-2 text-left font-medium">
-                {t('action.actions')}
-              </th>
-            </tr>
-          </thead>
-          <tbody className="divide-y">
-            {categories.map((cat) => (
-              <tr key={cat.id}>
-                <td className="px-4 py-2">{cat.title}</td>
-                <td className="px-4 py-2">{cat.sort_order}</td>
-                <td className="px-4 py-2">
-                  <div className="flex items-center gap-2">
-                    <span
-                      className="inline-block h-4 w-4 rounded-sm border border-input"
-                      style={{ backgroundColor: cat.color ?? undefined }}
-                    />
-                    <span className="font-mono text-xs">{cat.color}</span>
-                  </div>
-                </td>
-                <td className="px-4 py-2">
-                  <div className="flex gap-1">
-                    <button
-                      type="button"
-                      onClick={() => openEdit(cat)}
-                      className="h-7 rounded px-2 text-xs text-muted-foreground hover:text-foreground hover:bg-accent"
-                    >
-                      <Pencil size={16} />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => deleteMutation.mutate(cat.id)}
-                      className="h-7 rounded px-2 text-xs text-destructive hover:bg-destructive/10"
-                    >
-                      <Trash2 size={16} />
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            ))}
-            {categories.length === 0 && (
-              <tr>
-                <td
-                  colSpan={4}
-                  className="px-4 py-6 text-center text-muted-foreground"
-                >
-                  {t('message.noCategoriesYet')}
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
+      <SortableTable
+        lead={t('settings.categoryLead')}
+        addLabel={t('action.addCategory')}
+        emptyLabel={t('message.noCategoriesYet')}
+        columns={[
+          t('category.title'),
+          t('category.preview'),
+          t('category.color'),
+        ]}
+        items={categories}
+        cells={(cat) => (
+          <>
+            <td className="px-3 py-2">{cat.title}</td>
+            <td className="px-3 py-2">
+              <span
+                className="rounded-md border px-1.5 py-0.5 text-xs"
+                style={{
+                  backgroundColor: cat.color ?? undefined,
+                  color: idealTextColor(cat.color),
+                }}
+              >
+                {cat.title}
+              </span>
+            </td>
+            <td className="px-3 py-2">
+              <div className="flex items-center gap-2">
+                <span
+                  className="inline-block size-4 rounded-sm border border-input"
+                  style={{ backgroundColor: cat.color ?? undefined }}
+                />
+                <span className="font-mono text-xs uppercase">{cat.color}</span>
+              </div>
+            </td>
+          </>
+        )}
+        reorderUrl={`/projects/${projectId}/project_ticket_categories/reorder`}
+        queryKey={['ticketCategories', projectId]}
+        onAdd={openNew}
+        onEdit={openEdit}
+        onDelete={(cat) => deleteMutation.mutate(cat.id)}
+      />
 
       <Dialog open={dialogOpen} onOpenChange={(open) => !open && closeDialog()}>
         <DialogContent>
@@ -220,20 +182,6 @@ export default function TicketCategories({ projectId }: Props) {
               />
             </div>
             <div className="space-y-2">
-              <label htmlFor="cat-sort-order" className="text-sm font-medium">
-                {t('category.sort_order')}
-              </label>
-              <input
-                id="cat-sort-order"
-                type="number"
-                value={form.sort_order}
-                onChange={(e) =>
-                  setForm({ ...form, sort_order: e.target.value })
-                }
-                className={inputClass}
-              />
-            </div>
-            <div className="space-y-2">
               <label htmlFor="cat-color" className="text-sm font-medium">
                 {t('category.color')}
               </label>
@@ -243,7 +191,7 @@ export default function TicketCategories({ projectId }: Props) {
               >
                 <span
                   style={{
-                    color: isLightColor(form.color) ? '#000' : '#fff',
+                    color: idealTextColor(form.color),
                   }}
                 >
                   Preview
@@ -275,13 +223,4 @@ export default function TicketCategories({ projectId }: Props) {
       </Dialog>
     </div>
   );
-}
-
-function isLightColor(hex: string): boolean {
-  const c = hex.replace('#', '');
-  const r = Number.parseInt(c.substring(0, 2), 16);
-  const g = Number.parseInt(c.substring(2, 4), 16);
-  const b = Number.parseInt(c.substring(4, 6), 16);
-  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-  return luminance > 0.5;
 }

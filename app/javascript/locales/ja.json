@@ -21,8 +21,8 @@
     "comment": "コメントする",
     "selectGroup": "グループの選択",
     "addGroup": "グループの追加",
-    "addCategory": "カテゴリの追加",
-    "addStatus": "ステータスの追加",
+    "addCategory": "カテゴリを追加",
+    "addStatus": "ステータスを追加",
     "viewKanban": "Kanban を表示",
     "editSprint": "名前と期間を変える",
     "closeSprint": "Sprint をクローズする",
@@ -45,7 +45,9 @@
     "discard": "破棄する",
     "retry": "もう一度やる",
     "backToTicketList": "チケット一覧に戻る",
-    "viewUnfinished": "未完了のチケットを見る"
+    "viewUnfinished": "未完了のチケットを見る",
+    "reorder": "並べ替え",
+    "reorderItem": "{{name}} の位置を変える"
   },
   "title": {
     "relatedTasks": "関連するタスク",
@@ -88,17 +90,16 @@
     "updatedAt": "更新日"
   },
   "category": {
-    "title": "タイトル",
+    "title": "名前",
     "sortOrder": "表示順",
-    "sort_order": "表示順",
-    "color": "カラー"
+    "color": "色",
+    "preview": "見え方"
   },
   "status": {
-    "title": "タイトル",
+    "title": "名前",
     "sortOrder": "表示順",
-    "sort_order": "表示順",
     "isDone": "完了ステータスとするか",
-    "is_done": "完了ステータスとするか"
+    "is_done": "完了として扱う"
   },
   "settings": {
     "settings": "設定",
@@ -139,7 +140,9 @@
       "categories": "カテゴリ",
       "statuses": "ステータス"
     },
-    "profile": "プロフィール"
+    "profile": "プロフィール",
+    "categoryLead": "ストーリーに付ける分類です。色はバックログの行とバッジに使われます。並び順はドラッグで変えます。",
+    "statusLead": "上からの並び順が、カンバンの列の左からの順になります。「完了として扱う」に印を付けたステータスは、進捗の計算で完了に数えます。"
   },
   "message": {
     "readOnly": "プロジェクト閲覧者として開いています。読むだけです。",
@@ -208,7 +211,8 @@
     "enterUrl": "リンク先の URL を入力してください",
     "failedToAddMember": "メンバーの追加に失敗しました。",
     "failedToRemoveMember": "メンバーを外せませんでした。",
-    "notFound": "見つかりません"
+    "notFound": "見つかりません",
+    "failedToReorder": "並び順を保存できませんでした。"
   },
   "sync": {
     "unavailable": "同期不可",

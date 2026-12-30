@@ -1,4 +1,6 @@
 class ProjectTicketStatusesController < ApplicationController
+  include Reorderable
+
   authorize_resource
 
   before_action :set_project_ticket_status, only: [

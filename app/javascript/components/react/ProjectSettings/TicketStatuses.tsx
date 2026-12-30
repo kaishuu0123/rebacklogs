@@ -1,5 +1,4 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Pencil, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -11,21 +10,20 @@ import {
   DialogTitle,
 } from '~/components/ui/dialog';
 import api from '~/lib/api';
+import SortableTable from './SortableTable';
 
 interface TicketStatus {
   id: number;
   title: string;
-  sort_order: number | null;
   is_done: boolean;
 }
 
 interface StatusForm {
   title: string;
-  sort_order: string;
   is_done: boolean;
 }
 
-const emptyForm: StatusForm = { title: '', sort_order: '', is_done: false };
+const emptyForm: StatusForm = { title: '', is_done: false };
 
 interface Props {
   projectId: string;
@@ -93,7 +91,6 @@ export default function TicketStatuses({ projectId }: Props) {
     setEditingId(status.id);
     setForm({
       title: status.title,
-      sort_order: String(status.sort_order ?? ''),
       is_done: status.is_done,
     });
     setDialogOpen(true);
@@ -119,82 +116,38 @@ export default function TicketStatuses({ projectId }: Props) {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-xl border bg-card shadow-sm">
-        <div className="flex items-center justify-between border-b px-4 py-3">
-          <h3 className="text-sm font-semibold">
-            {t('settings.ticketStatuses')}
-          </h3>
-          <button
-            type="button"
-            onClick={openNew}
-            className="h-8 cursor-pointer rounded-md bg-primary px-3 text-xs font-medium text-primary-foreground hover:bg-primary/90"
-          >
-            {t('action.addStatus')}
-          </button>
-        </div>
-        <table className="w-full text-sm">
-          <thead className="border-b bg-muted/50">
-            <tr>
-              <th className="px-4 py-2 text-left font-medium">
-                {t('status.title')}
-              </th>
-              <th className="px-4 py-2 text-left font-medium">
-                {t('status.sort_order')}
-              </th>
-              <th className="px-4 py-2 text-left font-medium">
-                {t('status.is_done')}
-              </th>
-              <th className="px-4 py-2 text-left font-medium">
-                {t('action.actions')}
-              </th>
-            </tr>
-          </thead>
-          <tbody className="divide-y">
-            {statuses.map((s) => (
-              <tr key={s.id}>
-                <td className="px-4 py-2">{s.title}</td>
-                <td className="px-4 py-2">{s.sort_order}</td>
-                <td className="px-4 py-2">
-                  <input
-                    type="checkbox"
-                    checked={s.is_done}
-                    readOnly
-                    className="h-4 w-4"
-                  />
-                </td>
-                <td className="px-4 py-2">
-                  <div className="flex gap-1">
-                    <button
-                      type="button"
-                      onClick={() => openEdit(s)}
-                      className="h-7 rounded px-2 text-xs text-muted-foreground hover:text-foreground hover:bg-accent"
-                    >
-                      <Pencil size={16} />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => deleteMutation.mutate(s.id)}
-                      className="h-7 rounded px-2 text-xs text-destructive hover:bg-destructive/10"
-                    >
-                      <Trash2 size={16} />
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            ))}
-            {statuses.length === 0 && (
-              <tr>
-                <td
-                  colSpan={4}
-                  className="px-4 py-6 text-center text-muted-foreground"
-                >
-                  {t('message.noStatusesYet')}
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
+      <SortableTable
+        lead={t('settings.statusLead')}
+        addLabel={t('action.addStatus')}
+        emptyLabel={t('message.noStatusesYet')}
+        columns={[t('status.title'), t('status.is_done')]}
+        items={statuses}
+        cells={(status) => (
+          <>
+            <td className="px-3 py-2">{status.title}</td>
+            <td className="px-3 py-2">
+              <input
+                type="checkbox"
+                checked={status.is_done}
+                onChange={(e) =>
+                  updateMutation.mutate({
+                    id: status.id,
+                    title: status.title,
+                    is_done: e.target.checked,
+                  })
+                }
+                aria-label={`${t('status.is_done')}: ${status.title}`}
+                className="size-4 cursor-pointer rounded border-input accent-primary"
+              />
+            </td>
+          </>
+        )}
+        reorderUrl={`/projects/${projectId}/project_ticket_statuses/reorder`}
+        queryKey={['ticketStatuses', projectId]}
+        onAdd={openNew}
+        onEdit={openEdit}
+        onDelete={(status) => deleteMutation.mutate(status.id)}
+      />
 
       <Dialog open={dialogOpen} onOpenChange={(open) => !open && closeDialog()}>
         <DialogContent>
@@ -214,23 +167,6 @@ export default function TicketStatuses({ projectId }: Props) {
                 value={form.title}
                 onChange={(e) => setForm({ ...form, title: e.target.value })}
                 required
-                className={inputClass}
-              />
-            </div>
-            <div className="space-y-2">
-              <label
-                htmlFor="status-sort-order"
-                className="text-sm font-medium"
-              >
-                {t('status.sort_order')}
-              </label>
-              <input
-                id="status-sort-order"
-                type="number"
-                value={form.sort_order}
-                onChange={(e) =>
-                  setForm({ ...form, sort_order: e.target.value })
-                }
                 className={inputClass}
               />
             </div>
