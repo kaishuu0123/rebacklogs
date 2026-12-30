@@ -25,7 +25,7 @@ class AttachmentsController < ApplicationController
       expires_in 1.hour
       send_file path, filename: blob.filename.sanitized, type: type, disposition: disposition
     else
-      redirect_to blob.url(expires_in: 5.minutes, disposition: disposition, content_type: type),
+      redirect_to blob.url(expires_in: 1.minute, disposition: disposition, content_type: type),
                   allow_other_host: true
     end
   end
