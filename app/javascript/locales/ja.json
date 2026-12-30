@@ -54,7 +54,9 @@
     "rowMenu": "{{number}} の操作",
     "chooseDestination": "移動先を選ぶ",
     "chooseStory": "どのストーリーに追加するか",
-    "addTaskTo": "{{number}} に Task を追加"
+    "addTaskTo": "{{number}} に Task を追加",
+    "send": "送信",
+    "editDescription": "説明を編集"
   },
   "title": {
     "relatedTasks": "関連するタスク",
@@ -84,7 +86,8 @@
     "storyNotDone": "未完了",
     "projects": "プロジェクト",
     "applicationSettings": "アプリケーション設定",
-    "noTasks": "タスクなし"
+    "noTasks": "タスクなし",
+    "noComments": "コメントはまだありません"
   },
   "ticket": {
     "title": "タイトル",

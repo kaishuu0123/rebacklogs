@@ -6,16 +6,18 @@ export default function SourceEditor({
   onChange,
   autoFocus,
   height,
+  screen = false,
 }: {
   value: string;
   onChange: (value: string) => void;
   autoFocus: boolean;
   height: number;
+  screen?: boolean;
 }) {
   return (
-    <div className="pr-2">
+    <div className={screen ? 'min-h-0 flex-1 pr-2' : 'pr-2'}>
       <Editor
-        height={height}
+        height={screen ? '100%' : height}
         language="markdown"
         value={value}
         onChange={(v) => onChange(v ?? '')}

@@ -12,6 +12,7 @@ export default function CommentsTab({
   onSubmit,
   onDelete,
   isPending,
+  hideForm = false,
 }: {
   comments?: Comment[];
   commentBody: string;
@@ -19,12 +20,19 @@ export default function CommentsTab({
   onSubmit: () => void;
   onDelete: (id: number) => void;
   isPending: boolean;
+  // スマホでは入力欄を画面の下に出すので、ここには置かない
+  hideForm?: boolean;
 }) {
   const { t } = useTranslation();
   const { canWrite, canAdmin, userId } = useAccess();
   return (
     <div className="space-y-3 text-sm">
-      {canWrite && (
+      {hideForm && !comments?.length && (
+        <p className="text-[13px] text-muted-foreground">
+          {t('title.noComments')}
+        </p>
+      )}
+      {canWrite && !hideForm && (
         <form
           onSubmit={(e) => {
             e.preventDefault();

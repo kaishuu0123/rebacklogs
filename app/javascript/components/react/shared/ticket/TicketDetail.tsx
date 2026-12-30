@@ -4,6 +4,7 @@ import { Plus } from 'lucide-react';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
+import { useIsNarrow } from '~/hooks/useMediaQuery';
 import api from '~/lib/api';
 import { useAccess } from '../access';
 import { showRejected } from '../RejectedNotice';
@@ -18,6 +19,7 @@ import type {
   User,
 } from '../types';
 import type { OpenTicket } from '../useOpenTicket';
+import CommentBar from './CommentBar';
 import CommentsTab from './CommentsTab';
 import HistoryTab from './HistoryTab';
 import ParentStory from './ParentStory';
@@ -93,6 +95,9 @@ export default function TicketDetail({
   const { canWrite } = useAccess();
   const queryClient = useQueryClient();
   const isNew = ticketId === null;
+  const narrow = useIsNarrow();
+  // 2 列に並べる全画面は PC だけ。スマホの全画面は 1 列
+  const wide = full && !narrow;
   const [tab, setTab] = useState<'comments' | 'history'>('comments');
   const [form, setForm] = useState({ title: '', body: '' }); // 新規作成の入力
   const [tagInput, setTagInput] = useState('');
@@ -361,6 +366,10 @@ export default function TicketDetail({
     onError: () => toast.error(t('message.failedToDeleteComment')),
   });
 
+  const submitComment = () => {
+    if (commentBody.trim()) createCommentMutation.mutate(commentBody.trim());
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const payload: Record<string, unknown> = {
@@ -400,7 +409,7 @@ export default function TicketDetail({
 
   const fields = (
     <TicketFields
-      layout={isNew ? 'column' : full ? 'stack' : 'grid'}
+      layout={isNew ? 'column' : wide ? 'stack' : 'grid'}
       ticketId={ticketId}
       ticketType={ticketType}
       ticket={displayTicket}
@@ -481,13 +490,13 @@ export default function TicketDetail({
       {/* 全画面は左に本文、右に項目。パネルは縦に並べる */}
       <div
         className={
-          full
+          wide
             ? 'mx-auto grid w-full max-w-[1080px] grid-cols-[minmax(0,1fr)_280px] grid-rows-[auto_1fr] items-start gap-x-8 gap-y-[18px] p-6'
-            : 'flex flex-col gap-4 px-5 py-4'
+            : 'flex flex-col gap-4 px-5 py-4 max-md:px-4'
         }
       >
         <div className="min-w-0 space-y-4">
-          {full && (
+          {wide && (
             <div className="flex items-center gap-1.5">
               <span className="text-[13px] text-muted-foreground">
                 {ticketType === 'stories' ? t('title.story') : t('title.task')}
@@ -499,7 +508,7 @@ export default function TicketDetail({
           )}
           <TicketView
             ticket={displayTicket}
-            large={full}
+            large={wide}
             title={titleEdit}
             body={bodyEdit}
             onSave={(field, value) =>
@@ -554,7 +563,7 @@ export default function TicketDetail({
               </div>
               <ul
                 className={
-                  full
+                  wide
                     ? 'divide-y overflow-hidden rounded-md border shadow-card empty:hidden'
                     : 'space-y-1'
                 }
@@ -562,7 +571,7 @@ export default function TicketDetail({
                 {(storyTicket.tasks as unknown as StoryTask[])?.map((task) => (
                   <li
                     key={task.id}
-                    className={`flex items-center gap-2 ${full ? 'min-h-10 px-2.5 text-[13px]' : 'min-h-8'}`}
+                    className={`flex items-center gap-2 ${wide ? 'min-h-10 px-2.5 text-[13px]' : 'min-h-8'}`}
                   >
                     <span className="shrink-0 rounded-md border border-border bg-background px-1.5 py-px font-mono text-xs text-foreground">
                       {task.ticket_number_with_ticket_prefix}
@@ -570,7 +579,7 @@ export default function TicketDetail({
                     <span className="min-w-0 flex-1 break-words">
                       {task.title}
                     </span>
-                    {full && task.assignee && (
+                    {wide && task.assignee && (
                       <span className="shrink-0 text-xs text-muted-foreground">
                         {task.assignee}
                       </span>
@@ -578,7 +587,7 @@ export default function TicketDetail({
                     {task.project_ticket_status && (
                       <span
                         className={
-                          full
+                          wide
                             ? 'shrink-0 rounded-full border px-2 text-xs'
                             : 'shrink-0 text-xs text-muted-foreground'
                         }
@@ -593,7 +602,7 @@ export default function TicketDetail({
           )}
         </div>
 
-        <div className={full ? 'col-start-2 row-span-2 row-start-1' : ''}>
+        <div className={wide ? 'col-start-2 row-span-2 row-start-1' : ''}>
           {fields}
         </div>
 
@@ -620,11 +629,8 @@ export default function TicketDetail({
                   comments={displayTicket?.comments}
                   commentBody={commentBody}
                   setCommentBody={setCommentBody}
-                  onSubmit={() => {
-                    if (commentBody.trim()) {
-                      createCommentMutation.mutate(commentBody.trim());
-                    }
-                  }}
+                  onSubmit={submitComment}
+                  hideForm={narrow}
                   onDelete={(id) => deleteCommentMutation.mutate(id)}
                   isPending={createCommentMutation.isPending}
                 />
@@ -650,6 +656,14 @@ export default function TicketDetail({
           </div>
         </div>
       </div>
+      {narrow && canWrite && tab === 'comments' && (
+        <CommentBar
+          value={commentBody}
+          onChange={setCommentBody}
+          onSubmit={submitComment}
+          isPending={createCommentMutation.isPending}
+        />
+      )}
     </>
   );
 }

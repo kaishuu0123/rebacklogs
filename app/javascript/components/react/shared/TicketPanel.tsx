@@ -10,6 +10,7 @@ import {
   useState,
 } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useIsNarrow } from '~/hooks/useMediaQuery';
 import DiscardDialog from './DiscardDialog';
 import { askDiscard } from './discard';
 import TicketModal from './TicketModal';
@@ -50,6 +51,8 @@ export default function TicketPanel({
   crumbs,
 }: Props) {
   const { t } = useTranslation();
+  // スマホは下からのシート。全画面は、画面全体を覆う
+  const narrow = useIsNarrow();
   const queryClient = useQueryClient();
   const panelRef = useRef<HTMLElement>(null);
   const openerRef = useRef<HTMLElement | null>(null);
@@ -118,8 +121,8 @@ export default function TicketPanel({
     const fit = () => {
       const panel = panelRef.current;
       if (!panel) return;
-      // 全画面はページごと流す
-      if (full) {
+      // 全画面はページごと流す。スマホの高さは CSS で決める
+      if (full || narrow) {
         panel.style.height = '';
         return;
       }
@@ -133,7 +136,7 @@ export default function TicketPanel({
       window.removeEventListener('scroll', fit);
       window.removeEventListener('resize', fit);
     };
-  }, [full]);
+  }, [full, narrow]);
 
   // 全画面は上から見せ、戻したら一覧の元の位置にする
   const listScrollRef = useRef(0);
@@ -147,89 +150,111 @@ export default function TicketPanel({
   const typeLabel =
     ticket.type === 'stories' ? t('title.story') : t('title.task');
 
+  const frame = narrow
+    ? `fixed inset-x-0 bottom-0 z-40 flex flex-col overflow-y-auto overscroll-contain bg-background text-sm focus:outline-none ${full ? 'top-0' : 'h-[88dvh] rounded-t-2xl border-t shadow-2xl'}`
+    : full
+      ? 'min-w-0 flex-1 bg-background text-sm focus:outline-none'
+      : 'sticky top-0 w-[460px] shrink-0 overflow-y-auto border-l bg-background text-sm focus:outline-none';
+  const crumbsAndBack = narrow ? (
+    <>
+      <button
+        type="button"
+        onClick={onBack}
+        aria-label={backLabel}
+        className="-my-1 -ml-2 inline-flex size-10 shrink-0 items-center justify-center rounded-lg text-foreground"
+      >
+        <ChevronLeft size={20} />
+      </button>
+      <span className="text-[13px] text-muted-foreground">{typeLabel}</span>
+      <span className="shrink-0 font-mono text-[13px]">{ticket.number}</span>
+    </>
+  ) : (
+    <>
+      <button
+        type="button"
+        onClick={onBack}
+        className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-md border border-input px-3 text-foreground hover:bg-accent"
+      >
+        <ChevronLeft size={14} /> {backLabel}
+      </button>
+      <nav className="flex min-w-0 items-center gap-2 text-muted-foreground">
+        {crumbs.map((crumb) => (
+          <Fragment key={crumb}>
+            <span className="truncate">{crumb}</span>
+            <span className="text-muted-foreground/40">/</span>
+          </Fragment>
+        ))}
+        <span className="shrink-0 text-foreground">{ticket.number}</span>
+      </nav>
+    </>
+  );
+
   return (
-    <aside
-      ref={panelRef}
-      tabIndex={-1}
-      aria-label={`${typeLabel} ${ticket.number}`}
-      className={
-        full
-          ? 'min-w-0 flex-1 bg-background text-sm focus:outline-none'
-          : 'sticky top-0 w-[460px] shrink-0 overflow-y-auto border-l bg-background text-sm focus:outline-none'
-      }
-    >
-      <TicketDetail
-        key={`${ticket.type}-${ticket.id}`}
-        projectId={projectId}
-        ticketType={ticket.type}
-        ticketId={ticket.id}
-        ticketNumber={ticket.number}
-        editRequest={editRequest}
-        onClose={onClose}
-        onSuccess={onSuccess}
-        onDraftChange={handleDraftChange}
-        onOpenTicket={onOpenTicket}
-        onNewTask={setNewTaskStoryId}
-        full={full}
-        leading={
-          full && (
-            <>
-              <button
-                type="button"
-                onClick={onBack}
-                className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-md border border-input px-3 text-foreground hover:bg-accent"
-              >
-                <ChevronLeft size={14} /> {backLabel}
-              </button>
-              <nav className="flex min-w-0 items-center gap-2 text-muted-foreground">
-                {crumbs.map((crumb) => (
-                  <Fragment key={crumb}>
-                    <span className="truncate">{crumb}</span>
-                    <span className="text-muted-foreground/40">/</span>
-                  </Fragment>
-                ))}
-                <span className="shrink-0 text-foreground">
-                  {ticket.number}
-                </span>
-              </nav>
-            </>
-          )
-        }
-        trailing={
-          full ? (
-            <HeaderButton label={t('action.backToPanel')} onClick={onShrink}>
-              <Minimize2 size={16} />
-            </HeaderButton>
-          ) : (
-            <>
-              <HeaderButton label={t('action.fullScreen')} onClick={onExpand}>
-                <Maximize2 size={16} />
+    <>
+      {narrow && !full && (
+        <button
+          type="button"
+          aria-label={t('action.close')}
+          onClick={closeWithConfirm}
+          className="fixed inset-0 z-30 bg-black/40"
+        />
+      )}
+      <aside
+        ref={panelRef}
+        tabIndex={-1}
+        aria-label={`${typeLabel} ${ticket.number}`}
+        className={frame}
+      >
+        <TicketDetail
+          key={`${ticket.type}-${ticket.id}`}
+          projectId={projectId}
+          ticketType={ticket.type}
+          ticketId={ticket.id}
+          ticketNumber={ticket.number}
+          editRequest={editRequest}
+          onClose={onClose}
+          onSuccess={onSuccess}
+          onDraftChange={handleDraftChange}
+          onOpenTicket={onOpenTicket}
+          onNewTask={setNewTaskStoryId}
+          full={full}
+          leading={full && crumbsAndBack}
+          trailing={
+            full && narrow ? null : full ? (
+              <HeaderButton label={t('action.backToPanel')} onClick={onShrink}>
+                <Minimize2 size={16} />
               </HeaderButton>
-              <HeaderButton
-                label={t('action.close')}
-                onClick={closeWithConfirm}
-              >
-                <X size={16} />
-              </HeaderButton>
-            </>
-          )
-        }
-      />
-      <DiscardDialog />
-      <TicketModal
-        open={newTaskStoryId !== null}
-        onClose={() => setNewTaskStoryId(null)}
-        projectId={projectId}
-        ticketType="tasks"
-        storyId={newTaskStoryId}
-        onSuccess={() => {
-          queryClient.invalidateQueries({
-            queryKey: ['stories', ticket.id, projectId],
-          });
-          onSuccess?.();
-        }}
-      />
-    </aside>
+            ) : (
+              <>
+                <HeaderButton label={t('action.fullScreen')} onClick={onExpand}>
+                  <Maximize2 size={16} />
+                </HeaderButton>
+                <HeaderButton
+                  label={t('action.close')}
+                  onClick={closeWithConfirm}
+                >
+                  <X size={16} />
+                </HeaderButton>
+              </>
+            )
+          }
+        />
+        <DiscardDialog />
+        <TicketModal
+          open={newTaskStoryId !== null}
+          onClose={() => setNewTaskStoryId(null)}
+          projectId={projectId}
+          ticketType="tasks"
+          storyId={newTaskStoryId}
+          onSuccess={() => {
+            queryClient.invalidateQueries({
+              queryKey: ['stories', ticket.id, projectId],
+            });
+            onSuccess?.();
+          }}
+        />
+      </aside>
+    </>
   );
 }
 
