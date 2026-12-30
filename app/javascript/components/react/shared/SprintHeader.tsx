@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import { Ban, Check } from 'lucide-react';
+import { Ban, Check, Pencil } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -10,7 +10,10 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '~/components/ui/tooltip';
+import { useIsTouch } from '~/hooks/useMediaQuery';
 import api from '~/lib/api';
+import { useAccess } from './access';
+import { ignoreComposingEnter } from './ime';
 import KanbanIcon from './KanbanIcon';
 import SprintMenu from './SprintMenu';
 import { formatSprintPeriod, toDate } from './sprintPeriod';
@@ -32,6 +35,10 @@ export default function SprintHeader({ sprint, projectId, onChanged }: Props) {
     to: toDate(sprint.end_datetime),
   });
   const titleRef = useRef<HTMLInputElement>(null);
+  const { canWrite } = useAccess();
+  // 指で触る端末では、押し間違えないように「⋯」からだけ編集する
+  const touch = useIsTouch();
+  const canEditInline = canWrite && !touch;
 
   useEffect(() => {
     setTitle(sprint.title);
@@ -78,6 +85,11 @@ export default function SprintHeader({ sprint, projectId, onChanged }: Props) {
             e.preventDefault();
             editDone(true);
           }}
+          onKeyDown={(e) => {
+            ignoreComposingEnter(e);
+            if (e.key === 'Escape' && !e.nativeEvent.isComposing)
+              editDone(false);
+          }}
           className="space-y-2"
         >
           <input
@@ -116,7 +128,31 @@ export default function SprintHeader({ sprint, projectId, onChanged }: Props) {
   return (
     <div className="flex items-center justify-between gap-2 border-b py-1.5 pr-1.5 pl-3">
       <div className="flex min-w-0 items-center gap-2">
-        <h3 className="font-semibold truncate">{sprint.title}</h3>
+        <div className="group/title flex min-w-0 items-center gap-1">
+          <h3 className="truncate font-semibold">
+            {canEditInline ? (
+              <button
+                type="button"
+                onClick={startEdit}
+                className="max-w-full cursor-pointer truncate align-bottom"
+              >
+                {sprint.title}
+              </button>
+            ) : (
+              sprint.title
+            )}
+          </h3>
+          {canEditInline && (
+            <button
+              type="button"
+              onClick={startEdit}
+              aria-label={t('action.editSprint')}
+              className="shrink-0 cursor-pointer opacity-0 transition-opacity group-hover/title:opacity-60 hover:!opacity-100 focus-visible:opacity-100"
+            >
+              <Pencil size={14} />
+            </button>
+          )}
+        </div>
         <span className="text-xs text-muted-foreground shrink-0">
           {formatSprintPeriod(t, sprint.start_datetime, sprint.end_datetime)}
         </span>

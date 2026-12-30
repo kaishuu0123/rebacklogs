@@ -211,6 +211,7 @@
     "noStories": "No stories.",
     "failedToMoveStory": "Failed to move story.",
     "failedToCreateSprint": "Failed to create sprint.",
+    "failedToCreateStory": "Failed to create the story.",
     "failedToUpdateSprint": "Failed to update sprint.",
     "failedToCloseSprint": "Failed to close sprint.",
     "failedToOpenSprint": "Failed to open sprint.",

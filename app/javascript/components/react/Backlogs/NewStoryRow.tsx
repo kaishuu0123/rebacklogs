@@ -1,0 +1,104 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { Ban, Check, GripVertical } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { toast } from 'sonner';
+import api from '~/lib/api';
+import { ignoreComposingEnter } from '../shared/ime';
+
+interface Props {
+  projectId: string;
+  /** 追加のボタンを押すたびに変わる。入力中にもう一度押したら、ここへ戻す */
+  focusSignal: number;
+  onClose: () => void;
+}
+
+// 追加中のストーリー。保存するまではサーバーに作らない
+export default function NewStoryRow({
+  projectId,
+  focusSignal,
+  onClose,
+}: Props) {
+  const { t } = useTranslation();
+  const queryClient = useQueryClient();
+  const [title, setTitle] = useState('');
+  const [point, setPoint] = useState('');
+  const titleRef = useRef<HTMLInputElement>(null);
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: focusSignal が変わったら入力欄へ戻す
+  useEffect(() => {
+    titleRef.current?.focus();
+    titleRef.current?.scrollIntoView({ block: 'nearest' });
+  }, [focusSignal]);
+
+  const create = useMutation({
+    mutationFn: () =>
+      api.post(`/projects/${projectId}/stories.json`, {
+        project_id: projectId,
+        title: title.trim(),
+        point: point === '' ? null : Number.parseFloat(point),
+      }),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: ['sprints', projectId],
+      });
+      onClose();
+    },
+    onError: () => toast.error(t('message.failedToCreateStory')),
+  });
+
+  return (
+    <li className="scroll-mb-24 scroll-mt-28 list-none bg-muted/40 py-1.5 pr-2.5 pl-1.5">
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (title.trim() && !create.isPending) create.mutate();
+        }}
+        onKeyDown={(e) => {
+          ignoreComposingEnter(e);
+          if (e.key === 'Escape' && !e.nativeEvent.isComposing) onClose();
+        }}
+      >
+        <div className="flex items-center gap-2">
+          <span className="text-muted-foreground/40">
+            <GripVertical size={12} />
+          </span>
+          <input
+            ref={titleRef}
+            type="text"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            aria-label={t('ticket.title')}
+            placeholder={t('ticket.title')}
+            className="min-w-0 flex-1 rounded border border-border bg-background px-2 py-0.5"
+          />
+          <input
+            type="number"
+            value={point}
+            onChange={(e) => setPoint(e.target.value)}
+            step={0.5}
+            aria-label={t('ticket.point')}
+            placeholder={t('ticket.point')}
+            className="w-20 rounded border border-border bg-background px-2 py-0.5"
+          />
+        </div>
+        <div className="mt-1 flex justify-end gap-1">
+          <button
+            type="submit"
+            disabled={!title.trim() || create.isPending}
+            className="inline-flex h-6 cursor-pointer items-center gap-1 rounded bg-primary px-2 text-sm text-primary-foreground disabled:cursor-default disabled:opacity-50"
+          >
+            <Check size={16} /> {t('action.save')}
+          </button>
+          <button
+            type="button"
+            onClick={onClose}
+            className="inline-flex h-6 cursor-pointer items-center gap-1 rounded border border-border bg-background px-2 text-sm"
+          >
+            <Ban size={16} /> {t('action.cancel')}
+          </button>
+        </div>
+      </form>
+    </li>
+  );
+}
