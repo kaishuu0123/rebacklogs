@@ -33,12 +33,13 @@ class Api::TicketHistory
 
   # { 列 => [前, 後] } を、外向けの形にする
   def describe(changes)
-    FIELDS.filter_map do |column, (name, model, label)|
+    fixed = FIELDS.filter_map do |column, (name, model, label)|
       before, after = changes[column]
       next if before == after
 
       { field: name, before: value(before, model, label), after: value(after, model, label) }
     end
+    fixed + custom(*changes['custom_values'])
   end
 
   private
@@ -46,7 +47,18 @@ class Api::TicketHistory
   def changes_between(before, after)
     return [] unless before
 
-    describe(FIELDS.keys.index_with { |column| [before[column], after[column]] })
+    describe((FIELDS.keys + ['custom_values']).index_with { |column| [before[column], after[column]] })
+  end
+
+  def custom(before = nil, after = nil)
+    before = Ticket.custom_values_from_history(before)
+    after = Ticket.custom_values_from_history(after)
+    changed = (before.keys | after.keys).reject { |id| before[id] == after[id] }
+    return [] if changed.empty?
+
+    CustomField.where(id: changed).order(:sort_order, :id).map do |field|
+      { field: field.title, before: before[field.id.to_s], after: after[field.id.to_s] }
+    end
   end
 
   def value(raw, model, label)

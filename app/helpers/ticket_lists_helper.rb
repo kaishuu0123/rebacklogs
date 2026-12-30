@@ -13,7 +13,8 @@ module TicketListsHelper
       # まとめて担当にできるのは、いまのメンバーだけ
       members: members.map { |u| { value: u.id.to_s, label: u.username } },
       sprints: project.sprints.reorder(created_at: :desc, id: :desc).map { |s| { value: s.id.to_s, label: s.title, closed: s.closed } },
-      tags: Tag.where(project: project).order(:name).map { |t| { value: t.id.to_s, label: t.name } }
+      tags: Tag.where(project: project).order(:name).map { |t| { value: t.id.to_s, label: t.name } },
+      customFields: project.custom_fields.order(:sort_order, :id).map { |f| { id: f.id, title: f.title, type: f.field_type, options: f.options } }
     }
   end
 end

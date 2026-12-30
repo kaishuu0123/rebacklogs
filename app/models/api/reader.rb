@@ -22,6 +22,7 @@ class Api::Reader
       statuses: project.project_ticket_statuses.order(:sort_order).map { |status| Api::Presenter.reference(status).merge(done: status.is_done) },
       categories: project.project_ticket_categories.order(:sort_order).map { |category| Api::Presenter.reference(category) },
       members: members.map { |user| Api::Presenter.reference(user, :username) },
+      custom_fields: project.custom_fields.order(:sort_order, :id).map { |field| Api::Presenter.custom_field(field) },
       open_sprints: project.sprints.opening.map { |sprint| Api::Presenter.sprint(sprint) }
     )
   end
@@ -100,6 +101,7 @@ class Api::Reader
       points: ticket.point,
       done: ticket.is_done,
       tags: ticket.tags.order(:name).map(&:name),
+      custom_fields: custom_values_of(ticket),
       story: (Api::Presenter.ticket_summary(story) if ticket.is_a?(Task) && story),
       tasks: (ticket.is_a?(Story) ? ticket.tasks.map { |task| Api::Presenter.ticket_summary(task) } : []),
       comments: comments_of(ticket),
@@ -109,6 +111,13 @@ class Api::Reader
       updated_at: ticket.updated_at,
       url: "#{session.base_url}/#{Api::Presenter.number(ticket)}"
     )
+  end
+
+  def custom_values_of(ticket)
+    ticket.project.custom_fields.order(:sort_order, :id).filter_map do |field|
+      value = ticket.custom_values[field.id.to_s]
+      value && { id: field.id, name: field.title, value: value }
+    end
   end
 
   def comments_of(ticket)

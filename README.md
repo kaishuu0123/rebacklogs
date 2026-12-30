@@ -152,6 +152,8 @@ claude mcp add --transport http rebacklogs https://rebacklogs.example.com/mcp \
 
 Reading tools: `list_projects` `get_project` `search_tickets` `get_ticket` `get_sprint` `get_ticket_history` `get_velocity`. Writing tools: `create_ticket` `update_ticket` `add_comment`. There are no tools to delete, to change tickets in bulk, to close sprints, or to manage users and settings.
 
+Custom fields are read and written as `custom_fields`, `{"name": "value"}` (`null` clears one). Search tickets by them with `?custom_fields[name]=value`.
+
 ### Behind Basic authentication
 
 If a proxy in front of Re:Backlogs asks for Basic authentication, the `Authorization` header is taken by it. Send the token in `X-Rebacklogs-Token` instead:

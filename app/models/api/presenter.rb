@@ -18,6 +18,10 @@ module Api::Presenter
     { id: project.id, prefix: project.ticket_prefix, name: project.title, public: project.is_public?, archived: project.archived? }
   end
 
+  def custom_field(field)
+    { id: field.id, name: field.title, type: field.field_type }.merge(field.select? ? { choices: field.options } : {})
+  end
+
   def sprint(sprint)
     return unless sprint
 

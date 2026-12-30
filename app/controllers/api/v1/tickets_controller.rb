@@ -1,6 +1,6 @@
 class Api::V1::TicketsController < Api::V1::BaseController
   def index
-    render json: reader.tickets(params.permit(*Api::TicketSearch::FILTERS))
+    render json: reader.tickets(params.permit(*Api::TicketSearch::FILTERS, custom_fields: {}))
   end
 
   def show

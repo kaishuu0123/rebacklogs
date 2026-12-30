@@ -367,7 +367,10 @@
       "contains": "contains",
       "in": "is any of",
       "not_in": "is none of",
-      "blank": "is not set"
+      "blank": "is not set",
+      "eq": "is",
+      "gte": "at least",
+      "lte": "at most"
     },
     "choose": "Choose values",
     "noChoices": "Nothing to choose",
@@ -405,7 +408,10 @@
       "contains": "{{field}} contains \"{{value}}\"",
       "in": "{{field}} is one of {{value}}",
       "not_in": "{{field}} is none of {{value}}",
-      "blank": "{{field}} is not set"
+      "blank": "{{field}} is not set",
+      "eq": "{{field}} is {{value}}",
+      "gte": "{{field}} at least {{value}}",
+      "lte": "{{field}} at most {{value}}"
     },
     "changeConditions": "Change",
     "closeConditions": "Close conditions",

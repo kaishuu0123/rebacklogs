@@ -147,6 +147,8 @@ claude mcp add --transport http rebacklogs https://rebacklogs.example.com/mcp \
 
 読み取りのツールは `list_projects` `get_project` `search_tickets` `get_ticket` `get_sprint` `get_ticket_history` `get_velocity`、書き込みのツールは `create_ticket` `update_ticket` `add_comment` です。消す、まとめて変える、Sprint を閉じる、ユーザーや設定を管理するツールはありません。
 
+カスタムフィールドは、`custom_fields` に `{"名前": "値"}` の形で読み書きします（`null` で消します）。チケットの検索では `?custom_fields[名前]=値` で絞れます。
+
 ### Basic 認証の裏で使う
 
 前段のプロキシで Basic 認証をかけていると、`Authorization` ヘッダーはそちらで使われます。トークンは `X-Rebacklogs-Token` で送ってください。

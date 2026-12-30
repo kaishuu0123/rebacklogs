@@ -27,14 +27,15 @@ import ViewerBanner from '../shared/ViewerBanner';
 import BulkBar from './BulkBar';
 import ConditionRow from './ConditionRow';
 import {
+  allFields,
   applied,
   type Choice,
   type Condition,
   conditionParams,
-  FIELDS,
+  customField,
   type Field,
-  OPERATORS,
   type Options,
+  operatorsFor,
   readView,
   type SortKey,
   type View,
@@ -201,9 +202,19 @@ function TicketListContent({
       case 'tag':
         return options.tags;
       default:
-        return [];
+        return (
+          customField(field, options)?.options.map((value) => ({
+            value,
+            label: value,
+          })) ?? []
+        );
     }
   };
+
+  const nameOf = (field: Field) =>
+    customField(field, options)?.title ?? t(`ticketList.fields.${field}`);
+  const operatorsOf = (field: Field) => operatorsFor(field, options);
+  const fields = allFields(options);
 
   // 表の値を押すと、その値が条件に入る
   const addValue = (field: Field, value: string) => {
@@ -230,7 +241,7 @@ function TicketListContent({
     );
   };
 
-  const unused = FIELDS.filter(
+  const unused = fields.filter(
     (field) => !view.conditions.some((c) => c.field === field),
   );
 
@@ -243,14 +254,13 @@ function TicketListContent({
     .filter((c) => applied([c]).length > 0)
     .map(({ field, op, values }) =>
       t(`ticketList.summary.${op}`, {
-        field: t(`ticketList.fields.${field}`),
-        value:
-          op === 'contains'
-            ? values[0]
-            : choicesFor(field)
-                .filter((c) => values.includes(c.value))
-                .map((c) => c.label)
-                .join(t('ticketList.separator')),
+        field: nameOf(field),
+        value: ['contains', 'eq', 'gte', 'lte'].includes(op)
+          ? values[0]
+          : choicesFor(field)
+              .filter((c) => values.includes(c.value))
+              .map((c) => c.label)
+              .join(t('ticketList.separator')),
       }),
     );
   const collapsed = narrow && !conditionsOpen;
@@ -334,6 +344,16 @@ function TicketListContent({
                 condition={condition}
                 choices={choicesFor(condition.field)}
                 unused={unused}
+                fields={fields}
+                nameOf={nameOf}
+                operatorsOf={operatorsOf}
+                inputType={
+                  ({ number: 'number', date: 'date' } as const)[
+                    customField(condition.field, options)?.type as
+                      | 'number'
+                      | 'date'
+                  ] ?? 'text'
+                }
                 onChange={(next) =>
                   setConditions(
                     view.conditions.map((c) =>
@@ -361,11 +381,11 @@ function TicketListContent({
                       onSelect={() =>
                         setConditions([
                           ...view.conditions,
-                          { field, op: OPERATORS[field][0], values: [] },
+                          { field, op: operatorsOf(field)[0], values: [] },
                         ])
                       }
                     >
-                      {t(`ticketList.fields.${field}`)}
+                      {nameOf(field)}
                     </DropdownMenuItem>
                   ))}
                 </DropdownMenuContent>

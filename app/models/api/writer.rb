@@ -1,9 +1,9 @@
 # 書く操作。API のコントローラーと MCP の道具の両方が使う
 # 入力は { 'title' => ... } の形。知らない項目は、黙って捨てずに断る
 class Api::Writer
-  CREATE_FIELDS = %w[project type title body status category assignee sprint points story tags tasks].freeze
-  TASK_FIELDS = %w[title body status assignee points].freeze
-  UPDATE_FIELDS = %w[title body status category assignee sprint points story position add_tags remove_tags generation_number].freeze
+  CREATE_FIELDS = %w[project type title body status category assignee sprint points story tags tasks custom_fields].freeze
+  TASK_FIELDS = %w[title body status assignee points custom_fields].freeze
+  UPDATE_FIELDS = %w[title body status category assignee sprint points story position add_tags remove_tags generation_number custom_fields].freeze
 
   def initialize(session)
     @session = session
@@ -161,6 +161,7 @@ class Api::Writer
       ticket.project_ticket_category = none?(input['category']) ? nil : pick(project.project_ticket_categories.order(:sort_order), 'category', input['category'])
     end
     ticket.sprint = sprint(project, input['sprint']) if input.key?('sprint')
+    ticket.merge_custom_values(custom_values(project, input['custom_fields'])) if input.key?('custom_fields')
     ticket.story = parent_story(project, input['story']) if input.key?('story') && ticket.persisted?
   end
 
@@ -187,6 +188,28 @@ class Api::Writer
     return if value.blank? || value.to_s == 'backlog'
 
     pick(project.sprints.opening, 'sprint', value)
+  end
+
+  # { 名前か ID => 値 }。null か空で「消す」
+  def custom_values(project, given)
+    return {} if given.blank?
+
+    unless given.respond_to?(:to_h)
+      raise Api::Error.new(:unprocessable_content, 'invalid', 'custom_fields must be an object of field name and value.', field: 'custom_fields')
+    end
+
+    fields = project.custom_fields.order(:sort_order, :id)
+    given.to_h.to_h do |name, value|
+      field = pick(fields, 'custom_fields', name)
+      next [field.id.to_s, ''] if value.to_s.strip.empty?
+
+      [field.id.to_s, field.cast(value) || raise(Api::Error.unknown_value(field.title, value, expected(field)))]
+    end
+  end
+
+  def expected(field)
+    { 'text' => ["text up to #{CustomField::MAX_TEXT} characters"], 'number' => ['a number'], 'date' => ['a date, such as 2027-01-31'] }
+      .fetch(field.field_type, field.options)
   end
 
   def points(value)
