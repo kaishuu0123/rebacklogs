@@ -110,5 +110,20 @@
         <%= submit_tag t('.save'), class: 'h-9 cursor-pointer rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90' %>
       </div>
     <% end %>
+
+    <section class="space-y-2 border-t pt-5 text-sm" aria-labelledby="unused-title">
+      <h2 id="unused-title" class="text-base font-bold"><%= t('.unused.title') %></h2>
+      <p class="text-muted-foreground"><%= t('.unused.lead') %></p>
+      <% if @unused[:count].zero? %>
+        <p><%= t('.unused.none') %></p>
+      <% else %>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <p><%= t('.unused.summary', count: @unused[:count], size: number_to_human_size(@unused[:bytes])) %></p>
+          <%= button_to t('.unused.delete'), application_settings_storage_unattached_path, method: :delete,
+                form: { onsubmit: "return confirm(#{t('.unused.confirm', count: @unused[:count]).to_json})" },
+                class: 'h-9 cursor-pointer rounded-md border border-input bg-background px-3.5 font-medium text-destructive hover:bg-destructive/10' %>
+        </div>
+      <% end %>
+    </section>
   </div>
 </div>

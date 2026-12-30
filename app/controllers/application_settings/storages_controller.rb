@@ -5,12 +5,21 @@ class ApplicationSettings::StoragesController < ApplicationController
   def show
     @current = StorageService.current
     @service = @current
+    @unused = UnattachedFiles.summary
+  end
+
+  def purge_unattached
+    result = UnattachedFiles.purge
+    flash[:notice] = t('storage_services.purged', count: result.deleted) if result.deleted.positive?
+    flash[:alert] = t('storage_services.purge_failed', count: result.failed) if result.failed.positive?
+    redirect_to application_settings_storage_path, status: :see_other
   end
 
   # 読み書きできることを確かめてから、切り替える
   def update
     @current = StorageService.current
     @service = prepare
+    @unused = UnattachedFiles.summary
     megabytes = Integer(params[:max_megabytes].to_s, exception: false)
 
     @service.errors.add(:base, t('storage_services.errors.size', max: MAX_MEGABYTES)) unless megabytes&.between?(1, MAX_MEGABYTES)

@@ -91,4 +91,30 @@ RSpec.describe 'Storage settings', type: :request do
 
     expect(Setting.attachment_max_bytes).to eq(5.megabytes)
   end
+
+  describe 'unused files' do
+    let!(:unused) do
+      ActiveStorage::Blob.create_and_upload!(io: StringIO.new('x'), filename: 'x.txt')
+                         .tap { |blob| blob.update!(created_at: 3.days.ago) }
+    end
+
+    it 'shows how many there are and deletes them' do
+      get application_settings_storage_path
+      expect(response.body).to include(application_settings_storage_unattached_path)
+
+      delete application_settings_storage_unattached_path
+      expect(response).to redirect_to(application_settings_storage_path)
+      expect(ActiveStorage::Blob.exists?(unused.id)).to be(false)
+
+      get application_settings_storage_path
+      expect(response.body).not_to include(application_settings_storage_unattached_path)
+    end
+
+    it 'cannot be deleted by other users' do
+      sign_in create(:user)
+      delete application_settings_storage_unattached_path
+
+      expect(ActiveStorage::Blob.exists?(unused.id)).to be(true)
+    end
+  end
 end
