@@ -13,7 +13,7 @@ import { showRejected } from '../shared/RejectedNotice';
 import { useIsSelectedTicket } from '../shared/selectedTicket';
 import { ConflictError, patchTicket } from '../shared/ticketUpdate';
 import type { Story } from '../shared/types';
-import CategorySelect from './CategorySelect';
+import CategorySelect, { useCategories } from './CategorySelect';
 import RowMenu from './RowMenu';
 
 interface RowUpdate {
@@ -109,7 +109,13 @@ export default function StoryListItem({
   };
 
   const isSelected = useIsSelectedTicket(story.id);
-  const catColor = story.project_ticket_category?.color ?? '#ffffff';
+  // 編集中は、選んでいるカテゴリの色を先に出す
+  const categories = useCategories(projectId);
+  const pickedColor = categories.find(
+    (c) => String(c.id) === categoryId,
+  )?.color;
+  const catColor =
+    (isEdit ? pickedColor : story.project_ticket_category?.color) ?? '#ffffff';
   const textStyle = { color: idealTextColor(catColor) };
   const bgStyle = { backgroundColor: catColor };
 
@@ -169,19 +175,17 @@ export default function StoryListItem({
             <span className="text-muted-foreground/40">
               <GripVertical size={12} />
             </span>
-            <a
-              href={`/${story.ticket_number_with_ticket_prefix}`}
-              className="shrink-0 rounded-md border border-border bg-background px-1.5 py-px font-mono text-xs text-foreground"
-              onClick={(e) => e.stopPropagation()}
-            >
-              {story.ticket_number_with_ticket_prefix}
-            </a>
+            <CategorySelect
+              projectId={projectId}
+              value={categoryId}
+              onChange={setCategoryId}
+            />
             <input
               ref={titleRef}
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="flex-1 rounded border border-border bg-background px-2 py-0.5"
+              className="min-w-0 flex-1 rounded border border-border bg-background px-2 py-0.5"
             />
             <input
               ref={pointRef}
@@ -189,29 +193,24 @@ export default function StoryListItem({
               value={point}
               onChange={(e) => setPoint(e.target.value)}
               step={0.5}
-              className="w-16 rounded border border-border bg-background px-2 py-0.5"
+              className="w-16 shrink-0 rounded border border-border bg-background px-2 py-0.5"
             />
-          </div>
-          <div className="mt-1 flex flex-wrap items-center justify-end gap-1 pl-5">
-            <div className="mr-auto">
-              <CategorySelect
-                projectId={projectId}
-                value={categoryId}
-                onChange={setCategoryId}
-              />
-            </div>
             <button
               type="submit"
-              className="inline-flex items-center gap-1 h-6 cursor-pointer rounded bg-primary px-2 text-sm text-primary-foreground"
+              aria-label={t('action.save')}
+              title={t('action.save')}
+              className="inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded bg-primary text-primary-foreground"
             >
-              <Check size={16} /> {t('action.save')}
+              <Check size={16} />
             </button>
             <button
               type="button"
               onClick={() => editDone(false)}
-              className="inline-flex items-center gap-1 h-6 cursor-pointer rounded border border-border bg-background px-2 text-sm"
+              aria-label={t('action.cancel')}
+              title={t('action.cancel')}
+              className="inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded border border-border bg-background text-foreground"
             >
-              <Ban size={16} /> {t('action.cancel')}
+              <Ban size={14} />
             </button>
           </div>
         </form>
