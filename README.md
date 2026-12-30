@@ -85,7 +85,7 @@ echo "SECRET_KEY_BASE=$(openssl rand -hex 64)" >> .env
 docker compose up -d
 ```
 
-`SECRET_KEY_BASE` signs logins and encrypts the secrets entered in the application settings. Keep the `.env` file with your backups, and do not change the value.
+`SECRET_KEY_BASE` signs logins and encrypts the secrets entered in the application settings. Keep the `.env` file with your backups, and do not change the value. You can also write it directly in `docker-compose.yml` instead (replace the whole `SECRET_KEY_BASE` line with `- SECRET_KEY_BASE=...`); take care not to publish that file.
 
 Once started, open http://localhost:3000 in your browser.
 
