@@ -121,6 +121,9 @@ Rails.application.routes.draw do
                                                  as: 'user_managements_destroy_image'
     patch 'user_managements/:id/suspend', to: 'user_managements#suspend', as: 'user_managements_suspend'
     patch 'user_managements/:id/resume', to: 'user_managements#resume', as: 'user_managements_resume'
+    get 'storage', to: 'storages#show'
+    patch 'storage', to: 'storages#update'
+    post 'storage/test', to: 'storages#test'
     resources :invitations, only: [:create, :destroy]
     resources :access_tokens, only: [:index, :destroy]
     patch 'external_logins/site_url', to: 'external_logins#site_url', as: 'site_url'

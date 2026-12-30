@@ -118,13 +118,60 @@ en:
       secret_missing: Enter the client secret.
       id_missing: Enter the client ID.
       site_url: Enter the URL of this site like https://example.com.
+  storage_services:
+    saved: "File storage saved"
+    test:
+      ok: "Connected (wrote and read a test file)"
+      failed: "Could not connect: %{reason}"
+    errors:
+      bucket: "Enter the bucket name"
+      secret: "Enter the secret access key"
+      endpoint: "The endpoint must start with http:// or https://"
+      credentials: "Enter a service account key (JSON)"
+      size: "The limit must be a whole number from 1 to %{max}"
   application_settings:
+    storages:
+      show:
+        title: "File storage"
+        lead: "Where attachments and icons are kept. Changes apply as soon as you save, without restarting the server."
+        kinds:
+          disk:
+            name: "This server’s disk"
+            description: "Nothing to set up. Cannot be used with more than one server."
+          s3:
+            name: "S3 (and compatible storage)"
+            description: "Amazon S3, MinIO, Cloudflare R2 and others."
+          gcs:
+            name: "Google Cloud Storage"
+            description: "Connects with a service account key."
+        bucket: "Bucket"
+        region: "Region"
+        access_key_id: "Access key ID"
+        access_key_note: "Leave empty to use the role assigned to the server (IAM)."
+        secret_access_key: "Secret access key"
+        secret_saved: "Saved. Type only to change it"
+        secret_note: "Stored encrypted. Never shown."
+        endpoint: "Endpoint (optional)"
+        endpoint_note: "For compatible storage such as MinIO or R2."
+        project: "Project ID"
+        project_from_key: "Read from the key if empty"
+        credentials: "Service account key (JSON)"
+        test: "Test connection"
+        testing: "Testing…"
+        test_failed: "Could not run the test"
+        max_size: "Size limit per file"
+        max_size_note: "Applies to attachments. If there is a proxy in front, check its limit too."
+        old_files: "Existing files are still read from where they are. They are not moved."
+        keep_old: "Storage that has been used cannot be removed."
+        switch_failed: "Could not switch storage, still using the previous one: %{reason}"
+        save: "Save"
     access_tokens:
       index:
         lead: "Everyone's tokens. Revoke one that has leaked or is no longer used by anyone. The tokens themselves are not stored, so they cannot be shown."
     title: Application settings
     common:
       sidebar:
+        storage: "File storage"
         general_settings: General Settings
         group_managements: Group Managements
         user_managements: User Managements
