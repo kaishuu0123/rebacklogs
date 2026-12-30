@@ -187,57 +187,57 @@ ja:
       ok: 発行元の設定を読めました。
       failed: "発行元の設定を読めませんでした: %{reason}"
     errors:
-      sso_url: "IdP のログイン URL は、https:// で始まる形で入れてください。"
-      certificate: "IdP の証明書を読めません。PEM の形で入れてください。"
-      issuer: 発行元の URL は、https:// で始まる形で入れてください。
-      claim: 項目の名前と値は、両方入れてください。
-      secret_missing: クライアントシークレットを入れてください。
-      id_missing: クライアント ID を入れてください。
-      site_url: このサイトの URL は、https://example.com の形で入れてください。
+      sso_url: "IdP のログイン URL は、https:// で始まる形で入力してください。"
+      certificate: "IdP の証明書を読めません。PEM の形で入力してください。"
+      issuer: 発行元の URL は、https:// で始まる形で入力してください。
+      claim: 項目の名前と値は、両方入力してください。
+      secret_missing: クライアントシークレットを入力してください。
+      id_missing: クライアント ID を入力してください。
+      site_url: このサイトの URL は、https://example.com の形で入力してください。
   storage_services:
     saved: "ファイルの保存先を保存しました"
     test:
       ok: "接続できました（書き込みと読み出しを確認）"
       failed: "接続できませんでした: %{reason}"
     errors:
-      bucket: "バケット名を入れてください"
-      secret: "シークレットアクセスキーを入れてください"
+      bucket: "バケット名を入力してください"
+      secret: "シークレットアクセスキーを入力してください"
       endpoint: "エンドポイントは http:// か https:// で始めてください"
-      credentials: "サービスアカウントの鍵（JSON）を入れてください"
-      size: "上限は 1 から %{max} の整数で入れてください"
+      credentials: "サービスアカウントの鍵（JSON）を入力してください"
+      size: "上限は 1 から %{max} の整数で入力してください"
   application_settings:
     storages:
       show:
         title: "ファイルの保存先"
-        lead: "添付ファイルとアイコンの置き場所です。保存すると、すぐに切り替わります。サーバーの再起動は要りません。"
+        lead: "添付ファイルとアイコンの置き場所です。設定を保存すると切り替わります。"
         kinds:
           disk:
             name: "このサーバーのディスク"
-            description: "設定は要りません。サーバーを増やすときは使えません。"
+            description: "設定する項目はありません。複数のサーバーで動かすときは、すべてのサーバーが同じ領域を参照するようにしてください。"
           s3:
             name: "S3（互換ストレージを含む）"
             description: "Amazon S3、MinIO、Cloudflare R2 など。"
           gcs:
             name: "Google Cloud Storage"
-            description: "サービスアカウントの鍵で接続します。"
+            description: "サービスアカウントの鍵（JSON）で接続します。"
         bucket: "バケット名"
         region: "リージョン"
         access_key_id: "アクセスキー ID"
         access_key_note: "空にすると、サーバーに割り当てた役割（IAM）を使います。"
         secret_access_key: "シークレットアクセスキー"
         secret_saved: "保存済み。変更するときだけ入力"
-        secret_note: "暗号化して保存します。画面には出しません。"
+        secret_note: "暗号化して保存します。画面には表示しません。"
         endpoint: "エンドポイント（任意）"
-        endpoint_note: "MinIO や R2 などの互換ストレージを使うときに入れます。"
+        endpoint_note: "MinIO や R2 などの互換ストレージを使うときに入力します。"
         project: "プロジェクト ID"
-        project_from_key: "空なら鍵から読みます"
+        project_from_key: "空欄なら、JSON の鍵に書かれた ID を使います"
         credentials: "サービスアカウントの鍵（JSON）"
         test: "接続を試す"
         testing: "試しています…"
         test_failed: "接続を試せませんでした"
         max_size: "1 ファイルの上限"
-        max_size_note: "添付ファイルにかかります。前段にプロキシがあるときは、そちらの上限も確かめてください。"
-        old_files: "これまでのファイルは、前の場所から読みます。移し替えはしません。"
+        max_size_note: "添付ファイル 1 つあたりの上限です。前段にプロキシがある場合は、プロキシ側の上限も確認してください。"
+        old_files: "保存先を切り替えても、保存済みのファイルは移動しません。切り替える前のファイルは、元の保存先から読み込みます。"
         keep_old: "一度使った保存先は消せません。"
         switch_failed: "保存先を切り替えられませんでした。前の保存先を使っています: %{reason}"
         save: "保存"
@@ -281,7 +281,7 @@ ja:
           one: "%{count} 年"
           other: "%{count} 年"
         from_idp: "IdP から受け取る値"
-        from_idp_lead: "IdP のメタデータの URL を入れると、下の 2 つは自動で埋まります。"
+        from_idp_lead: "IdP のメタデータの URL を入力すると、下の 2 つは自動で埋まります。"
         button_label: "ログイン画面のボタンの名前（任意）"
         metadata_url: "IdP メタデータの URL（任意）"
         load: "読み込む"
@@ -320,7 +320,7 @@ ja:
         set_up: 設定する
         settings: 設定
         settings_of: "%{name} の設定"
-        environment_note_html: 「環境変数の値」は、管理画面に値がなく、サーバーの環境変数（%{key} など）を使っている状態です。管理画面で値を入れると、そちらが優先されます。
+        environment_note_html: 「環境変数の値」は、管理画面に値がなく、サーバーの環境変数（%{key} など）を使っている状態です。管理画面で値を入力すると、そちらが優先されます。
         unset_note: 未設定の方法は、ログイン画面にボタンが出ません。
         site_url: このサイトの URL
         site_url_note: IdP に渡すコールバック URL を作るのに使います。空のときは、いまアクセスしている URL を使います。
@@ -377,12 +377,12 @@ ja:
         link_warning_open: いまはローカル認証で、だれでも登録できます。このサイトは登録のときにメールアドレスを確認しないので、他人のメールアドレスで先に作られたアカウントに紐づくことがあります。
         breadcrumb: パンくず
         enabled: この方法を有効にする
-        environment_notice_html: いまは、サーバーの環境変数（%{id_key}、%{secret_key}）の値を使っています。ここに値を入れて保存すると、こちらが優先されます。空に戻すと、環境変数の値に戻ります。
+        environment_notice_html: いまは、サーバーの環境変数（%{id_key}、%{secret_key}）の値を使っています。ここに値を入力して保存すると、こちらが優先されます。空に戻すと、環境変数の値に戻ります。
         client_id: クライアント ID
         client_secret: クライアントシークレット
         from_environment: 環境変数の値を使用中
         secret_saved: 保存済み。変更するときだけ入力
-        secret_note: 暗号化して保存します。画面には出しません。
+        secret_note: 暗号化して保存します。画面には表示しません。
         callback_url: コールバック URL
         copy_callback_url: コールバック URL をコピー
         copied: コピーしました。
