@@ -225,6 +225,24 @@ select:not([multiple]):not([size]) {
   }
 }
 
+/* 横に送るタブ: 続きがある側の端を薄くする。スマホはスクロールバーが
+   送っている間しか出ないので、これを目印にする */
+.scroll-tabs {
+  mask-image: linear-gradient(
+    to right,
+    var(--fade-left, black),
+    black 3rem,
+    black calc(100% - 3rem),
+    var(--fade-right, black)
+  );
+}
+.scroll-tabs[data-more-left] {
+  --fade-left: transparent;
+}
+.scroll-tabs[data-more-right] {
+  --fade-right: transparent;
+}
+
 /* 見たままの編集 */
 .wysiwyg .ProseMirror {
   min-height: 100%;

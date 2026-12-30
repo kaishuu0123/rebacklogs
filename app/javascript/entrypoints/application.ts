@@ -65,7 +65,32 @@ const drawIcons = () =>
     },
   });
 
+// 横に送るタブ。いまのタブが見える位置まで送り、続きがある側に目印を付ける
+const markMoreTabs = (nav: HTMLElement) => {
+  const rest = nav.scrollWidth - nav.clientWidth - nav.scrollLeft;
+  nav.toggleAttribute('data-more-left', nav.scrollLeft > 1);
+  nav.toggleAttribute('data-more-right', rest > 1);
+};
+
+const setUpScrollTabs = () => {
+  for (const nav of document.querySelectorAll<HTMLElement>(
+    '[data-scroll-tabs]',
+  )) {
+    const current = nav.querySelector<HTMLElement>('[aria-current="page"]');
+    if (current) {
+      // ページ全体は動かさず、タブの中だけを送って真ん中に置く
+      const offset =
+        current.getBoundingClientRect().left - nav.getBoundingClientRect().left;
+      nav.scrollLeft += offset - (nav.clientWidth - current.offsetWidth) / 2;
+    }
+    nav.addEventListener('scroll', () => markMoreTabs(nav), { passive: true });
+    // 画面の幅が変わったときと、表示されたときに付け直す
+    new ResizeObserver(() => markMoreTabs(nav)).observe(nav);
+  }
+};
+
 document.addEventListener('DOMContentLoaded', () => {
+  setUpScrollTabs();
   drawIcons();
   applyDemoTheme(getDemoTheme());
 });
