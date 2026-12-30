@@ -373,7 +373,21 @@
     "tasksCannotMove": "Tasks cannot be sent to a sprint (they move with their story)",
     "updated": "{{count}} tickets changed",
     "conflict": "Someone changed some of these tickets first, so nothing was changed ({{numbers}}). Check them and try again.",
-    "updateFailed": "Could not change them."
+    "updateFailed": "Could not change them.",
+    "summary": {
+      "contains": "{{field}} contains \"{{value}}\"",
+      "in": "{{field}} is one of {{value}}",
+      "not_in": "{{field}} is none of {{value}}",
+      "blank": "{{field}} is not set"
+    },
+    "changeConditions": "Change",
+    "closeConditions": "Close conditions",
+    "noConditions": "No conditions (all tickets)",
+    "sort": "Sort by",
+    "dir": {
+      "asc": "Ascending",
+      "desc": "Descending"
+    }
   },
   "pagination": {
     "label": "Pagination",

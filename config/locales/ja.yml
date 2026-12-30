@@ -24,6 +24,9 @@ ja:
         image: プロフィール画像
       group:
         name: グループ名
+  mobile_title:
+    ticket_list: チケット一覧
+    closed_sprints: クローズされた Sprint
   actions:
     sign_in: 'ログイン'
     sign_out: 'ログアウト'
@@ -61,6 +64,7 @@ ja:
     index:
       title: プロジェクト
       filter_by_name: 名前で絞り込む
+      create_short: 作成
       sort: 並び順
       sorts:
         updated: 更新が新しい順

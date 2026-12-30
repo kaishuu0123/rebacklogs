@@ -371,7 +371,21 @@
     "tasksCannotMove": "タスクを含むため、Sprint に送れません（タスクはストーリーと一緒に移ります）",
     "updated": "{{count}} 件を変えました",
     "conflict": "ほかの人が先に変えたチケットがあるため、何も変えていません（{{numbers}}）。いまの内容を確かめて、もう一度やってください。",
-    "updateFailed": "変えられませんでした。"
+    "updateFailed": "変えられませんでした。",
+    "summary": {
+      "contains": "{{field}}に「{{value}}」を含む",
+      "in": "{{field}}が {{value}} のいずれか",
+      "not_in": "{{field}}が {{value}} のどれでもない",
+      "blank": "{{field}}が設定なし"
+    },
+    "changeConditions": "条件を変える",
+    "closeConditions": "条件を閉じる",
+    "noConditions": "条件なし（すべてのチケット）",
+    "sort": "並び順",
+    "dir": {
+      "asc": "昇順",
+      "desc": "降順"
+    }
   },
   "pagination": {
     "label": "ページ送り",

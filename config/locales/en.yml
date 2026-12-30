@@ -31,6 +31,9 @@
 
 en:
   hello: "Hello world"
+  mobile_title:
+    ticket_list: Tickets
+    closed_sprints: Closed sprints
   actions:
     sign_in: Sign in
     sign_out: Sign out
@@ -320,6 +323,7 @@ en:
     index:
       title: Projects
       filter_by_name: Filter by name
+      create_short: New
       sort: Sort
       sorts:
         updated: Recently updated

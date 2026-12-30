@@ -100,10 +100,11 @@ function ClosedSprintsInner({
     <SelectedTicketContext.Provider value={ticket?.id ?? null}>
       <div className="flex items-start">
         <div
-          className={`@container min-w-0 flex-1 px-5 mt-3.5 text-sm ${ticket && full ? 'hidden' : ''}`}
+          className={`@container min-w-0 flex-1 px-5 mt-3.5 text-sm max-md:px-3 ${ticket && full ? 'hidden' : ''}`}
         >
           <div className="max-w-[55rem]">
-            <div className="flex items-center gap-2">
+            {/* スマホの画面名は、アプリのヘッダーに出す */}
+            <div className="flex items-center gap-2 max-md:hidden">
               <a
                 href={projectPath}
                 className="text-muted-foreground hover:text-foreground"
@@ -122,7 +123,7 @@ function ClosedSprintsInner({
                 <p className="mt-1 text-xs">{t('message.howToCloseSprint')}</p>
               </div>
             ) : (
-              <div className="mt-4 space-y-4">
+              <div className="mt-4 space-y-4 max-md:mt-0">
                 {sprints.map((sprint) => (
                   <ClosedSprintCard
                     key={sprint.id}
@@ -215,7 +216,7 @@ function StoryRow({
   return (
     <li
       aria-current={isSelected || undefined}
-      className={`flex min-h-9 items-center gap-2 border-background py-1 pr-2.5 pl-3${isSelected ? ' ring-2 ring-inset ring-primary' : ''}`}
+      className={`flex min-h-9 max-md:min-h-11 items-center gap-2 border-background py-1 pr-2.5 pl-3${isSelected ? ' ring-2 ring-inset ring-primary' : ''}`}
       style={{ backgroundColor: catColor ?? undefined }}
     >
       <button
@@ -227,7 +228,7 @@ function StoryRow({
       </button>
       {story.project_ticket_category && (
         <span
-          className="shrink-0 rounded-md px-1.5 py-px text-xs font-medium"
+          className="shrink-0 rounded-md px-1.5 py-px text-xs font-medium max-md:hidden"
           style={categoryBadgeStyle(catColor)}
         >
           {story.project_ticket_category.title}

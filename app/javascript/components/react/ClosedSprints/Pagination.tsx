@@ -7,7 +7,7 @@ const visiblePages = (page: number, last: number) =>
   );
 
 const box =
-  'inline-flex h-8 min-w-10 items-center justify-center rounded-md border px-2';
+  'inline-flex h-8 min-w-10 max-md:h-11 max-md:min-w-12 items-center justify-center rounded-md border px-2';
 
 export default function Pagination({
   page,
@@ -40,7 +40,7 @@ export default function Pagination({
   return (
     <nav
       aria-label={t('pagination.label')}
-      className="mt-4 flex flex-wrap items-center gap-1.5 pb-4"
+      className="mt-4 flex flex-wrap items-center gap-1.5 pb-4 max-md:justify-center"
     >
       {arrow(page - 1, t('pagination.previous'), '‹')}
       {visiblePages(page, last).map((n, i, list) => (
@@ -62,7 +62,7 @@ export default function Pagination({
         </span>
       ))}
       {arrow(page + 1, t('pagination.next'), '›')}
-      <span className="ml-2 text-xs text-muted-foreground">
+      <span className="ml-2 text-xs text-muted-foreground max-md:basis-full max-md:text-center">
         {t('pagination.closedSprints', { total, perPage })}
       </span>
     </nav>
