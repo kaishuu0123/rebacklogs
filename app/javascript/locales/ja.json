@@ -399,5 +399,10 @@
     "previous": "前のページ",
     "next": "次のページ",
     "closedSprints": "全 {{total}} 本・{{perPage}} 本ずつ・新しい順"
+  },
+  "velocity": {
+    "title": "ベロシティ（直近 {{count}} 本の平均）",
+    "unit": "ポイント / Sprint",
+    "lead": "閉じた Sprint の、完了したストーリーのポイントを足した値です。"
   }
 }

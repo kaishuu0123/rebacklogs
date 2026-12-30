@@ -37,6 +37,15 @@ class Api::Reader
     { sprints: sprints.map { |sprint| Api::Presenter.sprint(sprint) } }
   end
 
+  # 閉じた Sprint の完了ポイント。全部を新しい順に返し、平均は直近のぶん
+  def velocity(prefix)
+    session.require!('projects:read', 'tickets:read')
+    velocity = Sprint.velocity(session.project!(prefix).id)
+
+    { average: velocity[:average], average_of: [velocity[:sprints].size, Sprint::VELOCITY_SPRINTS].min,
+      sprints: velocity[:sprints].map { |sprint, points| Api::Presenter.sprint(sprint).merge(done_points: points) } }
+  end
+
   # ストーリーと進み具合
   def sprint(id)
     session.require!('projects:read', 'tickets:read')

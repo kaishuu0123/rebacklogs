@@ -77,6 +77,7 @@ Rails.application.routes.draw do
     namespace :v1, defaults: { format: :json } do
       resources :projects, only: [:index, :show], param: :prefix do
         resources :sprints, only: :index
+        get 'velocity', on: :member
       end
       resources :sprints, only: :show
       resources :tickets, only: [:index, :show, :create, :update], param: :number do

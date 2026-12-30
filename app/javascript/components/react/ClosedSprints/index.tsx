@@ -18,6 +18,7 @@ import TicketPanel from '../shared/TicketPanel';
 import type { Sprint, Story } from '../shared/types';
 import { type OpenTicket, useOpenTicket } from '../shared/useOpenTicket';
 import Pagination from './Pagination';
+import Velocity, { type VelocityData } from './Velocity';
 
 const queryClient = new QueryClient();
 
@@ -26,6 +27,7 @@ interface Result {
   total: number;
   page: number;
   per_page: number;
+  velocity: VelocityData;
 }
 
 interface Props {
@@ -124,6 +126,9 @@ function ClosedSprintsInner({
               </div>
             ) : (
               <div className="mt-4 space-y-4 max-md:mt-0">
+                {data && data.velocity.average !== null && (
+                  <Velocity {...data.velocity} />
+                )}
                 {sprints.map((sprint) => (
                   <ClosedSprintCard
                     key={sprint.id}

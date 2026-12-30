@@ -36,11 +36,11 @@ RSpec.describe 'MCP', type: :request do
     expect(body.dig('result', 'instructions')).to include('generation_number')
   end
 
-  it 'lists nine tools and marks the reading ones as read-only' do
+  it 'lists ten tools and marks the reading ones as read-only' do
     tools = rpc('tools/list').dig('result', 'tools')
 
     read, write = tools.partition { |tool| tool.dig('annotations', 'readOnlyHint') }
-    expect(read.pluck('name')).to contain_exactly('list_projects', 'get_project', 'search_tickets', 'get_ticket', 'get_sprint',
+    expect(read.pluck('name')).to contain_exactly('list_projects', 'get_project', 'search_tickets', 'get_ticket', 'get_sprint', 'get_velocity',
                                                   'get_ticket_history')
     expect(write.pluck('name')).to contain_exactly('create_ticket', 'update_ticket', 'add_comment')
     expect(tools.find { |tool| tool['name'] == 'update_ticket' }.dig('inputSchema', 'required')).to include('generation_number')
@@ -67,7 +67,7 @@ RSpec.describe 'MCP', type: :request do
   it 'takes the token from X-Rebacklogs-Token behind Basic auth' do
     body = rpc('tools/list', {}, 'Authorization' => 'Basic dXNlcjpwYXNz', 'X-Rebacklogs-Token' => token)
 
-    expect(body.dig('result', 'tools').size).to eq(9)
+    expect(body.dig('result', 'tools').size).to eq(10)
   end
 
   it 'refuses a page on another origin' do

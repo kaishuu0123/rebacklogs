@@ -23,6 +23,7 @@ class SprintsController < ApplicationController
     @sprints = scope.order(created_at: :desc, id: :desc)
                     .offset((@page - 1) * @per_page).limit(@per_page)
                     .includes(stories: [:project, :project_ticket_category])
+    @velocity = Sprint.velocity(params[:project_id])
   end
 
   def show
