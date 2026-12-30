@@ -113,3 +113,7 @@ gem 'kaminari', '~> 1.2'
 
 # /mcp (MCP サーバー)。公式の Ruby SDK
 gem 'mcp', '~> 1.15'
+
+# 添付ファイルの置き場所(S3 と GCS)。使うときに Active Storage が読み込む
+gem 'aws-sdk-s3', '~> 1.251', require: false
+gem 'google-cloud-storage', '~> 1.63', require: false

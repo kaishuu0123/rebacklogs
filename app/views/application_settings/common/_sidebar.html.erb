@@ -3,6 +3,7 @@
      ['users', t('.group_managements'), application_settings_group_managements_path, controller_name.in?(%w[group_managements groups])],
      ['user', t('.user_managements'), application_settings_user_managements_path, controller_name == 'user_managements'],
      ['log-in', t('.external_logins'), application_settings_external_logins_path, controller_name == 'external_logins'],
+     ['hard-drive', t('.storage'), application_settings_storage_path, controller_name == 'storages'],
      ['key-round', t('.access_tokens'), application_settings_access_tokens_path, controller_path == 'application_settings/access_tokens']
    ]
    @mobile_nav = { admin: items.map { |_icon, label, path, current| { label: label, path: path, current: current } } } %>

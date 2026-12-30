@@ -9,6 +9,7 @@ import {
   createIcons,
   Eye,
   EyeOff,
+  HardDrive,
   HelpCircle,
   KeyRound,
   LogIn,
@@ -50,6 +51,7 @@ const drawIcons = () =>
       Copy,
       Eye,
       EyeOff,
+      HardDrive,
       HelpCircle,
       KeyRound,
       LogIn,
@@ -114,16 +116,27 @@ async function testConnection(button: HTMLButtonElement) {
   const input = document.getElementById(
     button.dataset.testInput ?? '',
   ) as HTMLInputElement | null;
-  if (!status || !input) return;
+  // 置き場所の設定は、フォームの中身をまるごと送る
+  const form = document.getElementById(
+    button.dataset.testForm ?? '',
+  ) as HTMLFormElement | null;
+  if (!status || (!input && !form)) return;
 
-  await postFromSettings(button, status, { issuer: input.value });
+  if (form) {
+    const data = new FormData(form);
+    // フォームの PATCH は持ち込まない
+    data.delete('_method');
+    await postFromSettings(button, status, data);
+  } else {
+    await postFromSettings(button, status, { issuer: input?.value ?? '' });
+  }
 }
 
 // 設定の画面から問い合わせて、結果の文を status に出す
 async function postFromSettings(
   button: HTMLButtonElement,
   status: HTMLElement,
-  body: Record<string, string>,
+  body: Record<string, string> | FormData,
 ) {
   let result:
     | {
@@ -141,12 +154,14 @@ async function postFromSettings(
     const response = await fetch(url, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json',
+        ...(body instanceof FormData
+          ? {}
+          : { 'Content-Type': 'application/json' }),
         'X-CSRF-Token':
           document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')
             ?.content ?? '',
       },
-      body: JSON.stringify(body),
+      body: body instanceof FormData ? body : JSON.stringify(body),
     });
     result = await response.json();
     status.textContent = result?.message ?? '';

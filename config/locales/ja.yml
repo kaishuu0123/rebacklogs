@@ -194,13 +194,60 @@ ja:
       secret_missing: クライアントシークレットを入れてください。
       id_missing: クライアント ID を入れてください。
       site_url: このサイトの URL は、https://example.com の形で入れてください。
+  storage_services:
+    saved: "ファイルの保存先を保存しました"
+    test:
+      ok: "接続できました（書き込みと読み出しを確認）"
+      failed: "接続できませんでした: %{reason}"
+    errors:
+      bucket: "バケット名を入れてください"
+      secret: "シークレットアクセスキーを入れてください"
+      endpoint: "エンドポイントは http:// か https:// で始めてください"
+      credentials: "サービスアカウントの鍵（JSON）を入れてください"
+      size: "上限は 1 から %{max} の整数で入れてください"
   application_settings:
+    storages:
+      show:
+        title: "ファイルの保存先"
+        lead: "添付ファイルとアイコンの置き場所です。保存すると、すぐに切り替わります。サーバーの再起動は要りません。"
+        kinds:
+          disk:
+            name: "このサーバーのディスク"
+            description: "設定は要りません。サーバーを増やすときは使えません。"
+          s3:
+            name: "S3（互換ストレージを含む）"
+            description: "Amazon S3、MinIO、Cloudflare R2 など。"
+          gcs:
+            name: "Google Cloud Storage"
+            description: "サービスアカウントの鍵で接続します。"
+        bucket: "バケット名"
+        region: "リージョン"
+        access_key_id: "アクセスキー ID"
+        access_key_note: "空にすると、サーバーに割り当てた役割（IAM）を使います。"
+        secret_access_key: "シークレットアクセスキー"
+        secret_saved: "保存済み。変えるときだけ入力"
+        secret_note: "暗号化して保存します。画面には出しません。"
+        endpoint: "エンドポイント（任意）"
+        endpoint_note: "MinIO や R2 などの互換ストレージを使うときに入れます。"
+        project: "プロジェクト ID"
+        project_from_key: "空なら鍵から読みます"
+        credentials: "サービスアカウントの鍵（JSON）"
+        test: "接続を試す"
+        testing: "試しています…"
+        test_failed: "接続を試せませんでした"
+        max_size: "1 ファイルの上限"
+        max_size_note: "添付ファイルにかかります。前段にプロキシがあるときは、そちらの上限も確かめてください。"
+        old_files: "これまでのファイルは、前の場所から読みます。移し替えはしません。"
+        keep_old: "一度使った保存先は消せません。"
+        switch_failed: "保存先を切り替えられませんでした。前の保存先を使っています: %{reason}"
+        save: "保存"
     access_tokens:
       index:
         lead: "全員のトークンです。漏れたときや、使う人がいなくなったときに取り消せます。トークンそのものは保存していないので、表示できません。"
     title: アプリケーション設定
     common:
       sidebar:
+        storage: "ファイルの保存先"
         general_settings: 一般設定
         group_managements: グループ管理
         user_managements: ユーザー管理
