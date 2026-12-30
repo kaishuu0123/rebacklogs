@@ -279,6 +279,19 @@
     color: var(--muted-foreground);
   }
 
+  /* 絵のスマホは枠で囲まない。並ぶときは線で区切る */
+  .sp-flat {
+    padding: 0;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .sp-flat + .sp-flat {
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border);
+  }
+
   /* 画面の主なボタンは、下に固定する */
   .sp-bottom-bar {
     position: fixed;
@@ -307,5 +320,16 @@
   }
   body:has(.sp-bottom-bar) {
     padding-bottom: 4.5rem;
+  }
+}
+
+/* iOS は 16px より小さい入力欄にフォーカスすると画面を拡大する。iOS だけ大きくする */
+@supports (-webkit-touch-callout: none) {
+  @media (max-width: 767px) {
+    input,
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
   }
 }

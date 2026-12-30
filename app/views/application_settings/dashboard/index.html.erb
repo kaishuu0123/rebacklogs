@@ -5,7 +5,7 @@
     <h1 class="text-xl font-bold mb-4 max-md:sr-only"><%= t('.title') %></h1>
 
     <%= form_with url: application_settings_path, local: true, class: 'max-w-4xl space-y-4' do |f| %>
-      <section class="rounded-xl border bg-card shadow-sm p-5 space-y-3">
+      <section class="sp-flat rounded-xl border bg-card shadow-sm p-5 space-y-3">
         <h2 class="font-semibold"><%= t('.site') %></h2>
         <div class="space-y-1.5">
           <label for="settings_site_title" class="block text-sm font-medium"><%= t('.site_name') %></label>
@@ -14,7 +14,7 @@
         </div>
       </section>
 
-      <section class="rounded-xl border bg-card shadow-sm p-5">
+      <section class="sp-flat rounded-xl border bg-card shadow-sm p-5">
         <%# 選んだテーマは、中の hidden の入力でフォームと一緒に送る %>
         <%= turbo_mount "ThemePicker", props: {
           currentTheme: Setting.theme_name.to_s,

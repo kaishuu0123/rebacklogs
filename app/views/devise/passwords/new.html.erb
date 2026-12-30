@@ -1,11 +1,11 @@
-<div class="flex min-h-[calc(100vh-3.5rem)] items-center justify-center p-4">
+<div class="flex min-h-[calc(100vh-3.5rem)] items-center justify-center p-4 max-md:items-start max-md:pt-10">
   <div class="w-full max-w-sm space-y-4">
     <div class="space-y-2 text-center">
       <h1 class="text-xl font-semibold"><%= t('.forgot_your_password') %></h1>
       <p class="text-sm text-muted-foreground"><%= t('.forgot_your_password_message') %></p>
     </div>
 
-    <div class="rounded-xl border bg-card shadow-sm p-6 space-y-4">
+    <div class="sp-flat rounded-xl border bg-card shadow-sm p-6 space-y-4">
       <%= form_for(resource, as: resource_name, url: password_path(resource_name), html: { method: :post, class: 'space-y-4' }) do |f| %>
         <%= render 'shared/form_errors', record: resource %>
 

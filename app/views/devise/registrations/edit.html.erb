@@ -1,7 +1,7 @@
 <div class="mx-auto max-w-lg px-4 py-8 space-y-6">
   <h1 class="text-2xl font-bold"><%= t('.title', default: 'Account Settings') %></h1>
 
-  <div class="rounded-xl border bg-card shadow-sm p-8 space-y-4">
+  <div class="sp-flat rounded-xl border bg-card shadow-sm p-8 space-y-4">
     <%= form_for(resource, as: resource_name, url: registration_path(resource_name), html: { method: :put }) do |f| %>
       <% if resource.errors.any? %>
         <div class="rounded-md bg-destructive/10 px-4 py-3 text-sm text-destructive">
