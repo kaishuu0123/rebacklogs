@@ -4,8 +4,9 @@
      ['user', t('.user_managements'), application_settings_user_managements_path, controller_name == 'user_managements'],
      ['log-in', t('.external_logins'), application_settings_external_logins_path, controller_name == 'external_logins'],
      ['key-round', t('.access_tokens'), application_settings_access_tokens_path, controller_path == 'application_settings/access_tokens']
-   ] %>
-<nav class="w-56 shrink-0 border-r bg-sidebar p-4" aria-label="<%= t('application_settings.title') %>">
+   ]
+   @mobile_nav = { admin: items.map { |_icon, label, path, current| { label: label, path: path, current: current } } } %>
+<nav class="hidden md:block w-56 shrink-0 border-r bg-sidebar p-4" aria-label="<%= t('application_settings.title') %>">
   <p class="px-3 pb-2 text-xs text-muted-foreground"><%= t('application_settings.title') %></p>
   <ul class="space-y-1">
     <% items.each do |icon, label, path, current| %>

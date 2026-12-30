@@ -18,6 +18,8 @@
   signInPath: new_user_session_path,
   rootPath: root_path,
   siteName: app_name,
+  nav: @mobile_nav,
+  title: content_for(:mobile_title),
   demoMode: ENV['DEMO_MODE'] == 'true',
   hideSignIn: controller_name == 'sessions'
 } %>

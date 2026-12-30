@@ -24,19 +24,8 @@ import {
 import { THEME_PREVIEWS } from '~/lib/theme-previews';
 import { getDemoTheme, setDemoTheme } from '~/lib/theme-utils';
 import { cn } from '~/lib/utils';
+import MobileMenu, { type CurrentUser, type MobileNav } from './MobileMenu';
 import AppIcon from './shared/AppIcon';
-
-type CurrentUser = {
-  username: string;
-  email: string;
-  imageUrl: string;
-  isAdmin: boolean;
-  settingsPath: string;
-  profilePath: string;
-  accessTokensPath: string;
-  groupsPath: string;
-  signOutPath: string;
-};
 
 type Props = {
   currentUser?: CurrentUser;
@@ -45,6 +34,9 @@ type Props = {
   demoMode?: boolean;
   siteName: string;
   hideSignIn?: boolean;
+  nav?: MobileNav | null;
+  // 幅の狭い画面で、製品名の代わりに出す画面名
+  title?: string | null;
 };
 
 function DemoThemePicker() {
@@ -166,18 +158,39 @@ export default function Header({
   demoMode,
   hideSignIn,
   siteName,
+  nav,
+  title,
 }: Props) {
   const { t } = useTranslation();
   return (
     <header className="border-b">
       <nav className="flex items-center justify-between px-4 py-1">
-        <a
-          href={rootPath}
-          className="flex items-center gap-2 font-bold tracking-tight"
-        >
-          <AppIcon />
-          {siteName}
-        </a>
+        <div className="flex min-h-11 min-w-0 items-center gap-1 md:min-h-0">
+          {currentUser && (
+            <MobileMenu
+              currentUser={currentUser}
+              rootPath={rootPath}
+              nav={nav}
+              onSignOut={() => signOut(currentUser.signOutPath)}
+            />
+          )}
+          {title && (
+            <span className="truncate font-semibold md:hidden">{title}</span>
+          )}
+          <a
+            href={rootPath}
+            className={`flex items-center gap-2 font-bold tracking-tight ${title ? 'max-md:hidden' : ''}`}
+          >
+            <AppIcon />
+            {siteName}
+          </a>
+        </div>
+
+        {!currentUser && !hideSignIn && (
+          <Button variant="ghost" size="sm" className="md:hidden" asChild>
+            <a href={signInPath}>{t('action.signIn')}</a>
+          </Button>
+        )}
 
         <ul className="hidden md:flex items-center gap-1">
           {demoMode && (

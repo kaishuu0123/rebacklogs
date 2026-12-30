@@ -44,6 +44,8 @@ type Props = {
   project: Project;
   sprints: Sprint[];
   currentPath: string;
+  // 引き出しメニューの中で使う。畳めない
+  drawer?: boolean;
 };
 
 const STORAGE_KEY = 'sidebar-collapsed';
@@ -69,6 +71,7 @@ export default function ProjectSidebar({
   project,
   sprints,
   currentPath,
+  drawer = false,
 }: Props) {
   const { t } = useTranslation();
   const [collapsed, setCollapsed] = useState(readCollapsed);
@@ -89,7 +92,7 @@ export default function ProjectSidebar({
     : sprints.slice(0, VISIBLE_SPRINTS);
   const hiddenCount = sprints.length - visibleSprints.length;
 
-  if (collapsed) {
+  if (collapsed && !drawer) {
     return (
       <TooltipProvider delayDuration={300}>
         <div className="react-root flex flex-col w-14 shrink-0 border-r bg-muted/30 h-full">
@@ -237,7 +240,13 @@ export default function ProjectSidebar({
 
   return (
     <TooltipProvider delayDuration={300}>
-      <div className="react-root flex flex-col w-56 shrink-0 border-r bg-muted/30 h-full">
+      <div
+        className={`react-root flex flex-col ${
+          drawer
+            ? 'min-h-0 flex-1'
+            : 'h-full w-56 shrink-0 border-r bg-muted/30'
+        }`}
+      >
         {/* Header */}
         <div className="flex items-center gap-2 px-3 py-3">
           <a
@@ -254,20 +263,22 @@ export default function ProjectSidebar({
               {project.title}
             </span>
           </a>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <button
-                type="button"
-                onClick={() => toggle(true)}
-                className="shrink-0 flex h-6 w-6 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
-              >
-                <PanelLeftIcon size={16} />
-              </button>
-            </TooltipTrigger>
-            <TooltipContent side="right">
-              {t('action.closeSidebar')}
-            </TooltipContent>
-          </Tooltip>
+          {!drawer && (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  onClick={() => toggle(true)}
+                  className="shrink-0 flex h-6 w-6 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
+                >
+                  <PanelLeftIcon size={16} />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent side="right">
+                {t('action.closeSidebar')}
+              </TooltipContent>
+            </Tooltip>
+          )}
         </div>
 
         <Separator />
