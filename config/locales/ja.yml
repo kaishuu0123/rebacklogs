@@ -252,7 +252,7 @@ ja:
         group_managements: グループ管理
         user_managements: ユーザー管理
         external_logins: 外部ログイン
-        access_tokens: "アクセストークン"
+        access_tokens: "トークンの管理"
     dashboard:
       index:
         title: "一般設定"
