@@ -120,6 +120,8 @@ en:
       site_url: Enter the URL of this site like https://example.com.
   storage_services:
     saved: "File storage saved"
+    purged: "Deleted unused files: %{count}"
+    purge_failed: "Could not delete some files (%{count}). Check the server log."
     test:
       ok: "Connected (wrote and read a test file)"
       failed: "Could not connect: %{reason}"
@@ -163,6 +165,13 @@ en:
         max_size_note: "Applies to attachments. If there is a proxy in front, check its limit too."
         old_files: "Existing files are still read from where they are. They are not moved."
         keep_old: "Storage that has been used cannot be removed."
+        unused:
+          title: "Unused files"
+          lead: "Files that are not attached to any ticket and are not used as an icon. Only files uploaded more than 2 days ago are included."
+          none: "There are none."
+          summary: "Files: %{count} (%{size})"
+          delete: "Delete"
+          confirm: "Delete these files (%{count})? This cannot be undone."
         switch_failed: "Could not switch storage, still using the previous one: %{reason}"
         save: "Save"
     access_tokens:

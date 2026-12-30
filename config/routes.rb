@@ -128,6 +128,7 @@ Rails.application.routes.draw do
     get 'storage', to: 'storages#show'
     patch 'storage', to: 'storages#update'
     post 'storage/test', to: 'storages#test'
+    delete 'storage/unattached', to: 'storages#purge_unattached'
     resources :invitations, only: [:create, :destroy]
     resources :access_tokens, only: [:index, :destroy]
     patch 'external_logins/site_url', to: 'external_logins#site_url', as: 'site_url'
