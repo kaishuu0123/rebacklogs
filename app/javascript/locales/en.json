@@ -73,7 +73,9 @@
     "closedSprints": "Closed Sprints",
     "backlog": "Backlog",
     "description": "Description",
-    "ticketList": "Tickets"
+    "ticketList": "Tickets",
+    "storyDone": "Done",
+    "storyNotDone": "Not done"
   },
   "ticket": {
     "title": "Title",
@@ -214,7 +216,8 @@
     "failedToAddMember": "Failed to add the member.",
     "failedToRemoveMember": "Failed to remove the member.",
     "notFound": "Not found",
-    "failedToReorder": "Could not save the order."
+    "failedToReorder": "Could not save the order.",
+    "howToCloseSprint": "Close a sprint from its \"…\" menu and it will be listed here."
   },
   "sync": {
     "unavailable": "sync unavailable",
@@ -353,5 +356,11 @@
     "updated": "{{count}} tickets changed",
     "conflict": "Someone changed some of these tickets first, so nothing was changed ({{numbers}}). Check them and try again.",
     "updateFailed": "Could not change them."
+  },
+  "pagination": {
+    "label": "Pagination",
+    "previous": "Previous page",
+    "next": "Next page",
+    "closedSprints": "{{total}} sprints · {{perPage}} per page · newest first"
   }
 }

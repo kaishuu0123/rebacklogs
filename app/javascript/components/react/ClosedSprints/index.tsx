@@ -4,6 +4,7 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import api from '~/lib/api';
 import { type Access, AccessContext } from '../shared/access';
@@ -14,13 +15,23 @@ import {
   useIsSelectedTicket,
 } from '../shared/selectedTicket';
 import TicketPanel from '../shared/TicketPanel';
-import type { BacklogsData, Sprint, Story } from '../shared/types';
+import type { Sprint, Story } from '../shared/types';
 import { type OpenTicket, useOpenTicket } from '../shared/useOpenTicket';
+import Pagination from './Pagination';
 
 const queryClient = new QueryClient();
 
+interface Result {
+  sprints: Sprint[];
+  total: number;
+  page: number;
+  per_page: number;
+}
+
 interface Props {
   projectId: string;
+  projectTitle: string;
+  projectPath: string;
   initialTicket?: OpenTicket | null;
   initialFull?: boolean;
   listPath?: string | null;
@@ -39,6 +50,8 @@ export default function ClosedSprints(props: Props) {
 
 function ClosedSprintsInner({
   projectId,
+  projectTitle,
+  projectPath,
   initialTicket,
   initialFull,
   listPath,
@@ -55,11 +68,17 @@ function ClosedSprintsInner({
     draftRef,
   } = useOpenTicket(initialTicket, { initialFull, listPath });
 
-  const { data } = useQuery<BacklogsData>({
-    queryKey: ['closedSprints', projectId],
+  // ページ送りはリンクで画面ごと読み直すので、URL は最初に一度だけ読む
+  const [requestedPage] = useState(
+    () => new URLSearchParams(window.location.search).get('page') ?? '1',
+  );
+  const { data } = useQuery<Result>({
+    queryKey: ['closedSprints', projectId, requestedPage],
     queryFn: () =>
       api
-        .get<BacklogsData>(`/projects/${projectId}/api/closed_sprints`)
+        .get<Result>(`/projects/${projectId}/api/closed_sprints`, {
+          params: { page: requestedPage },
+        })
         .then((r) => r.data),
   });
 
@@ -83,22 +102,46 @@ function ClosedSprintsInner({
         <div
           className={`@container min-w-0 flex-1 px-5 mt-3.5 text-sm ${ticket && full ? 'hidden' : ''}`}
         >
-          {sprints.length === 0 ? (
-            <div className="mx-auto mt-8 flex max-w-md items-center justify-center rounded-xl border border-dashed bg-muted/20 p-8 text-muted-foreground">
-              {t('message.noClosedSprints')}
+          <div className="max-w-[55rem]">
+            <div className="flex items-center gap-2">
+              <a
+                href={projectPath}
+                className="text-muted-foreground hover:text-foreground"
+              >
+                {projectTitle}
+              </a>
+              <span className="text-muted-foreground/40">/</span>
+              <h1 className="text-base font-semibold">
+                {t('title.closedSprints')}
+              </h1>
             </div>
-          ) : (
-            <div className="grid grid-cols-1 items-start gap-4 @[35rem]:grid-cols-2">
-              {sprints.map((sprint) => (
-                <ClosedSprintCard
-                  key={sprint.id}
-                  sprint={sprint}
-                  projectId={projectId}
-                  onOpenStory={openStoryModal}
-                />
-              ))}
-            </div>
-          )}
+
+            {data && data.total === 0 ? (
+              <div className="mt-4 rounded-lg border border-dashed px-4 py-8 text-center text-muted-foreground">
+                <p>{t('message.noClosedSprints')}</p>
+                <p className="mt-1 text-xs">{t('message.howToCloseSprint')}</p>
+              </div>
+            ) : (
+              <div className="mt-4 space-y-4">
+                {sprints.map((sprint) => (
+                  <ClosedSprintCard
+                    key={sprint.id}
+                    sprint={sprint}
+                    projectId={projectId}
+                    onOpenStory={openStoryModal}
+                  />
+                ))}
+              </div>
+            )}
+
+            {data && data.total > data.per_page && (
+              <Pagination
+                page={data.page}
+                perPage={data.per_page}
+                total={data.total}
+              />
+            )}
+          </div>
         </div>
         {ticket && (
           <TicketPanel
@@ -165,6 +208,7 @@ function StoryRow({
   story: Story;
   onOpen: (id: number) => void;
 }) {
+  const { t } = useTranslation();
   const catColor = story.project_ticket_category?.color ?? null;
   const isSelected = useIsSelectedTicket(story.id);
 
@@ -191,6 +235,15 @@ function StoryRow({
       )}
       <span className="flex-1 truncate text-sm font-medium">
         {story.is_done ? <s>{story.title}</s> : story.title}
+      </span>
+      <span
+        className={`shrink-0 rounded-full border px-2 py-px text-xs text-muted-foreground ${
+          story.is_done
+            ? 'border-transparent bg-background/70'
+            : 'border-dashed border-muted-foreground/40'
+        }`}
+      >
+        {story.is_done ? t('title.storyDone') : t('title.storyNotDone')}
       </span>
       <span className="shrink-0 text-sm text-muted-foreground">
         {Number(story.point ?? 0).toFixed(1)} pt

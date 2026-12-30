@@ -1,4 +1,6 @@
 class SprintsController < ApplicationController
+  CLOSED_PER_PAGE = 10
+
   load_and_authorize_resource
 
   before_action :set_sprint, only: [
@@ -13,7 +15,14 @@ class SprintsController < ApplicationController
 
   def closed_sprints
     authorize! :read, Project.find(params[:project_id])
-    @sprints = Sprint.closed.order(:created_at).where(project: params[:project_id])
+    scope = Sprint.closed.where(project: params[:project_id])
+    @total = scope.count
+    @per_page = CLOSED_PER_PAGE
+    # 再開して最後のページが空になっても、ある分の最後を返す
+    @page = params[:page].to_i.clamp(1, [(@total.to_f / @per_page).ceil, 1].max)
+    @sprints = scope.order(created_at: :desc, id: :desc)
+                    .offset((@page - 1) * @per_page).limit(@per_page)
+                    .includes(stories: [:project, :project_ticket_category])
   end
 
   def show
