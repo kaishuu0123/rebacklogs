@@ -195,7 +195,7 @@ function ClosedSprintCard({
         }
       />
 
-      <ul className="divide-y">
+      <ul className="divide-y [&>li:last-child]:rounded-b-[3px]">
         {sprint.stories.map((story) => (
           <StoryRow key={story.id} story={story} onOpen={onOpenStory} />
         ))}

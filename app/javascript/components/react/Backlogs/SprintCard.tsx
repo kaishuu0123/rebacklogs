@@ -53,7 +53,7 @@ export default function SprintCard({
 
       <ul
         ref={setNodeRef}
-        className={`divide-y${filteredStories.length === 0 ? ' min-h-[48px]' : ''}`}
+        className={`divide-y [&>li:last-child]:rounded-b-[3px] [&>li:last-child]:border-b-0${filteredStories.length === 0 ? ' min-h-[48px]' : ''}`}
       >
         <SortableContext
           items={sprint.stories.map((s) => s.id)}
