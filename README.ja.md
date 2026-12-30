@@ -125,6 +125,7 @@ curl -H "Authorization: Bearer <トークン>" https://rebacklogs.example.com/ap
 | `GET /api/v1/projects/:prefix` | ステータス、カテゴリ、メンバー、進行中の Sprint | `projects:read` |
 | `GET /api/v1/projects/:prefix/sprints` | Sprint の一覧、新しい順（`?closed=false` で進行中、`?closed=true` で閉じたものだけ） | `projects:read` |
 | `GET /api/v1/sprints/:id` | Sprint のストーリーと進み具合 | `projects:read` `tickets:read` |
+| `GET /api/v1/projects/:prefix/velocity` | 閉じた Sprint の完了ポイントと、直近 5 本の平均 | `projects:read` `tickets:read` |
 | `GET /api/v1/tickets` | チケットを探す | `tickets:read` |
 | `GET /api/v1/tickets/:number` | 説明、コメント、タスク | `tickets:read` |
 | `GET /api/v1/tickets/:number/history` | 変更履歴 | `tickets:read` |
@@ -144,7 +145,7 @@ claude mcp add --transport http rebacklogs https://rebacklogs.example.com/mcp \
   --header "Authorization: Bearer <トークン>"
 ```
 
-読み取りのツールは `list_projects` `get_project` `search_tickets` `get_ticket` `get_sprint` `get_ticket_history`、書き込みのツールは `create_ticket` `update_ticket` `add_comment` です。消す、まとめて変える、Sprint を閉じる、ユーザーや設定を管理するツールはありません。
+読み取りのツールは `list_projects` `get_project` `search_tickets` `get_ticket` `get_sprint` `get_ticket_history` `get_velocity`、書き込みのツールは `create_ticket` `update_ticket` `add_comment` です。消す、まとめて変える、Sprint を閉じる、ユーザーや設定を管理するツールはありません。
 
 ### Basic 認証の裏で使う
 

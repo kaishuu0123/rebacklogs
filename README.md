@@ -130,6 +130,7 @@ curl -H "Authorization: Bearer <token>" https://rebacklogs.example.com/api/v1/pr
 | `GET /api/v1/projects/:prefix` | Statuses, categories, members, open sprints | `projects:read` |
 | `GET /api/v1/projects/:prefix/sprints` | Sprints, newest first (`?closed=false` for open ones, `?closed=true` for closed ones) | `projects:read` |
 | `GET /api/v1/sprints/:id` | Stories and progress of a sprint | `projects:read` `tickets:read` |
+| `GET /api/v1/projects/:prefix/velocity` | Finished points of each closed sprint, and the average of the last 5 | `projects:read` `tickets:read` |
 | `GET /api/v1/tickets` | Search tickets | `tickets:read` |
 | `GET /api/v1/tickets/:number` | Description, comments, tasks | `tickets:read` |
 | `GET /api/v1/tickets/:number/history` | Who changed what | `tickets:read` |
@@ -149,7 +150,7 @@ claude mcp add --transport http rebacklogs https://rebacklogs.example.com/mcp \
   --header "Authorization: Bearer <token>"
 ```
 
-Reading tools: `list_projects` `get_project` `search_tickets` `get_ticket` `get_sprint` `get_ticket_history`. Writing tools: `create_ticket` `update_ticket` `add_comment`. There are no tools to delete, to change tickets in bulk, to close sprints, or to manage users and settings.
+Reading tools: `list_projects` `get_project` `search_tickets` `get_ticket` `get_sprint` `get_ticket_history` `get_velocity`. Writing tools: `create_ticket` `update_ticket` `add_comment`. There are no tools to delete, to change tickets in bulk, to close sprints, or to manage users and settings.
 
 ### Behind Basic authentication
 

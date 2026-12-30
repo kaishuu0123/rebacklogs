@@ -401,5 +401,10 @@
     "previous": "Previous page",
     "next": "Next page",
     "closedSprints": "{{total}} sprints · {{perPage}} per page · newest first"
+  },
+  "velocity": {
+    "title": "Velocity (average of the last {{count}})",
+    "unit": "points / sprint",
+    "lead": "The points of the finished stories in closed sprints."
   }
 }

@@ -70,6 +70,12 @@ module Api::McpTools
     properties: { id: { type: 'integer', description: 'Sprint ID' } }, required: ['id']
   ) { |session, input| reader(session).sprint(input[:id]) }
 
+  GET_VELOCITY = define(
+    name: 'get_velocity', title: 'Read the velocity', annotations: READ,
+    description: "Read the points of finished stories in each closed sprint of a project, newest first, and the average of the last #{Sprint::VELOCITY_SPRINTS}.",
+    properties: { project: PREFIX }, required: ['project']
+  ) { |session, input| reader(session).velocity(input[:project]) }
+
   GET_TICKET_HISTORY = define(
     name: 'get_ticket_history', title: "Read a ticket's history", annotations: READ,
     description: 'Read who changed what in a ticket, and when.',
@@ -133,7 +139,7 @@ module Api::McpTools
   ) { |session, input| writer(session).create_comment(input[:number], input[:body]) }
 
   ALL = [
-    LIST_PROJECTS, GET_PROJECT, SEARCH_TICKETS, GET_TICKET, GET_SPRINT, GET_TICKET_HISTORY,
+    LIST_PROJECTS, GET_PROJECT, SEARCH_TICKETS, GET_TICKET, GET_SPRINT, GET_TICKET_HISTORY, GET_VELOCITY,
     CREATE_TICKET, UPDATE_TICKET, ADD_COMMENT
   ].freeze
 end
