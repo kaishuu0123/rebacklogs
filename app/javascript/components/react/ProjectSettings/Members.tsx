@@ -178,7 +178,7 @@ export default function Members({ projectId }: { projectId: string }) {
           </Popover>
           <select
             aria-label={t('members.role')}
-            className={selectClass}
+            className={`${selectClass} h-10`}
             value={role}
             onChange={(e) => setRole(e.target.value as Role)}
           >
