@@ -116,6 +116,18 @@ RSpec.describe 'Attachments', type: :request do
       expect(response.media_type).to eq('image/png')
     end
 
+    it 'fall back to the generated picture when the file is gone' do
+      user.image.blob.service.delete(user.image.blob.key)
+      project.image.blob.service.delete(project.image.blob.key)
+
+      get user.user_image_url
+      expect(response.media_type).to eq('image/png')
+      expect(response.headers['Cache-Control']).not_to include('max-age=31556952')
+
+      get project.project_image_url
+      expect(response.media_type).to eq('image/svg+xml')
+    end
+
     it 'hides the icon of a project from outsiders' do
       sign_in create(:user)
       get project.project_image_url

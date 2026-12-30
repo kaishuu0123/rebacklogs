@@ -25,6 +25,13 @@ class IconsController < ApplicationController
     expires_in 1.year
     send_data data, type: blob.content_type, disposition: 'inline'
   rescue ActiveStorage::FileNotFoundError
-    head :not_found
+    send_generated(record)
+  end
+
+  # ファイルが見つからないときは、生成した絵を返す。
+  # ファイルが戻ったら元の画像が出るように、キャッシュはさせない
+  def send_generated(record)
+    header, data = record.generated_image_url.split(',', 2)
+    send_data Base64.strict_decode64(data), type: header[/\Adata:([^;]+)/, 1], disposition: 'inline'
   end
 end
