@@ -5,6 +5,7 @@ import { Ban, Check, GripVertical, Pencil } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
+import { useIsTouch } from '~/hooks/useMediaQuery';
 import { useAccess } from '../shared/access';
 import { idealTextColor } from '../shared/colorUtils';
 import { showRejected } from '../shared/RejectedNotice';
@@ -34,6 +35,9 @@ export default function StoryListItem({
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const { canWrite } = useAccess();
+  // 指で触る端末では、押しただけでは編集に入らない
+  const touch = useIsTouch();
+  const canEditInline = canWrite && !touch;
   const [isEdit, setIsEdit] = useState(false);
   const [title, setTitle] = useState(story.title);
   const [point, setPoint] = useState(
@@ -135,7 +139,7 @@ export default function StoryListItem({
     <li
       ref={setNodeRef}
       style={{ ...style, ...bgStyle }}
-      className={`flex min-h-9 flex-col justify-center list-none border-b border-background py-1 pr-2.5 pl-1.5 text-sm${canWrite && !isEdit ? ' cursor-grab active:cursor-grabbing' : ''}${isSelected ? ' ring-2 ring-inset ring-primary' : ''}`}
+      className={`flex min-h-9 flex-col justify-center list-none border-b border-background py-1 pr-2.5 pl-1.5 text-sm${canWrite && !isEdit ? ' cursor-grab active:cursor-grabbing' : ''}${isSelected ? ' ring-2 ring-inset ring-primary' : ''} pointer-coarse:select-none pointer-coarse:[-webkit-touch-callout:none]`}
       aria-current={isSelected || undefined}
       {...(canWrite ? attributes : undefined)}
       {...(canWrite && !isEdit ? listeners : undefined)}
@@ -193,14 +197,17 @@ export default function StoryListItem({
       ) : (
         <div className="flex items-center gap-2" style={textStyle}>
           {canWrite && (
-            <span className="text-muted-foreground/70">
+            <span
+              data-drag-handle
+              className="flex shrink-0 items-center justify-center text-muted-foreground/70 pointer-coarse:-my-1 pointer-coarse:-ml-1.5 pointer-coarse:size-8 pointer-coarse:touch-none"
+            >
               <GripVertical size={12} />
             </span>
           )}
           <a
             href={`/${story.ticket_number_with_ticket_prefix}`}
             className="shrink-0 rounded-md border border-border bg-background px-1.5 py-px font-mono text-xs text-foreground"
-            onPointerDown={(e) => e.stopPropagation()}
+            data-no-drag
             onClick={(e) => {
               e.preventDefault();
               onOpenModal(story.id);
@@ -212,20 +219,20 @@ export default function StoryListItem({
             <button
               type="button"
               className="truncate font-medium cursor-pointer"
-              onPointerDown={(e) => e.stopPropagation()}
+              data-no-drag
               onClick={() => {
-                if (!canWrite) return onOpenModal(story.id);
+                if (!canEditInline) return onOpenModal(story.id);
                 startEdit();
                 setTimeout(() => titleRef.current?.focus(), 50);
               }}
             >
               {story.is_done ? <s>{story.title}</s> : story.title}
             </button>
-            {canWrite && (
+            {canEditInline && (
               <button
                 type="button"
                 className="shrink-0 cursor-pointer opacity-0 group-hover/title:opacity-60 hover:!opacity-100 transition-opacity"
-                onPointerDown={(e) => e.stopPropagation()}
+                data-no-drag
                 onClick={() => {
                   startEdit();
                   setTimeout(() => titleRef.current?.focus(), 50);
@@ -238,8 +245,8 @@ export default function StoryListItem({
           <button
             type="button"
             className="h-7 min-w-7 shrink-0 cursor-pointer rounded-md disabled:cursor-default"
-            disabled={!canWrite}
-            onPointerDown={(e) => e.stopPropagation()}
+            disabled={!canEditInline}
+            data-no-drag
             onClick={() => {
               startEdit();
               setTimeout(() => pointRef.current?.focus(), 50);

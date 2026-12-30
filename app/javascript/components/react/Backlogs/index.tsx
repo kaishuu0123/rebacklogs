@@ -1,11 +1,12 @@
 import {
+  type CollisionDetection,
   DndContext,
   type DragEndEvent,
   type DragOverEvent,
   DragOverlay,
-  PointerSensor,
-  useSensor,
-  useSensors,
+  MeasuringStrategy,
+  pointerWithin,
+  rectIntersection,
 } from '@dnd-kit/core';
 import { arrayMove } from '@dnd-kit/sortable';
 import {
@@ -18,9 +19,11 @@ import { Info } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
+import { useIsNarrow } from '~/hooks/useMediaQuery';
 import { useProjectChannel } from '~/hooks/useProjectChannel';
 import api from '~/lib/api';
 import { type Access, AccessContext } from '../shared/access';
+import { useDragSensors } from '../shared/dragSensors';
 import { showRejected } from '../shared/RejectedNotice';
 import SyncIndicator from '../shared/SyncIndicator';
 import { SelectedTicketContext } from '../shared/selectedTicket';
@@ -31,6 +34,8 @@ import type { BacklogsData, Story } from '../shared/types';
 import { type OpenTicket, useOpenTicket } from '../shared/useOpenTicket';
 import ViewerBanner from '../shared/ViewerBanner';
 import BacklogsCard from './BacklogsCard';
+import MoveTargets, { CHIP_PREFIX, sectionId } from './MoveTargets';
+import NewButtons from './NewButtons';
 import SprintCard from './SprintCard';
 
 const queryClient = new QueryClient();
@@ -57,6 +62,19 @@ export default function Backlogs(props: Props) {
 
 type Layout = 'DEFAULT' | 'HORIZONTAL';
 type LocalStory = Story & { localSprintId: number | null };
+
+// 上の帯に指があれば帯を優先する。帯は小さく、重なりの大きさでは行に負ける
+const collisionDetection: CollisionDetection = (args) => {
+  const isChip = (id: unknown) => String(id).startsWith(CHIP_PREFIX);
+  const chips = pointerWithin(args).filter(({ id }) => isChip(id));
+  if (chips.length > 0) return chips;
+  return rectIntersection({
+    ...args,
+    droppableContainers: args.droppableContainers.filter(
+      ({ id }) => !isChip(id),
+    ),
+  });
+};
 
 function BacklogsInner({
   projectId,
@@ -87,10 +105,18 @@ function BacklogsInner({
   const [localStories, setLocalStories] = useState<LocalStory[]>([]);
   const isMutating = useRef(false);
   const [resync, setResync] = useState(0);
+  // 別の枠へ移した直後。枠の高さが変わって、元の枠に指が乗ったことになり、
+  // 行ったり来たりが止まらなくなるのを防ぐ
+  const justMoved = useRef(false);
+  const holdAfterMove = () => {
+    justMoved.current = true;
+    requestAnimationFrame(() => {
+      justMoved.current = false;
+    });
+  };
 
-  const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
-  );
+  const sensors = useDragSensors();
+  const narrow = useIsNarrow();
 
   const { data } = useQuery<BacklogsData>({
     queryKey: ['sprints', projectId],
@@ -135,13 +161,19 @@ function BacklogsInner({
     });
   };
 
+  const sectionOf = (sprintId: number | null) => ({
+    id: sectionId(sprintId),
+    // 上に固定した帯の下に出るようにする
+    className: 'scroll-mt-28',
+  });
+
   const openNewStory = (_sprintId: number | null = null) => {
     setNewStoryOpen(true);
   };
 
   const handleDragOver = (event: DragOverEvent) => {
     const { active, over } = event;
-    if (!over) return;
+    if (!over || justMoved.current) return;
 
     const activeStoryId = Number(active.id);
     const overId = String(over.id);
@@ -156,6 +188,7 @@ function BacklogsInner({
         sprintIdStr === 'null' ? null : Number(sprintIdStr);
 
       if (localStories[activeIdx].localSprintId === targetSprintId) return;
+      holdAfterMove();
 
       setLocalStories((prev) => {
         const next = [...prev];
@@ -169,6 +202,9 @@ function BacklogsInner({
       if (overIdx === -1 || activeIdx === overIdx) return;
 
       const targetSprintId = localStories[overIdx].localSprintId;
+      if (localStories[activeIdx].localSprintId !== targetSprintId) {
+        holdAfterMove();
+      }
 
       setLocalStories((prev) => {
         const next = prev.map((s, i) =>
@@ -179,8 +215,39 @@ function BacklogsInner({
     }
   };
 
+  // 指を離した場所から、入れる枠と位置を決める
+  const dropPlace = (story: LocalStory, overId: string) => {
+    const inSection = (sprintId: number | null) =>
+      localStories.filter((s) => s.localSprintId === sprintId);
+    const endOf = (sprintId: number | null) => ({
+      sprintId,
+      index: inSection(sprintId).filter((s) => s.id !== story.id).length,
+    });
+    const toSprintId = (value: string) =>
+      value === 'null' ? null : Number(value);
+
+    // 上の帯に落としたら、その先の一番後ろに入れる
+    if (overId.startsWith(CHIP_PREFIX)) {
+      return endOf(toSprintId(overId.slice(CHIP_PREFIX.length)));
+    }
+    // 移した直後は途中の移動を受け付けないので、枠がずれていたら合わせる
+    const overStory = localStories.find((s) => s.id === Number(overId));
+    if (overStory && overStory.localSprintId !== story.localSprintId) {
+      const sprintId = overStory.localSprintId;
+      return { sprintId, index: inSection(sprintId).indexOf(overStory) };
+    }
+    if (overId.startsWith('sprint-')) {
+      const sprintId = toSprintId(overId.slice('sprint-'.length));
+      if (sprintId !== story.localSprintId) return endOf(sprintId);
+    }
+    return {
+      sprintId: story.localSprintId,
+      index: inSection(story.localSprintId).indexOf(story),
+    };
+  };
+
   const handleDragEnd = async (event: DragEndEvent) => {
-    const { active } = event;
+    const { active, over } = event;
     const storyId = Number(active.id);
     isMutating.current = true;
     setActiveId(null);
@@ -192,11 +259,10 @@ function BacklogsInner({
       return;
     }
 
-    const targetSprintId = story.localSprintId;
-    const storiesInTarget = localStories.filter(
-      (s) => s.localSprintId === targetSprintId,
+    const { sprintId: targetSprintId, index: newIndex } = dropPlace(
+      story,
+      String(over?.id ?? ''),
     );
-    const newIndex = storiesInTarget.findIndex((s) => s.id === storyId);
 
     // 元の場所に戻しただけなら、何も送らない
     const original = targetSprintId
@@ -258,66 +324,72 @@ function BacklogsInner({
         <div
           className={`min-w-0 flex-1 text-sm ${ticket && full ? 'hidden' : ''}`}
         >
-          {/* Top bar */}
-          <div className="sticky top-0 z-10 flex flex-wrap items-center gap-2 bg-background px-5 py-3.5">
-            <div className="flex min-w-0 items-center gap-1.5 text-sm">
-              <span className="shrink-0 text-muted-foreground">
-                {projectTitle}
-              </span>
-              <span className="text-muted-foreground/40">/</span>
-              <h1 className="truncate text-[15px] font-semibold">
-                {t('title.masterBacklogs')}
-              </h1>
-              {isPublic && (
-                <span className="ml-1 shrink-0 rounded-full bg-blue-100 px-1.5 py-0.5 text-xs text-blue-800">
-                  {t('title.is_public')}
+          <DndContext
+            sensors={sensors}
+            collisionDetection={collisionDetection}
+            measuring={{ droppable: { strategy: MeasuringStrategy.Always } }}
+            onDragStart={(e) => {
+              setActiveId(Number(e.active.id));
+              setDragWidth(e.active.rect.current.initial?.width ?? null);
+            }}
+            onDragOver={handleDragOver}
+            onDragEnd={handleDragEnd}
+          >
+            <div className="sticky top-0 z-10 flex flex-wrap items-center gap-2 bg-background px-3 py-2 md:px-5 md:py-3.5">
+              <div className="flex min-w-0 items-center gap-1.5 text-sm">
+                <span className="shrink-0 text-muted-foreground max-md:hidden">
+                  {projectTitle}
                 </span>
+                <span className="text-muted-foreground/40 max-md:hidden">
+                  /
+                </span>
+                <h1 className="truncate text-[15px] font-semibold">
+                  {t('title.masterBacklogs')}
+                </h1>
+                {isPublic && (
+                  <span className="ml-1 shrink-0 rounded-full bg-blue-100 px-1.5 py-0.5 text-xs text-blue-800">
+                    {t('title.is_public')}
+                  </span>
+                )}
+              </div>
+              <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
+                <SyncIndicator
+                  lastReceivedAt={lastReceivedAt}
+                  connectionStatus={connectionStatus}
+                />
+                <input
+                  type="text"
+                  value={searchKeyword}
+                  onChange={(e) => setSearchKeyword(e.target.value)}
+                  placeholder={t('title.search')}
+                  className="h-8 w-[130px] md:w-[170px] rounded-lg border border-border bg-background px-2.5 placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                />
+                <div className="flex h-8 overflow-hidden rounded-lg border border-input max-md:hidden">
+                  {(['DEFAULT', 'HORIZONTAL'] as Layout[]).map((l) => (
+                    <button
+                      key={l}
+                      type="button"
+                      onClick={() => setLayout(l)}
+                      className={`cursor-pointer px-2.5 text-[13px] ${
+                        layout === l
+                          ? 'bg-primary text-primary-foreground'
+                          : 'bg-background text-foreground hover:bg-accent'
+                      }`}
+                    >
+                      {l === 'DEFAULT'
+                        ? t('title.default')
+                        : t('title.horizontal')}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              {narrow && (
+                <MoveTargets sprints={sprints} dragging={activeId !== null} />
               )}
             </div>
-            <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
-              <SyncIndicator
-                lastReceivedAt={lastReceivedAt}
-                connectionStatus={connectionStatus}
-              />
-              <input
-                type="text"
-                value={searchKeyword}
-                onChange={(e) => setSearchKeyword(e.target.value)}
-                placeholder={t('title.search')}
-                className="h-8 w-[170px] rounded-lg border border-border bg-background px-2.5 placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-              />
-              <div className="flex h-8 overflow-hidden rounded-lg border border-input">
-                {(['DEFAULT', 'HORIZONTAL'] as Layout[]).map((l) => (
-                  <button
-                    key={l}
-                    type="button"
-                    onClick={() => setLayout(l)}
-                    className={`cursor-pointer px-2.5 text-[13px] ${
-                      layout === l
-                        ? 'bg-primary text-primary-foreground'
-                        : 'bg-background text-foreground hover:bg-accent'
-                    }`}
-                  >
-                    {l === 'DEFAULT'
-                      ? t('title.default')
-                      : t('title.horizontal')}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-          <ViewerBanner />
-          <div className="space-y-4 px-4">
-            <DndContext
-              sensors={sensors}
-              onDragStart={(e) => {
-                setActiveId(Number(e.active.id));
-                setDragWidth(e.active.rect.current.initial?.width ?? null);
-              }}
-              onDragOver={handleDragOver}
-              onDragEnd={handleDragEnd}
-            >
-              {layout === 'HORIZONTAL' ? (
+            <ViewerBanner />
+            <div className="space-y-4 px-3 md:px-4">
+              {layout === 'HORIZONTAL' && !narrow ? (
                 <div className="flex gap-6 overflow-x-auto pb-4">
                   <div className="min-w-[380px]">
                     <BacklogsCard
@@ -355,17 +427,18 @@ function BacklogsInner({
                     <div className="space-y-3">
                       {sprints.length > 0 ? (
                         sprints.map((sprint) => (
-                          <SprintCard
-                            key={sprint.id}
-                            sprint={{
-                              ...sprint,
-                              stories: localSprintsStories(sprint.id),
-                            }}
-                            projectId={projectId}
-                            searchKeyword={searchKeyword}
-                            onOpenStoryModal={openStoryModal}
-                            activeId={activeId}
-                          />
+                          <div key={sprint.id} {...sectionOf(sprint.id)}>
+                            <SprintCard
+                              sprint={{
+                                ...sprint,
+                                stories: localSprintsStories(sprint.id),
+                              }}
+                              projectId={projectId}
+                              searchKeyword={searchKeyword}
+                              onOpenStoryModal={openStoryModal}
+                              activeId={activeId}
+                            />
+                          </div>
                         ))
                       ) : (
                         <div className="inline-flex items-center gap-1 rounded-md border border-dashed bg-muted/20 p-6 text-xs text-muted-foreground">
@@ -373,7 +446,7 @@ function BacklogsInner({
                         </div>
                       )}
                     </div>
-                    <div>
+                    <div {...sectionOf(null)}>
                       <BacklogsCard
                         stories={localBacklogStories}
                         projectId={projectId}
@@ -402,18 +475,24 @@ function BacklogsInner({
                   </div>
                 )}
               </DragOverlay>
-            </DndContext>
 
-            <TicketModal
-              open={newStoryOpen}
-              onClose={() => setNewStoryOpen(false)}
+              <TicketModal
+                open={newStoryOpen}
+                onClose={() => setNewStoryOpen(false)}
+                projectId={projectId}
+                ticketType="stories"
+                onSuccess={() =>
+                  qc.invalidateQueries({ queryKey: ['sprints', projectId] })
+                }
+              />
+            </div>
+          </DndContext>
+          {narrow && (
+            <NewButtons
               projectId={projectId}
-              ticketType="stories"
-              onSuccess={() =>
-                qc.invalidateQueries({ queryKey: ['sprints', projectId] })
-              }
+              onNewStory={() => openNewStory(null)}
             />
-          </div>
+          )}
         </div>
         {ticket && (
           <TicketPanel
