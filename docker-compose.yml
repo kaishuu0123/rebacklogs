@@ -9,8 +9,9 @@ services:
       - DB_NAME=rebacklogs
       - DB_PASS=postgres
       - DB_PORT=5432
-      # Required. Put it in a .env file next to this one (see README), and never change it
-      - "SECRET_KEY_BASE=${SECRET_KEY_BASE:?Set SECRET_KEY_BASE in .env, for example with openssl rand -hex 64}"
+      # Required. Put it in a .env file next to this one, or set it in docker-compose.override.yml
+      # (see README), and never change it
+      - SECRET_KEY_BASE
       # - GOOGLE_OAUTH_KEY=google_oauth_key
       # - GOOGLE_OAUTH_SECRET=google_oauth_secret
       # - GITHUB_OAUTH_KEY=github_oauth_key

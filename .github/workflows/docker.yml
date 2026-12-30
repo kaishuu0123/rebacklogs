@@ -1,16 +1,21 @@
-name: Build and Publish Docker
+name: Docker
 
 # CPU ごとに、その CPU のランナーでビルドする(エミュレーションは遅く、落ちることもある)。
-# 公開するのはタグを打ったときだけ。PR と手動の実行は、ビルドできることの確認だけをする
+# 公開するのはタグに対して実行したときだけ(push と、tag-release.yml からの起動)。ほかはビルドの確認だけをする
 on:
   push:
     tags:
       - 'v*'
   pull_request:
+    # リリースの PR はバージョンを上げるので、package.json でここに当たる
     paths:
       - Dockerfile
       - .dockerignore
-      - .github/workflows/build-and-push-to-ghcr.yml
+      - Gemfile
+      - Gemfile.lock
+      - package.json
+      - yarn.lock
+      - .github/workflows/docker.yml
   workflow_dispatch:
 
 permissions:
@@ -39,7 +44,7 @@ jobs:
         uses: docker/setup-buildx-action@v4
 
       - name: Build without publishing
-        if: github.event_name != 'push'
+        if: github.ref_type != 'tag'
         uses: docker/build-push-action@v7
         with:
           context: .
@@ -47,7 +52,7 @@ jobs:
           outputs: type=cacheonly
 
       - name: Login to GitHub Container Registry
-        if: github.event_name == 'push'
+        if: github.ref_type == 'tag'
         uses: docker/login-action@v4
         with:
           registry: ghcr.io
@@ -55,7 +60,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Login to Docker Hub
-        if: github.event_name == 'push'
+        if: github.ref_type == 'tag'
         uses: docker/login-action@v4
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
@@ -64,7 +69,7 @@ jobs:
       # タグは付けずに中身だけを送る。タグは、両方そろってから次のジョブで付ける
       - name: Build and push by digest
         id: push
-        if: github.event_name == 'push'
+        if: github.ref_type == 'tag'
         uses: docker/build-push-action@v7
         with:
           context: .
@@ -72,7 +77,7 @@ jobs:
           outputs: type=image,"name=${{ env.GHCR_IMAGE }},${{ secrets.DOCKERHUB_USERNAME }}/rebacklogs",push-by-digest=true,name-canonical=true,push=true
 
       - name: Save the digest
-        if: github.event_name == 'push'
+        if: github.ref_type == 'tag'
         env:
           DIGEST: ${{ steps.push.outputs.digest }}
         run: |
@@ -80,7 +85,7 @@ jobs:
           touch "digests/${DIGEST#sha256:}"
 
       - name: Upload the digest
-        if: github.event_name == 'push'
+        if: github.ref_type == 'tag'
         uses: actions/upload-artifact@v7
         with:
           name: digest-${{ matrix.arch }}
@@ -89,8 +94,8 @@ jobs:
           retention-days: 1
 
   publish:
-    name: Publish tags
-    if: github.event_name == 'push'
+    name: Publish (tag only)
+    if: github.ref_type == 'tag'
     needs: build
     runs-on: ubuntu-latest
     steps:

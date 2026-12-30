@@ -9,7 +9,7 @@ class CreateCustomFields < ActiveRecord::Migration[8.0]
       t.timestamps
     end
 
-    # 値は { フィールドの id => 文字列 }。チケットの列にしておくと、履歴と版の番号がそのまま効く
+    # 値は { フィールドの id => 文字列 }。チケットの列にしておくと、履歴とバージョン番号がそのまま効く
     add_column :tickets, :custom_values, :jsonb, null: false, default: {}
   end
 end

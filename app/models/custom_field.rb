@@ -56,7 +56,7 @@ class CustomField < ApplicationRecord
     Ticket.unscoped.where(project_id: project_id).where('jsonb_exists(tickets.custom_values, ?)', id.to_s)
   end
 
-  # 値ごと消す。版と履歴は進めない(項目そのものがなくなるため)
+  # 値ごと消す。バージョンと履歴は進めない(項目そのものがなくなるため)
   def destroy_with_values!
     transaction do
       tickets.update_all(['custom_values = custom_values - ?', id.to_s])

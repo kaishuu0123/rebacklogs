@@ -37,13 +37,13 @@ class TicketsController < ApplicationController
     end
   end
 
-  # generation_number を送ると、その版のあとにだれかが変えていた場合は保存せず 409 を返す
+  # generation_number を送ると、そのバージョンのあとにだれかが変えていた場合は保存せず 409 を返す
   def update
     authorize! :manage, @ticket
 
     saved = false
     conflict = nil
-    # 版を比べてから保存するまで、ほかの保存が割り込まないように行をロックする
+    # バージョンを比べてから保存するまで、ほかの保存が割り込まないように行をロックする
     Ticket.transaction do
       @ticket.lock!
       if outdated?
@@ -101,7 +101,7 @@ class TicketsController < ApplicationController
     params[:generation_number].present? && params[:generation_number].to_i != @ticket.generation_number
   end
 
-  # changes は、送られてきた版のあとに変わった項目。履歴から引けなければ null
+  # changes は、送られてきたバージョンのあとに変わった項目。履歴から引けなければ null
   def conflict_payload
     changes = @ticket.changes_since_generation(params[:generation_number].to_i)
     last_version = @ticket.versions.where(event: 'update').reorder(id: :desc).first

@@ -80,7 +80,7 @@ echo "SECRET_KEY_BASE=$(openssl rand -hex 64)" >> .env
 docker compose up -d
 ```
 
-`SECRET_KEY_BASE` は、ログインの署名と、アプリケーション設定に入力した秘密の値の暗号化に使います。`.env` はバックアップと一緒に保管し、値は変えないでください。`docker-compose.yml` に直接書いてもかまいません（`SECRET_KEY_BASE` の行を `- SECRET_KEY_BASE=値` に置き換えます）。その場合は、ファイルを公開しないように注意してください。
+`SECRET_KEY_BASE` は、ログインの署名と、アプリケーション設定に入力した秘密の値の暗号化に使います。`.env` はバックアップと一緒に保管し、値は変えないでください。`docker-compose.override.yml`（`services.app.environment` に `- SECRET_KEY_BASE=値`）や、`docker-compose.yml` に直接書いてもかまいません。その場合は、ファイルを公開しないように注意してください。
 
 起動後、ブラウザで http://localhost:3000 を開いてください。
 

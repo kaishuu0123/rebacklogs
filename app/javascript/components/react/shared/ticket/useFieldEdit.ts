@@ -5,7 +5,7 @@ import { type Conflict, latestGeneration } from '../ticketUpdate';
 interface Edit {
   value: string;
   start: string;
-  // 編集を始めたとき(ぶつかったあとは、相手の版)の番号と内容
+  // 編集を始めたとき(ぶつかったあとは、相手のバージョン)の番号と内容
   generation: number;
   base: Record<string, string>;
   // 保存でぶつかったときの、相手の内容
@@ -47,7 +47,7 @@ export function useFieldEdit(
           ? { ...e, generation: to, base }
           : e,
       ),
-    // 相手の版を覚えて、次の保存はその版に対して行う
+    // 相手のバージョンを覚えて、次の保存はそのバージョンに対して行う
     collide: (conflict: Conflict, theirs: string) =>
       setEdit(
         (e) =>

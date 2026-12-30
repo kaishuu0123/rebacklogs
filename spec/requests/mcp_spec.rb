@@ -46,7 +46,7 @@ RSpec.describe 'MCP', type: :request do
     expect(tools.find { |tool| tool['name'] == 'update_ticket' }.dig('inputSchema', 'required')).to include('generation_number')
   end
 
-  # Claude Code が使う、初期化をしない版
+  # Claude Code が使う、初期化をしないバージョン
   it 'calls a tool with the stateless protocol (2026-07-28)' do
     meta = { 'io.modelcontextprotocol/protocolVersion' => '2026-07-28',
              'io.modelcontextprotocol/clientInfo' => { name: 'spec', version: '1' },
