@@ -22,6 +22,7 @@ import { type Access, AccessContext, useAccess } from '../shared/access';
 import { categoryBadgeStyle } from '../shared/colorUtils';
 import SyncIndicator from '../shared/SyncIndicator';
 import TicketPanel from '../shared/TicketPanel';
+import { badgeHover } from '../shared/ticketBadge';
 import { type OpenTicket, useOpenTicket } from '../shared/useOpenTicket';
 import ViewerBanner from '../shared/ViewerBanner';
 import BulkBar from './BulkBar';
@@ -707,7 +708,7 @@ function TicketRow({
         <button
           type="button"
           onClick={onOpen}
-          className="cursor-pointer rounded-md border bg-background px-1.5 py-px font-mono text-xs text-muted-foreground hover:text-foreground"
+          className={`cursor-pointer rounded-md border bg-background px-1.5 py-px font-mono text-xs text-muted-foreground ${badgeHover}`}
         >
           {row.number}
         </button>

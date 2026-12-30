@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { useIsNarrow, useIsTouch } from '~/hooks/useMediaQuery';
 import { useAccess } from '../shared/access';
 import { useIsSelectedTicket } from '../shared/selectedTicket';
+import { badgeHover } from '../shared/ticketBadge';
 import type { Task, User } from '../shared/types';
 
 interface Props {
@@ -86,7 +87,7 @@ export default function TaskCard({
               onOpenModal(task.story_id, task.id);
             }}
             data-no-drag
-            className={`cursor-pointer ${numberClass}`}
+            className={`cursor-pointer ${numberClass} ${badgeHover}`}
           >
             {task.ticket_number_with_ticket_prefix}
           </button>
@@ -101,7 +102,7 @@ export default function TaskCard({
             onOpenModalAsEdit(task.story_id, task.id);
           }}
           data-no-drag
-          className="absolute top-2 right-2 cursor-pointer pointer-coarse:hidden opacity-0 transition-opacity group-hover/card:opacity-40 hover:!opacity-100 focus-visible:opacity-100"
+          className="absolute top-3 right-3 cursor-pointer pointer-coarse:hidden opacity-0 transition-opacity group-hover/card:opacity-40 hover:!opacity-100 focus-visible:opacity-100"
         >
           <Pencil size={14} />
         </button>
@@ -123,7 +124,7 @@ export function TaskCardBody({
 }) {
   const { t } = useTranslation();
   return (
-    <div className="flex flex-col items-start gap-1 px-2.5 py-2 text-[13px] max-md:text-sm">
+    <div className="flex flex-col items-start gap-2 p-3 text-[13px] max-md:text-sm">
       {number}
       <div className="leading-snug break-words">
         {task.is_done ? <s>{task.title}</s> : task.title}

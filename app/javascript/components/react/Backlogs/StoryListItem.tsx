@@ -11,6 +11,7 @@ import { idealTextColor } from '../shared/colorUtils';
 import { ignoreComposingEnter } from '../shared/ime';
 import { showRejected } from '../shared/RejectedNotice';
 import { useIsSelectedTicket } from '../shared/selectedTicket';
+import { badgeHover } from '../shared/ticketBadge';
 import { ConflictError, patchTicket } from '../shared/ticketUpdate';
 import type { Story } from '../shared/types';
 import CategorySelect, { useCategories } from './CategorySelect';
@@ -224,7 +225,7 @@ export default function StoryListItem({
           )}
           <a
             href={`/tickets/${story.ticket_number_with_ticket_prefix}`}
-            className="shrink-0 rounded-md border border-border bg-background px-1.5 py-px font-mono text-xs text-foreground"
+            className={`shrink-0 rounded-md border border-border bg-background px-1.5 py-px font-mono text-xs text-foreground ${badgeHover}`}
             data-no-drag
             onClick={(e) => {
               e.preventDefault();
