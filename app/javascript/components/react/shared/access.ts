@@ -5,6 +5,8 @@ export interface Access {
   canWrite: boolean;
   canAdmin: boolean;
   userId: number;
+  // アーカイブ済み。書けない理由は画面の上の帯で出す
+  archived?: boolean;
 }
 
 export const NO_ACCESS: Access = {

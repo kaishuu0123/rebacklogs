@@ -13,6 +13,9 @@ class Ability
     if user.has_role?(:system_admin)
       can :manage, :all
     end
+
+    # あとに書いた決まりが勝つので、最後に置く。システム管理者にも効かせる
+    archived_abilities(user) if user.has_any_role?(:system_member, :system_admin)
   end
 
   private
@@ -62,6 +65,33 @@ class Ability
     can :manage, Project, id: ids
     can :manage, [ProjectTicketCategory, ProjectTicketStatus], project_id: ids
     can :destroy, Comment, ticket: { project_id: ids }
+  end
+
+  # アーカイブしたプロジェクトは、読むだけ。
+  # プロジェクト管理者に残すのは、戻すことと消すこと、メンバーの出し入れ
+  def archived_abilities(user)
+    ids = Project.archived.pluck(:id)
+    return if ids.empty?
+
+    links = GroupProject.joins(group: :group_users).where(group_users: { user_id: user.id }, project_id: ids)
+    if user.has_role?(:system_admin)
+      readable = administrable = ids
+    else
+      readable = links.distinct.pluck(:project_id) | Project.archived.where(is_public: true).pluck(:id)
+      administrable = links.project_admin.distinct.pluck(:project_id)
+    end
+
+    cannot :manage, Project, id: ids
+    cannot :manage, [Sprint, Story, Task, Ticket, ProjectTicketCategory, ProjectTicketStatus], project_id: ids
+    cannot :manage, Comment, ticket: { project_id: ids }
+
+    can [:read, :closed_sprints, :project_tags], Project, id: readable
+    can :users, Project, id: links.distinct.pluck(:project_id)
+    can [:read, :closed_sprints, :kanban, :kanban_api], Sprint, project_id: readable
+    can :read, [Story, Task, Ticket, ProjectTicketCategory, ProjectTicketStatus], project_id: readable
+    can :read, Comment, ticket: { project_id: readable }
+
+    can [:users, :settings, :groups, :add_group, :update_group, :delete_group, :unarchive, :destroy], Project, id: administrable
   end
 
   def group_abilities(user)

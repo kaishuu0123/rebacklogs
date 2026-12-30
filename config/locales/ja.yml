@@ -38,6 +38,8 @@ ja:
     remove: 削除
     settings: 管理
   message:
+    project_archived: "プロジェクトをアーカイブしました。"
+    project_unarchived: "プロジェクトを元に戻しました。"
     access_token_revoked: "「%{name}」を取り消しました。"
     invitation_revoked: "招待リンクを取り消しました。"
     invitation_required: "登録には招待リンクが必要です。管理者に確認してください。"
@@ -57,6 +59,9 @@ ja:
     cannot_delete_user_with_comments: コメントがあるので削除できません。
     ticket_not_found: チケット %{ticket_number} が見つかりませんでした
   commons:
+    archive_banner:
+      message: "このプロジェクトはアーカイブ済みです。読むことだけできます。"
+      restore: "元に戻す"
     sidebar:
       opening_sprints: オープン中の Sprint
       settings: プロジェクト設定
@@ -80,6 +85,8 @@ ja:
       project_does_not_exists: プロジェクトが作成されていません。「プロジェクトを作成」ボタンからプロジェクトを作成してみましょう。
       project_does_not_exists_when_keywords: プロジェクトが見つかりませんでした。
       is_public: 公開
+      archived: アーカイブ済み
+      include_archived: アーカイブ済みも表示
       is_not_exists_own_project: あなた自身のプロジェクトが見つかりません。「プロジェクトを作成」ボタンであなたのプロジェクトを作ってみましょう。
     show:
     form:

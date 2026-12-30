@@ -15,7 +15,7 @@ module Api::Presenter
   end
 
   def project(project)
-    { id: project.id, prefix: project.ticket_prefix, name: project.title, public: project.is_public? }
+    { id: project.id, prefix: project.ticket_prefix, name: project.title, public: project.is_public?, archived: project.archived? }
   end
 
   def sprint(sprint)

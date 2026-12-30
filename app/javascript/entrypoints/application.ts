@@ -2,6 +2,7 @@ import './application.css';
 import '~/lib/i18n';
 import * as Turbo from '@hotwired/turbo';
 import {
+  Archive,
   ChevronRight,
   Copy,
   createIcons,
@@ -42,6 +43,7 @@ Turbo.session.drive = false;
 const drawIcons = () =>
   createIcons({
     icons: {
+      Archive,
       ChevronRight,
       Copy,
       Eye,

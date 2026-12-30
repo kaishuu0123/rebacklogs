@@ -4,6 +4,7 @@ module ProjectsHelper
     {
       canWrite: can?(:create, Story.new(project: project)),
       canAdmin: can?(:update, project),
+      archived: project.archived?,
       userId: current_user.id
     }
   end

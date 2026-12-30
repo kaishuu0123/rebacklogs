@@ -12,6 +12,7 @@ interface Props {
   projectTitle: string;
   projectPath: string;
   activeTab?: string;
+  archived?: boolean;
 }
 
 const queryClient = new QueryClient();
@@ -32,6 +33,7 @@ function ProjectSettingsInner({
   projectTitle,
   projectPath,
   activeTab,
+  archived = false,
 }: Omit<Props, 'activeTab'> & { activeTab: Tab }) {
   const { t } = useTranslation();
 
@@ -79,12 +81,17 @@ function ProjectSettingsInner({
       </nav>
 
       <div className="py-4">
-        {activeTab === 'general' && <GeneralSettings projectId={projectId} />}
-        {activeTab === 'groups' && <Members projectId={projectId} />}
-        {activeTab === 'categories' && (
-          <TicketCategories projectId={projectId} />
+        {activeTab === 'general' && (
+          <GeneralSettings projectId={projectId} archived={archived} />
         )}
-        {activeTab === 'statuses' && <TicketStatuses projectId={projectId} />}
+        {activeTab === 'groups' && <Members projectId={projectId} />}
+        {/* アーカイブ中は、中の入力とボタンをまとめて使えなくする */}
+        <fieldset disabled={archived} className="min-w-0 disabled:opacity-60">
+          {activeTab === 'categories' && (
+            <TicketCategories projectId={projectId} />
+          )}
+          {activeTab === 'statuses' && <TicketStatuses projectId={projectId} />}
+        </fieldset>
       </div>
     </div>
   );

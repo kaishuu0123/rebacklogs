@@ -17,6 +17,10 @@
       <label for="sort" class="shrink-0 text-muted-foreground"><%= t('.sort') %></label>
       <%= select_tag :sort, options_for_select(ProjectsController::SORTS.keys.map { |key| [t(".sorts.#{key}"), key] }, @sort),
             class: 'h-9 cursor-pointer max-md:h-11 max-md:flex-1 rounded-md border border-input bg-background px-2' %>
+      <label class="ml-auto flex shrink-0 cursor-pointer items-center gap-2 max-md:min-h-11">
+        <%= check_box_tag :archived, '1', @include_archived, class: 'size-4' %>
+        <%= t('.include_archived') %>
+      </label>
     </div>
   <% end %>
 
@@ -41,6 +45,9 @@
                 <%# 行のどこを押しても開くように、リンクを行いっぱいに広げる %>
                 <%= link_to project.title, project_path(project), class: 'font-medium after:absolute after:inset-0' %>
                 <span class="rounded-md border px-1.5 py-px font-mono text-xs"><%= project.ticket_prefix %></span>
+                <% if project.archived? %>
+                  <span class="rounded-full bg-amber-100 px-2 py-px text-xs text-amber-900"><%= t('.archived') %></span>
+                <% end %>
                 <% if project.is_public %>
                   <span class="rounded-full bg-blue-100 px-2 py-px text-xs text-blue-800"><%= t('.is_public') %></span>
                 <% end %>
