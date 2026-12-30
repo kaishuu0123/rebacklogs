@@ -5,6 +5,7 @@ import {
   ListIcon,
   MoreHorizontal,
   Pencil,
+  Search,
 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -35,6 +36,10 @@ interface Props {
   onEdit: () => void;
   /** クローズ、再開のあとに呼ぶ。closed は変えたあとの状態 */
   onChanged: (closed: boolean) => void;
+  /** 見出しに出す場所がないとき（スマホ）に、メニューの中で出す期間 */
+  period?: string;
+  /** 渡すと、メニューに検索を出す */
+  onSearch?: () => void;
 }
 
 export default function SprintMenu({
@@ -42,12 +47,16 @@ export default function SprintMenu({
   projectId,
   onEdit,
   onChanged,
+  period,
+  onSearch,
 }: Props) {
   const { t } = useTranslation();
   const { canWrite } = useAccess();
   const [confirmReopen, setConfirmReopen] = useState(false);
   const [confirmClose, setConfirmClose] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  // 検索を選んだときは、焦点を「⋯」に戻さず入力欄に渡す
+  const searching = useRef(false);
   const cancelCloseRef = useRef<HTMLButtonElement>(null);
   const unfinished = sprint.stories.filter((s) => !s.is_done);
 
@@ -112,7 +121,21 @@ export default function SprintMenu({
             <MoreHorizontal size={16} />
           </button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="min-w-[15rem]">
+        <DropdownMenuContent
+          align="end"
+          className="min-w-[15rem]"
+          onCloseAutoFocus={(e) => {
+            if (!searching.current) return;
+            searching.current = false;
+            e.preventDefault();
+            onSearch?.();
+          }}
+        >
+          {period && (
+            <p className="px-2 pt-1.5 text-sm text-muted-foreground">
+              {period}
+            </p>
+          )}
           {/* 集計は読むだけの行なので、DropdownMenuItem にしない */}
           <dl className="grid grid-cols-[1fr_auto] gap-x-6 gap-y-1 px-2 py-1.5 text-sm">
             <dt className="text-muted-foreground">{t('title.progress')}</dt>
@@ -129,6 +152,16 @@ export default function SprintMenu({
             <dd className="text-right font-medium">{totalPoints.toFixed(1)}</dd>
           </dl>
           <DropdownMenuSeparator />
+          {onSearch && (
+            <DropdownMenuItem
+              onSelect={() => {
+                searching.current = true;
+              }}
+            >
+              <Search size={14} />
+              {t('title.search')}
+            </DropdownMenuItem>
+          )}
           {canWrite && (
             <DropdownMenuItem onClick={onEdit}>
               <Pencil size={14} />

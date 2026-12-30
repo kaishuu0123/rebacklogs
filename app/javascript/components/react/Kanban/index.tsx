@@ -17,7 +17,7 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
-import { Plus } from 'lucide-react';
+import { Plus, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -108,6 +108,9 @@ function KanbanInner({
   const qc = useQueryClient();
   const { lastReceivedAt, connectionStatus } = useProjectChannel(projectId);
   const [searchKeyword, setSearchKeyword] = useState('');
+  // スマホでは、「⋯」で選んだときだけ検索の欄を出す
+  const [searchOpen, setSearchOpen] = useState(false);
+  const searchRef = useRef<HTMLInputElement>(null);
   const {
     ticket,
     full,
@@ -473,7 +476,7 @@ function KanbanInner({
                   {sprint.title}
                 </h1>
                 <span
-                  className={`ml-1 shrink-0 text-[13px] text-muted-foreground max-md:min-w-0 max-md:shrink max-md:truncate max-md:text-xs ${hiddenWhenNarrow}`}
+                  className={`ml-1 shrink-0 text-[13px] text-muted-foreground max-md:hidden ${hiddenWhenNarrow}`}
                 >
                   {formatSprintPeriod(
                     t,
@@ -482,7 +485,7 @@ function KanbanInner({
                   )}
                 </span>
                 {isPublic && (
-                  <span className="ml-1 shrink-0 rounded-full bg-blue-100 px-1.5 py-0.5 text-sm text-blue-800">
+                  <span className="ml-1 shrink-0 rounded-full bg-blue-100 px-1.5 py-0.5 text-sm text-blue-800 max-md:hidden">
                     {t('title.is_public')}
                   </span>
                 )}
@@ -497,13 +500,30 @@ function KanbanInner({
                   value={searchKeyword}
                   onChange={(e) => setSearchKeyword(e.target.value)}
                   placeholder={t('title.search')}
-                  className="h-8 w-52 min-w-24 max-md:w-32 shrink rounded-md border border-border bg-background px-3 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                  className="h-8 w-52 min-w-24 max-md:hidden shrink rounded-md border border-border bg-background px-3 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                 />
                 {/* 集計がそろう前に開けないように、ストーリーを読み込んでから出す */}
                 {storiesLoaded && (
                   <SprintMenu
                     sprint={{ ...sprint, stories }}
                     projectId={projectId}
+                    period={
+                      narrow
+                        ? formatSprintPeriod(
+                            t,
+                            sprint.start_datetime,
+                            sprint.end_datetime,
+                          )
+                        : undefined
+                    }
+                    onSearch={
+                      narrow
+                        ? () => {
+                            setSearchOpen(true);
+                            setTimeout(() => searchRef.current?.focus(), 0);
+                          }
+                        : undefined
+                    }
                     onEdit={() => setSprintEditOpen(true)}
                     onChanged={(nowClosed) => {
                       if (nowClosed) {
@@ -517,6 +537,30 @@ function KanbanInner({
                 )}
               </div>
             </div>
+            {narrow && (searchOpen || searchKeyword !== '') && (
+              <div className="flex items-center gap-1 px-4 pb-2">
+                <input
+                  ref={searchRef}
+                  type="text"
+                  value={searchKeyword}
+                  onChange={(e) => setSearchKeyword(e.target.value)}
+                  aria-label={t('title.search')}
+                  placeholder={t('title.search')}
+                  className="h-9 min-w-0 flex-1 rounded-md border border-border bg-background px-3 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                />
+                <button
+                  type="button"
+                  aria-label={t('action.close')}
+                  onClick={() => {
+                    setSearchKeyword('');
+                    setSearchOpen(false);
+                  }}
+                  className="flex size-9 shrink-0 cursor-pointer items-center justify-center text-muted-foreground"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+            )}
             {narrow && (
               <div aria-hidden="true" className="flex gap-1 px-4 pt-0.5 pb-2">
                 {statuses.map((status, i) => (
