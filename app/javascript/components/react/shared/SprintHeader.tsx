@@ -77,6 +77,12 @@ export default function SprintHeader({ sprint, projectId, onChanged }: Props) {
     }
   };
 
+  const period = formatSprintPeriod(
+    t,
+    sprint.start_datetime,
+    sprint.end_datetime,
+  );
+
   if (isEdit) {
     return (
       <div className="border-b px-3 py-2">
@@ -87,7 +93,12 @@ export default function SprintHeader({ sprint, projectId, onChanged }: Props) {
           }}
           onKeyDown={(e) => {
             ignoreComposingEnter(e);
-            if (e.key === 'Escape' && !e.nativeEvent.isComposing)
+            // カレンダーを閉じる Esc は、編集ごと取り消さない
+            if (
+              e.key === 'Escape' &&
+              !e.defaultPrevented &&
+              !e.nativeEvent.isComposing
+            )
               editDone(false);
           }}
           className="space-y-2"
@@ -153,9 +164,32 @@ export default function SprintHeader({ sprint, projectId, onChanged }: Props) {
             </button>
           )}
         </div>
-        <span className="text-xs text-muted-foreground shrink-0">
-          {formatSprintPeriod(t, sprint.start_datetime, sprint.end_datetime)}
-        </span>
+        {canEditInline ? (
+          <DateRangePicker
+            from={toDate(sprint.start_datetime)}
+            to={toDate(sprint.end_datetime)}
+            confirmLabel={t('action.save')}
+            onChange={(from, to) =>
+              updateMutation.mutate({
+                start_datetime: from,
+                end_datetime: to,
+              })
+            }
+            trigger={
+              <button
+                type="button"
+                title={t('action.editPeriod')}
+                className="shrink-0 cursor-pointer rounded px-1 text-xs text-muted-foreground hover:bg-accent hover:text-foreground"
+              >
+                {period}
+              </button>
+            }
+          />
+        ) : (
+          <span className="shrink-0 text-xs text-muted-foreground">
+            {period}
+          </span>
+        )}
       </div>
       <div className="flex shrink-0 items-center gap-1">
         <TooltipProvider delayDuration={300}>

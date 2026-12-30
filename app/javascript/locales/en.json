@@ -58,7 +58,10 @@
     "chooseStory": "Choose a story",
     "addTaskTo": "Add a task to {{number}}",
     "send": "Send",
-    "editDescription": "Edit description"
+    "editDescription": "Edit description",
+    "clearPeriod": "Clear dates",
+    "confirmPeriod": "OK",
+    "editPeriod": "Change dates"
   },
   "title": {
     "relatedTasks": "Related Tasks",
