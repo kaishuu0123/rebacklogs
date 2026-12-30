@@ -114,11 +114,7 @@ export default function ConditionRow({
           className="h-9 min-w-48 flex-1 rounded-md border border-input bg-background px-3 focus:outline-none focus:ring-2 focus:ring-ring"
         />
       )}
-      {op === 'blank' && (
-        <span className="flex-1 text-muted-foreground">
-          {t('ticketList.noValue')}
-        </span>
-      )}
+      {op === 'blank' && <span className="flex-1" />}
       {(op === 'in' || op === 'not_in') && (
         <Select
           label={t('ticketList.valueLabel', { field: fieldName })}

@@ -379,7 +379,6 @@
     "choose": "Choose values",
     "noChoices": "Nothing to choose",
     "textPlaceholder": "2 characters or more",
-    "noValue": "No value needed",
     "number": "Number",
     "empty": "No tickets match these conditions. Try removing one.",
     "count": "{{count}} tickets",
