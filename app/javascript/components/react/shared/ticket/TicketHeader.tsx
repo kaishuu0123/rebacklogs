@@ -36,7 +36,7 @@ export default function TicketHeader({
   const story =
     ticketType === 'tasks' ? (ticket as Task | undefined)?.story : undefined;
   const title = `${ticketNumber} ${ticket?.title}`;
-  const url = `${window.location.origin}/${ticketNumber}`;
+  const url = `${window.location.origin}/tickets/${ticketNumber}`;
 
   const copy = (text: string) => {
     navigator.clipboard.writeText(text).then(

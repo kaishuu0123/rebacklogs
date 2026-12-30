@@ -21,14 +21,14 @@ RSpec.describe 'チケットの URL', type: :request do
 
   before { sign_in user }
 
-  describe 'GET /:ticket_number' do
+  describe 'GET /tickets/:ticket_number' do
     def props(name)
       node = Nokogiri::HTML(response.body).at("[data-controller=\"turbo-mount-#{name}\"]")
       JSON.parse(node["data-turbo-mount-#{name}-props-value"])
     end
 
     it 'ストーリーはバックログの上に全画面で開く' do
-      get "/#{number(story)}"
+      get "/tickets/#{number(story)}"
 
       expect(props('backlogs')).to include(
         'initialFull' => true,
@@ -38,7 +38,7 @@ RSpec.describe 'チケットの URL', type: :request do
     end
 
     it 'タスクは Sprint のカンバンの上に全画面で開く' do
-      get "/#{number(task)}"
+      get "/tickets/#{number(task)}"
 
       expect(props('kanban')).to include(
         'initialFull' => true,
@@ -50,18 +50,27 @@ RSpec.describe 'チケットの URL', type: :request do
     it 'Sprint にないタスクも、タスクそのものを開く' do
       story.update!(sprint: nil)
 
-      get "/#{number(task)}"
+      get "/tickets/#{number(task)}"
 
       expect(props('backlogs')['initialTicket']).to include('type' => 'tasks', 'id' => task.id)
     end
 
     it '権限がないと、存在しないチケットと同じ応答になる' do
-      url = "/#{number(story)}"
+      url = "/tickets/#{number(story)}"
       sign_in create(:user)
 
       get url
 
       expect(response).to redirect_to(root_path)
+    end
+  end
+
+  describe 'GET /:ticket_number（以前の URL）' do
+    it 'チケットの URL へ転送する' do
+      get "/#{number(story)}"
+
+      expect(response).to redirect_to("/tickets/#{number(story)}")
+      expect(response).to have_http_status(:moved_permanently)
     end
   end
 
