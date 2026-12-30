@@ -75,7 +75,10 @@ export default function BacklogsCard({
         )}
       </div>
 
-      <ul ref={setNodeRef} className="divide-y">
+      <ul
+        ref={setNodeRef}
+        className="divide-y [&>li:last-child]:rounded-b-[3px] [&>li:last-child]:border-b-0"
+      >
         {newStoryRow}
         <SortableContext
           items={stories.map((s) => s.id)}
