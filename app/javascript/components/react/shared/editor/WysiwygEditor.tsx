@@ -18,11 +18,13 @@ export default function WysiwygEditor({
   onChange,
   autoFocus,
   height,
+  screen = false,
 }: {
   value: string;
   onChange: (value: string) => void;
   autoFocus: boolean;
   height: number;
+  screen?: boolean;
 }) {
   const { t } = useTranslation();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -115,7 +117,9 @@ export default function WysiwygEditor({
 
   return (
     <>
-      <div className="flex gap-0.5 border-b bg-muted/30 px-1 py-0.5">
+      <div
+        className={`flex gap-0.5 bg-muted/30 px-1 py-0.5 ${screen ? 'order-last shrink-0 border-t' : 'border-b'}`}
+      >
         {tools.map(({ label, icon: Icon, onClick }) => (
           <button
             key={label}
@@ -125,7 +129,7 @@ export default function WysiwygEditor({
             // 選択している範囲を保つ
             onMouseDown={(e) => e.preventDefault()}
             onClick={onClick}
-            className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded hover:bg-accent"
+            className={`inline-flex cursor-pointer items-center justify-center rounded hover:bg-accent ${screen ? 'size-11' : 'h-7 w-7'}`}
           >
             <Icon size={14} />
           </button>
@@ -133,8 +137,8 @@ export default function WysiwygEditor({
       </div>
       <div
         ref={rootRef}
-        style={{ height }}
-        className="wysiwyg prose prose-sm max-w-none overflow-y-auto px-3 text-sm"
+        style={screen ? undefined : { height }}
+        className={`wysiwyg prose prose-sm max-w-none overflow-y-auto px-3 ${screen ? 'min-h-0 flex-1 text-base' : 'text-sm'}`}
       />
     </>
   );

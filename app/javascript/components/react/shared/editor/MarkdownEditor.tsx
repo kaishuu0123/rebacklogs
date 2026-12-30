@@ -15,12 +15,15 @@ export default function MarkdownEditor({
   placeholder,
   autoFocus = false,
   height = 240,
+  screen = false,
 }: {
   value: string;
   onChange: (value: string) => void;
   placeholder: string;
   autoFocus?: boolean;
   height?: number;
+  // 画面全体を使う形。切り替えは横いっぱい、道具の列は下
+  screen?: boolean;
 }) {
   const { t } = useTranslation();
   const [mode, setMode] = useState<Mode>(() =>
@@ -35,10 +38,10 @@ export default function MarkdownEditor({
   const Field = mode === 'source' ? SourceEditor : WysiwygEditor;
 
   return (
-    <div className="space-y-1">
+    <div className={screen ? 'flex min-h-0 flex-1 flex-col' : 'space-y-1'}>
       <div
         role="tablist"
-        className="inline-flex rounded-lg bg-muted p-0.5 text-xs"
+        className={`rounded-lg bg-muted p-0.5 ${screen ? 'm-3 mb-1 grid shrink-0 grid-cols-2 text-sm' : 'inline-flex text-xs'}`}
       >
         {(['wysiwyg', 'source'] as const).map((m) => (
           <button
@@ -47,16 +50,18 @@ export default function MarkdownEditor({
             role="tab"
             aria-selected={mode === m}
             onClick={() => select(m)}
-            className={`cursor-pointer rounded-md px-3 py-1 ${mode === m ? 'bg-background font-semibold shadow-sm' : 'text-muted-foreground'}`}
+            className={`cursor-pointer rounded-md px-3 ${screen ? 'py-1.5' : 'py-1'} ${mode === m ? 'bg-background font-semibold shadow-sm' : 'text-muted-foreground'}`}
           >
             {m === 'wysiwyg' ? t('editor.wysiwyg') : 'Markdown'}
           </button>
         ))}
       </div>
-      <div className="relative overflow-hidden rounded-md border border-input bg-background focus-within:ring-1 focus-within:ring-ring">
+      <div
+        className={`relative overflow-hidden bg-background ${screen ? 'flex min-h-0 flex-1 flex-col' : 'rounded-md border border-input focus-within:ring-1 focus-within:ring-ring'}`}
+      >
         {!value && (
           <div
-            className={`pointer-events-none absolute left-3 z-10 text-muted-foreground ${mode === 'source' ? 'top-2' : 'top-11'}`}
+            className={`pointer-events-none absolute left-3 z-10 text-muted-foreground ${mode === 'source' || screen ? 'top-2' : 'top-11'}`}
           >
             {placeholder}
           </div>
@@ -67,6 +72,7 @@ export default function MarkdownEditor({
             onChange={onChange}
             autoFocus={autoFocus}
             height={height}
+            screen={screen}
           />
         </Suspense>
       </div>

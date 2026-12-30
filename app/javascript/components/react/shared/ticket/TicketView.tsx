@@ -1,9 +1,11 @@
 import { Check, Pencil } from 'lucide-react';
 import { type KeyboardEvent, type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useIsNarrow } from '~/hooks/useMediaQuery';
 import { useAccess } from '../access';
 import MarkdownEditor from '../editor/MarkdownEditor';
 import MarkdownContent from '../MarkdownContent';
+import BodyEditScreen from './BodyEditScreen';
 import { ConflictPanel, EditingNotice, type Who } from './ConflictViews';
 import type { Ticket } from './types';
 import type { FieldEdit } from './useFieldEdit';
@@ -34,6 +36,7 @@ export default function TicketView({
 }) {
   const { t } = useTranslation();
   const { canWrite } = useAccess();
+  const narrow = useIsNarrow();
   // 相手の変更を開いている欄
   const [seeing, setSeeing] = useState<'title' | 'body' | null>(null);
   const size = large ? 'text-2xl' : 'text-xl';
@@ -125,7 +128,7 @@ export default function TicketView({
       )}
       {parent}
       <div className="space-y-1">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between max-md:justify-start max-md:gap-2">
           <span className="text-xs text-muted-foreground">
             {t('title.description')}
           </span>
@@ -139,7 +142,16 @@ export default function TicketView({
             </button>
           )}
         </div>
-        {body.value !== null ? (
+        {body.value !== null && narrow ? (
+          <BodyEditScreen
+            value={body.value}
+            onChange={body.change}
+            onSave={() => onSave('body', body.value ?? '')}
+            onCancel={body.cancel}
+            isSaving={isSaving}
+            notice={conflictAbove('body', body)}
+          />
+        ) : body.value !== null ? (
           <form
             className="space-y-2"
             onSubmit={(e) => {
@@ -158,7 +170,7 @@ export default function TicketView({
             <EditButtons isSaving={isSaving} onCancel={body.cancel} />
           </form>
         ) : ticket.body ? (
-          <div className="break-words">
+          <div className="break-words max-md:rounded-lg max-md:border max-md:p-3">
             <MarkdownContent content={ticket.body} />
           </div>
         ) : !canWrite ? (

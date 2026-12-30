@@ -55,7 +55,9 @@
     "rowMenu": "Actions for {{number}}",
     "chooseDestination": "Move to",
     "chooseStory": "Choose a story",
-    "addTaskTo": "Add a task to {{number}}"
+    "addTaskTo": "Add a task to {{number}}",
+    "send": "Send",
+    "editDescription": "Edit description"
   },
   "title": {
     "relatedTasks": "Related Tasks",
@@ -85,7 +87,8 @@
     "storyNotDone": "Not done",
     "projects": "Projects",
     "applicationSettings": "Application settings",
-    "noTasks": "No tasks"
+    "noTasks": "No tasks",
+    "noComments": "No comments yet"
   },
   "ticket": {
     "title": "Title",
