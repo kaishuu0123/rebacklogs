@@ -280,10 +280,11 @@ function TicketListContent({
                 key={condition.field}
                 condition={condition}
                 choices={choicesFor(condition.field)}
+                unused={unused}
                 onChange={(next) =>
                   setConditions(
                     view.conditions.map((c) =>
-                      c.field === next.field ? next : c,
+                      c.field === condition.field ? next : c,
                     ),
                   )
                 }
