@@ -15,6 +15,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '~/components/ui/dropdown-menu';
+import { useIsNarrow } from '~/hooks/useMediaQuery';
 import { useProjectChannel } from '~/hooks/useProjectChannel';
 import api from '~/lib/api';
 import { type Access, AccessContext, useAccess } from '../shared/access';
@@ -39,6 +40,7 @@ import {
   type View,
   viewParams,
 } from './conditions';
+import TicketCards from './TicketCards';
 
 interface Row {
   id: number;
@@ -109,6 +111,9 @@ function TicketListContent({
   const qc = useQueryClient();
   const { canWrite } = useAccess();
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  const narrow = useIsNarrow();
+  // スマホでは、条件はふだん 1 行に畳む
+  const [conditionsOpen, setConditionsOpen] = useState(false);
   const { lastReceivedAt, connectionStatus } = useProjectChannel(projectId);
   const [view, setView] = useState<View>(() =>
     readView(window.location.search, options),
@@ -229,6 +234,27 @@ function TicketListContent({
     (field) => !view.conditions.some((c) => c.field === field),
   );
 
+  const select = (id: number, checked: boolean) =>
+    setSelectedIds((ids) =>
+      checked ? [...ids, id] : ids.filter((other) => other !== id),
+    );
+
+  const summary = view.conditions
+    .filter((c) => applied([c]).length > 0)
+    .map(({ field, op, values }) =>
+      t(`ticketList.summary.${op}`, {
+        field: t(`ticketList.fields.${field}`),
+        value:
+          op === 'contains'
+            ? values[0]
+            : choicesFor(field)
+                .filter((c) => values.includes(c.value))
+                .map((c) => c.label)
+                .join(t('ticketList.separator')),
+      }),
+    );
+  const collapsed = narrow && !conditionsOpen;
+
   const rows = data?.tickets ?? [];
   const selected = rows.filter((row) => selectedIds.includes(row.id));
   const from = ((data?.page ?? 1) - 1) * PER_PAGE + 1;
@@ -245,7 +271,8 @@ function TicketListContent({
       <div
         className={`min-w-0 flex-1 text-sm ${ticket && full ? 'hidden' : ''}`}
       >
-        <div className="sticky top-0 z-10 flex items-center gap-1.5 bg-background px-5 py-3.5">
+        {/* スマホの画面名は、アプリのヘッダーに出す */}
+        <div className="sticky top-0 z-10 flex items-center gap-1.5 bg-background px-5 py-3.5 max-md:hidden">
           <a href={`/projects/${projectId}`} className="shrink-0">
             {projectTitle}
           </a>
@@ -260,8 +287,34 @@ function TicketListContent({
         </div>
         <ViewerBanner />
 
-        <div className="space-y-4 px-5 pb-8">
-          <section aria-label={t('ticketList.heading')} className="space-y-3">
+        <div
+          className={`space-y-4 px-5 pb-8 max-md:px-4 max-md:pt-3 ${selected.length > 0 ? 'max-md:pb-24' : ''}`}
+        >
+          {collapsed && (
+            <div className="flex items-center gap-3 rounded-lg border bg-muted/30 px-3 py-2.5">
+              <div className="min-w-0 flex-1">
+                <p className="text-xs text-muted-foreground">
+                  {t('ticketList.heading')}
+                </p>
+                <p className="break-words">
+                  {summary.join(t('ticketList.separator')) ||
+                    t('ticketList.noConditions')}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setConditionsOpen(true)}
+                className="h-9 shrink-0 rounded-md border border-input bg-background px-3"
+              >
+                {t('ticketList.changeConditions')}
+              </button>
+            </div>
+          )}
+          <section
+            aria-label={t('ticketList.heading')}
+            hidden={collapsed}
+            className="space-y-3"
+          >
             <div className="flex items-center justify-between gap-3">
               <h2 className="text-muted-foreground">
                 {t('ticketList.heading')}
@@ -318,10 +371,20 @@ function TicketListContent({
                 </DropdownMenuContent>
               </DropdownMenu>
             )}
+            {narrow && (
+              <button
+                type="button"
+                onClick={() => setConditionsOpen(false)}
+                className="h-9 w-full rounded-md border border-input"
+              >
+                {t('ticketList.closeConditions')}
+              </button>
+            )}
           </section>
 
           {canWrite && selected.length > 0 && (
             <BulkBar
+              narrow={narrow}
               projectId={projectId}
               selected={selected}
               options={options}
@@ -355,103 +418,148 @@ function TicketListContent({
             <p className="text-muted-foreground">{t('ticketList.loading')}</p>
           ) : (
             <>
+              {/* 表の見出しがないので、並び順は選択欄にする */}
+              {narrow && (
+                <div className="flex items-center justify-end gap-2">
+                  <select
+                    aria-label={t('ticketList.sort')}
+                    value={view.sort}
+                    onChange={(e) =>
+                      change({ sort: e.target.value as SortKey })
+                    }
+                    className="h-9 rounded-md border border-input bg-background px-2"
+                  >
+                    {COLUMNS.map((column) => (
+                      <option key={column} value={column}>
+                        {column === 'number'
+                          ? t('ticketList.number')
+                          : t(`ticketList.fields.${column}`)}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    aria-label={t(`ticketList.dir.${view.dir}`)}
+                    onClick={() =>
+                      change({ dir: view.dir === 'asc' ? 'desc' : 'asc' })
+                    }
+                    className="inline-flex size-9 items-center justify-center rounded-md border border-input"
+                  >
+                    {view.dir === 'asc' ? (
+                      <ArrowUp size={16} />
+                    ) : (
+                      <ArrowDown size={16} />
+                    )}
+                  </button>
+                </div>
+              )}
               <div
                 className={`overflow-x-auto rounded-lg border shadow-card ${isFetching ? 'opacity-70' : ''}`}
               >
-                <table className="w-full">
-                  <thead className="bg-muted/50 text-muted-foreground">
-                    <tr>
-                      {canWrite && (
-                        <th className="w-0 py-2 pl-3">
-                          <input
-                            type="checkbox"
-                            aria-label={t('ticketList.selectAll')}
-                            checked={
-                              rows.length > 0 && selected.length === rows.length
-                            }
-                            ref={(input) => {
-                              if (input) {
-                                input.indeterminate =
-                                  selected.length > 0 &&
-                                  selected.length < rows.length;
+                {narrow ? (
+                  <TicketCards
+                    rows={rows}
+                    openedId={ticket?.id ?? null}
+                    selectedIds={canWrite ? selectedIds : null}
+                    onSelect={select}
+                    onOpen={({ type, id, number }) =>
+                      openTicket({ type, id, number })
+                    }
+                  />
+                ) : (
+                  <table className="w-full">
+                    <thead className="bg-muted/50 text-muted-foreground">
+                      <tr>
+                        {canWrite && (
+                          <th className="w-0 py-2 pl-3">
+                            <input
+                              type="checkbox"
+                              aria-label={t('ticketList.selectAll')}
+                              checked={
+                                rows.length > 0 &&
+                                selected.length === rows.length
                               }
-                            }}
-                            onChange={(e) =>
-                              setSelectedIds(
-                                e.target.checked ? rows.map((r) => r.id) : [],
-                              )
+                              ref={(input) => {
+                                if (input) {
+                                  input.indeterminate =
+                                    selected.length > 0 &&
+                                    selected.length < rows.length;
+                                }
+                              }}
+                              onChange={(e) =>
+                                setSelectedIds(
+                                  e.target.checked ? rows.map((r) => r.id) : [],
+                                )
+                              }
+                              className="size-4 cursor-pointer align-middle accent-primary"
+                            />
+                          </th>
+                        )}
+                        {COLUMNS.map((column) => (
+                          <th
+                            key={column}
+                            aria-sort={
+                              view.sort === column
+                                ? view.dir === 'asc'
+                                  ? 'ascending'
+                                  : 'descending'
+                                : undefined
                             }
-                            className="size-4 cursor-pointer align-middle accent-primary"
-                          />
-                        </th>
-                      )}
-                      {COLUMNS.map((column) => (
-                        <th
-                          key={column}
-                          aria-sort={
-                            view.sort === column
-                              ? view.dir === 'asc'
-                                ? 'ascending'
-                                : 'descending'
-                              : undefined
-                          }
-                          className="whitespace-nowrap px-3 py-2 text-left font-normal"
-                        >
-                          <button
-                            type="button"
-                            onClick={() =>
-                              change({
-                                sort: column,
-                                dir:
-                                  view.sort === column && view.dir === 'asc'
-                                    ? 'desc'
-                                    : 'asc',
-                              })
-                            }
-                            className="inline-flex cursor-pointer items-center gap-1 hover:text-foreground"
+                            className="whitespace-nowrap px-3 py-2 text-left font-normal"
                           >
-                            {column === 'number'
-                              ? t('ticketList.number')
-                              : t(`ticketList.fields.${column}`)}
-                            {view.sort === column &&
-                              (view.dir === 'asc' ? (
-                                <ArrowUp size={14} />
-                              ) : (
-                                <ArrowDown size={14} />
-                              ))}
-                          </button>
-                        </th>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                change({
+                                  sort: column,
+                                  dir:
+                                    view.sort === column && view.dir === 'asc'
+                                      ? 'desc'
+                                      : 'asc',
+                                })
+                              }
+                              className="inline-flex cursor-pointer items-center gap-1 hover:text-foreground"
+                            >
+                              {column === 'number'
+                                ? t('ticketList.number')
+                                : t(`ticketList.fields.${column}`)}
+                              {view.sort === column &&
+                                (view.dir === 'asc' ? (
+                                  <ArrowUp size={14} />
+                                ) : (
+                                  <ArrowDown size={14} />
+                                ))}
+                            </button>
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {rows.map((row) => (
+                        <TicketRow
+                          key={row.id}
+                          row={row}
+                          selected={
+                            ticket?.id === row.id ||
+                            selectedIds.includes(row.id)
+                          }
+                          checked={
+                            canWrite ? selectedIds.includes(row.id) : null
+                          }
+                          onCheck={(checked) => select(row.id, checked)}
+                          onOpen={() =>
+                            openTicket({
+                              type: row.type,
+                              id: row.id,
+                              number: row.number,
+                            })
+                          }
+                          onFilter={addValue}
+                        />
                       ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {rows.map((row) => (
-                      <TicketRow
-                        key={row.id}
-                        row={row}
-                        selected={
-                          ticket?.id === row.id || selectedIds.includes(row.id)
-                        }
-                        checked={canWrite ? selectedIds.includes(row.id) : null}
-                        onCheck={(checked) =>
-                          setSelectedIds((ids) =>
-                            checked
-                              ? [...ids, row.id]
-                              : ids.filter((id) => id !== row.id),
-                          )
-                        }
-                        onOpen={() =>
-                          openTicket({
-                            type: row.type,
-                            id: row.id,
-                            number: row.number,
-                          })
-                        }
-                        onFilter={addValue}
-                      />
-                    ))}
-                  </tbody>
-                </table>
+                    </tbody>
+                  </table>
+                )}
               </div>
               {rows.length === 0 && (
                 <p className="rounded-lg border border-dashed px-4 py-5 text-center text-muted-foreground">
