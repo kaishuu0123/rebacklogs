@@ -30,6 +30,22 @@ RSpec.describe 'プロジェクト一覧', type: :request do
     expect(response.body).to include('BE', I18n.t('projects.index.opening_sprints', count: 1))
   end
 
+  it '所属するプロジェクトがあれば、表示中の一覧になくても作成を促さない' do
+    create(:project, title: 'Gamma', ticket_prefix: 'GA', is_public: true)
+
+    expect(titles(keywords: 'gam')).to eq(['Gamma'])
+    expect(response.body).not_to include(ERB::Util.html_escape(I18n.t('projects.index.is_not_exists_own_project')))
+  end
+
+  it '所属するプロジェクトがなければ作成を促す' do
+    create(:project, title: 'Gamma', ticket_prefix: 'GA', is_public: true)
+    GroupProject.where(group_id: user.group_ids).delete_all
+
+    get projects_path
+
+    expect(response.body).to include(ERB::Util.html_escape(I18n.t('projects.index.is_not_exists_own_project')))
+  end
+
   it '作成の画面を出す' do
     get new_project_path
 

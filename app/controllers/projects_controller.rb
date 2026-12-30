@@ -27,7 +27,8 @@ class ProjectsController < ApplicationController
     @projects = @projects.order(SORTS[@sort]).search_by_keyword(params[:keywords]).page(params[:page]).per(PROJECT_PER_PAGE)
     @opening_sprint_counts = Sprint.opening.where(project_id: @projects.map(&:id)).group(:project_id).count
     # 自分が属している自身のプロジェクトがない場合には作成を促すメッセージを表示するためのフラグ
-    @is_not_exits_own_project = @projects.all? { |project| project.is_public && !project.users.include?(current_user) }
+    # 表示中のページや検索結果ではなく、所属の全体で判定する
+    @is_not_exits_own_project = !GroupProject.exists?(group_id: current_user.group_ids)
   end
 
   def show
