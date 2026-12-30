@@ -128,7 +128,7 @@ export default function TicketDetail({
     ticket?.attachment_max_bytes ?? 0,
   );
 
-  // 画面が持つ版。自分の保存のぶんは進めておく
+  // 画面が持つバージョン。自分の保存のぶんは進めておく
   const generation =
     ticket && ticketId !== null
       ? latestGeneration(ticketId, ticket.generation_number)
@@ -287,7 +287,7 @@ export default function TicketDetail({
     },
   });
 
-  // タグは 1 件ずつ足し引きする。版では比べない
+  // タグは 1 件ずつ足し引きする。バージョンでは比べない
   const updateTagsMutation = useMutation({
     mutationFn: ({ name, remove }: { name: string; remove: boolean }) => {
       const url = `/projects/${projectId}/${ticketType}/${ticketId}/tags`;

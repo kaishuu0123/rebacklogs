@@ -7,7 +7,7 @@ on:
     tags:
       - 'v*'
   pull_request:
-    # リリースの PR は版を上げるので、package.json でここに当たる
+    # リリースの PR はバージョンを上げるので、package.json でここに当たる
     paths:
       - Dockerfile
       - .dockerignore

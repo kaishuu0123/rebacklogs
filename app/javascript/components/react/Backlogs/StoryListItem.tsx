@@ -102,7 +102,7 @@ export default function StoryListItem({
       }
     },
   });
-  // 編集を始めたときの版
+  // 編集を始めたときのバージョン
   const editGeneration = useRef(story.generation_number);
   const startEdit = () => {
     editGeneration.current = story.generation_number;

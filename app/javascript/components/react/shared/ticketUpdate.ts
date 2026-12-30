@@ -21,12 +21,12 @@ export class ConflictError extends Error {
   }
 }
 
-// 自分の保存で進んだ版。「ticketId:版」→ 次の版
+// 自分の保存で進んだバージョン。「ticketId:バージョン」→ 次のバージョン
 const ownSaves = new Map<string, number>();
 // 同じチケットへの保存は順に送る
 const queues = new Map<number, Promise<unknown>>();
 
-// 画面が持つ版が古くても、間にあるのが自分の保存だけなら、新しい版にする
+// 画面が持つバージョンが古くても、間にあるのが自分の保存だけなら、新しいバージョンにする
 export function latestGeneration(ticketId: number, generation: number) {
   let latest = generation;
   for (;;) {
@@ -36,7 +36,7 @@ export function latestGeneration(ticketId: number, generation: number) {
   }
 }
 
-// 版を付けてチケットを更新する。ほかの人が先に変えていれば ConflictError
+// バージョンを付けてチケットを更新する。ほかの人が先に変えていれば ConflictError
 export function patchTicket<T extends { generation_number: number }>(
   projectId: string,
   ticketType: 'stories' | 'tasks',

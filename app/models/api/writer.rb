@@ -36,7 +36,7 @@ class Api::Writer
     end.then { |ticket| Api::Reader.new(session).written_ticket(ticket.id) }
   end
 
-  # generation_number を送ると、その版のあとにだれかが変えていた場合は保存せず 409 を返す
+  # generation_number を送ると、そのバージョンのあとにだれかが変えていた場合は保存せず 409 を返す
   def update_ticket(number, input)
     session.require!('tickets:write')
     input = check(input, UPDATE_FIELDS)
@@ -44,7 +44,7 @@ class Api::Writer
     reject(input, ticket.is_a?(Story) ? %w[story] : %w[category sprint], "a #{ticket.type.downcase}")
 
     recording do
-      # 版を比べてから保存するまで、ほかの保存が割り込まないように行をロックする
+      # バージョンを比べてから保存するまで、ほかの保存が割り込まないように行をロックする
       ticket.lock!
       conflict!(ticket, input['generation_number'])
       before_sprint = ticket.sprint_id
@@ -55,7 +55,7 @@ class Api::Writer
       ticket.row_order_position = position if position
       save!(ticket)
       tags_changed = add_tags(ticket, input['add_tags']) | remove_tags(ticket, input['remove_tags'])
-      # タグは版を上げない。ほかの画面には知らせる
+      # タグはバージョンを上げない。ほかの画面には知らせる
       ticket.touch if tags_changed
     end
 

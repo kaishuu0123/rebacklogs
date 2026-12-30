@@ -32,7 +32,7 @@ export default function TicketView({
   body: FieldEdit;
   onSave: (field: 'title' | 'body', value: string) => void;
   isSaving: boolean;
-  // いま届いている内容。isNewer は、その版のあとにほかの人の変更があるか
+  // いま届いている内容。isNewer は、そのバージョンのあとにほかの人の変更があるか
   latest: {
     isNewer: (generation: number) => boolean;
     values: Record<string, string>;

@@ -23,7 +23,7 @@ class TicketTagsController < ApplicationController
     authorize! :manage, @ticket
   end
 
-  # 版は上げない(タグは衝突の検知に含めない)。ほかの画面には知らせる
+  # バージョンは上げない(タグは衝突の検知に含めない)。ほかの画面には知らせる
   def changed
     @ticket.touch
     head :no_content
