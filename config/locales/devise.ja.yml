@@ -24,7 +24,7 @@ ja:
         reset_password_sent_at: パスワードリセット送信時刻
         reset_password_token: パスワードリセット用トークン
         sign_in_count: ログイン回数
-        unconfirmed_email: 未確認Eメール
+        unconfirmed_email: 未確認のメールアドレス
         unlock_token: ロック解除用トークン
         updated_at: 更新日
     models:
@@ -56,8 +56,8 @@ ja:
         subject: メールアドレス確認メール
       email_changed:
         greeting: こんにちは、%{recipient}様。
-        message: あなたのメール変更（%{email}）のお知らせいたします。
-        subject: メール変更完了。
+        message: あなたのメールアドレス変更（%{email}）のお知らせいたします。
+        subject: メールアドレス変更完了。
       password_change:
         greeting: "%{recipient}様"
         message: パスワードが再設定されたことを通知します。
@@ -76,7 +76,7 @@ ja:
         message: ログイン失敗が繰り返されたため、アカウントはロックされています。
         subject: アカウントの凍結解除について
     omniauth_callbacks:
-      failure: "%{kind} アカウントによる認証に失敗しました。理由：（%{reason}）"
+      failure: "%{kind} アカウントで認証できませんでした。理由：（%{reason}）"
       success: "%{kind} アカウントによる認証に成功しました。"
     passwords:
       edit:
