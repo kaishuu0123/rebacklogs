@@ -57,7 +57,10 @@
     "chooseStory": "どのストーリーに追加するか",
     "addTaskTo": "{{number}} にタスクを追加",
     "send": "送信",
-    "editDescription": "説明を編集"
+    "editDescription": "説明を編集",
+    "clearPeriod": "期間をなしにする",
+    "confirmPeriod": "決定",
+    "editPeriod": "期間を変更"
   },
   "title": {
     "relatedTasks": "関連するタスク",
