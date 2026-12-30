@@ -1,5 +1,5 @@
 # ユーザーとプロジェクトのアイコン。画面に埋め込まず、URL で返す。
-# URL には版(blob の id)が付くので、長くキャッシュしてよい
+# URL にはバージョン(blob の id)が付くので、長くキャッシュしてよい
 class IconsController < ApplicationController
   # 利用者のアイコンは、ログインした人ならだれでも見られる
   skip_authorization_check only: :user

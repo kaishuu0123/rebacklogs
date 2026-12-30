@@ -18,14 +18,14 @@ RSpec.describe 'Ticket conflicts', type: :request do
 
   def json = response.parsed_body
 
-  it '同じ版を送ると保存して、版が上がる' do
+  it '同じバージョンを送ると保存して、バージョンが上がる' do
     update_story(title: 'mine', generation_number: story.generation_number)
 
     expect(response).to have_http_status(:ok)
     expect(json['generation_number']).to eq(story.generation_number + 1)
   end
 
-  it '版を送らなければ、比べずに保存する' do
+  it 'バージョンを送らなければ、比べずに保存する' do
     update_story(title: 'mine')
 
     expect(response).to have_http_status(:ok)
@@ -54,7 +54,7 @@ RSpec.describe 'Ticket conflicts', type: :request do
       expect(json['changed_by']).to eq(user.username)
     end
 
-    it '履歴から引けない版は、上書きせずに changes を null にする' do
+    it '履歴から引けないバージョンは、上書きせずに changes を null にする' do
       update_story(title: 'mine', generation_number: 999)
 
       expect(response).to have_http_status(:conflict)
@@ -62,7 +62,7 @@ RSpec.describe 'Ticket conflicts', type: :request do
     end
   end
 
-  describe '版が上がる条件' do
+  describe 'バージョンが上がる条件' do
     it '同じ値の保存と touch では上がらない' do
       story
       expect { story.update!(title: story.title) }.not_to(change { story.reload.generation_number })
@@ -83,7 +83,7 @@ RSpec.describe 'Ticket conflicts', type: :request do
     end
   end
 
-  it '版の番号は、更新履歴に出さない' do
+  it 'バージョン番号は、更新履歴に出さない' do
     update_story(title: 'mine')
     get project_story_path(project, story), as: :json
 

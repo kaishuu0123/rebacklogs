@@ -35,7 +35,7 @@ RSpec.describe 'Ticket tags', type: :request do
       expect(names).to eq(['b'])
     end
 
-    it '版は上がらない' do
+    it 'バージョンは上がらない' do
       story
       expect { post path, params: { name: 'a' }, as: :json }
         .not_to(change { story.reload.generation_number })

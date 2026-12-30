@@ -12,7 +12,7 @@ class TicketBulkUpdate
 
   FIELDS = %w[sprint_id project_ticket_status_id assignee_id].freeze
 
-  # generations は { id => 画面で見ていた版 }。changes は FIELDS のうち 1 つ以上
+  # generations は { id => 画面で見ていたバージョン }。changes は FIELDS のうち 1 つ以上
   def initialize(project, generations, changes)
     @project = project
     @generations = generations

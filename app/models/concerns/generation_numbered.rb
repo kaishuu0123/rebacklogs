@@ -1,4 +1,4 @@
-# 同時編集の検知に使う版の番号。
+# 同時編集の検知に使うバージョン番号。
 # 項目が実際に変わる保存のときだけ上げる。touch では上がらない
 # (Rails の lock_version は touch でも上がるため、使わない)
 module GenerationNumbered
@@ -10,7 +10,7 @@ module GenerationNumbered
     before_update :bump_generation_number
   end
 
-  # 版が generation のときの状態から、いままでに変わった項目を返す。
+  # バージョンが generation のときの状態から、いままでに変わった項目を返す。
   # { 項目 => [そのときの値, いまの値] }。履歴から引けなければ nil
   def changes_since_generation(generation)
     base = state_at_generation(generation)
