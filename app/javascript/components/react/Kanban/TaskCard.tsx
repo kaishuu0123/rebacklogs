@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useIsNarrow, useIsTouch } from '~/hooks/useMediaQuery';
 import { useAccess } from '../shared/access';
-import { useIsSelectedTicket } from '../shared/selectedTicket';
+import { selectedRing, useIsSelectedTicket } from '../shared/selectedTicket';
 import { badgeHover } from '../shared/ticketBadge';
 import type { Task, User } from '../shared/types';
 
@@ -74,7 +74,7 @@ export default function TaskCard({
         tapToOpen ? () => onOpenModal(task.story_id, task.id) : undefined
       }
       {...(canWrite ? { ...attributes, ...listeners } : {})}
-      className={`group/card relative mb-2 pointer-coarse:select-none pointer-coarse:[-webkit-touch-callout:none] rounded-md border bg-card shadow-[0_2px_6px_rgba(0,0,0,0.08)]${canWrite ? ' cursor-grab' : ''}${isSelected ? ' ring-2 ring-primary' : ''}`}
+      className={`group/card relative mb-2 pointer-coarse:select-none pointer-coarse:[-webkit-touch-callout:none] rounded-md border bg-card shadow-[0_2px_6px_rgba(0,0,0,0.08)]${canWrite ? ' cursor-grab' : ''}${isSelected ? ` ${selectedRing}` : ''}`}
       aria-current={isSelected || undefined}
     >
       <TaskCardBody

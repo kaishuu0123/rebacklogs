@@ -12,6 +12,7 @@ import { categoryBadgeStyle } from '../shared/colorUtils';
 import SprintHeader from '../shared/SprintHeader';
 import {
   SelectedTicketContext,
+  selectedRing,
   useIsSelectedTicket,
 } from '../shared/selectedTicket';
 import TicketPanel from '../shared/TicketPanel';
@@ -222,7 +223,7 @@ function StoryRow({
   return (
     <li
       aria-current={isSelected || undefined}
-      className={`flex min-h-9 max-md:min-h-11 items-center gap-2 border-background py-1 pr-2.5 pl-3${isSelected ? ' ring-2 ring-inset ring-primary' : ''}`}
+      className={`flex min-h-9 max-md:min-h-11 items-center gap-2 border-background py-1 pr-2.5 pl-3${isSelected ? ` ring-inset ${selectedRing}` : ''}`}
       style={{ backgroundColor: catColor ?? undefined }}
     >
       <button
