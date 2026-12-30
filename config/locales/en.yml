@@ -137,7 +137,7 @@ en:
         kinds:
           disk:
             name: "This server’s disk"
-            description: "Nothing to set up. Cannot be used with more than one server."
+            description: "Nothing to set up. When running more than one server, make sure they all use the same storage."
           s3:
             name: "S3 (and compatible storage)"
             description: "Amazon S3, MinIO, Cloudflare R2 and others."
