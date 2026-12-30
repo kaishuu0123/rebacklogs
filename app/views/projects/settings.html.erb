@@ -1,5 +1,5 @@
 <% content_for :mobile_title, t('mobile_title.settings') %>
-<div class="flex min-h-[calc(100vh-3.5rem)]">
+<div class="flex min-h-[calc(100vh-var(--header-height))]">
   <%= render 'commons/sidebar', { project: @project, active_settings_tab: params[:tab] || 'general' } %>
   <div class="flex-1 min-w-0">
     <%= turbo_mount "ProjectSettings", props: {

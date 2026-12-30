@@ -450,7 +450,7 @@ function KanbanInner({
     <SelectedTicketContext.Provider value={ticket?.id ?? null}>
       <div className="flex items-start">
         <div
-          className={`min-w-0 flex-1 text-sm max-md:flex max-md:min-h-[calc(100dvh-3.5rem)] max-md:flex-col ${ticket && full ? 'hidden' : ''}`}
+          className={`min-w-0 flex-1 text-sm max-md:flex max-md:min-h-[calc(100dvh-var(--header-height))] max-md:flex-col ${ticket && full ? 'hidden' : ''}`}
         >
           {/* Top bar */}
           <div className="sticky top-0 z-10 bg-background">

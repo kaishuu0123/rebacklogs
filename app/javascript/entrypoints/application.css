@@ -10,6 +10,8 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
+  /* 上のヘッダーの高さ(下の線を含む)。画面の高さから引くときにも使う */
+  --header-height: 46px;
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
@@ -75,6 +77,13 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
+}
+
+/* スマホは、押しやすいように高くする */
+@media (max-width: 767px) {
+  :root {
+    --header-height: 53px;
+  }
 }
 
 @theme inline {

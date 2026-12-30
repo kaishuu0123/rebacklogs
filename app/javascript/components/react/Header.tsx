@@ -163,8 +163,8 @@ export default function Header({
 }: Props) {
   const { t } = useTranslation();
   return (
-    <header className="border-b">
-      <nav className="flex items-center justify-between px-4 py-1">
+    <header className="h-(--header-height) border-b">
+      <nav className="flex h-full items-center justify-between px-4">
         <div className="flex min-h-11 min-w-0 items-center gap-1 md:min-h-0">
           {currentUser && (
             <MobileMenu
