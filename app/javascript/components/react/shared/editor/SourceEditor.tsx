@@ -1,4 +1,5 @@
 import Editor from '@monaco-editor/react';
+import type { InsertRef } from './MarkdownEditor';
 
 // Markdown をそのまま書く欄
 export default function SourceEditor({
@@ -7,12 +8,14 @@ export default function SourceEditor({
   autoFocus,
   height,
   screen = false,
+  insertRef,
 }: {
   value: string;
   onChange: (value: string) => void;
   autoFocus: boolean;
   height: number;
   screen?: boolean;
+  insertRef: InsertRef;
 }) {
   return (
     <div className={screen ? 'min-h-0 flex-1 pr-2' : 'pr-2'}>
@@ -23,6 +26,16 @@ export default function SourceEditor({
         onChange={(v) => onChange(v ?? '')}
         onMount={(editor) => {
           if (autoFocus) editor.focus();
+          insertRef.current = (markdown) => {
+            // 画像は、続けて入れても横に並ばないよう、行を分ける
+            const text = markdown.startsWith('!') ? `${markdown}\n` : markdown;
+            const selection = editor.getSelection();
+            if (!selection) return;
+            editor.executeEdits('attach', [
+              { range: selection, text, forceMoveMarkers: true },
+            ]);
+            editor.focus();
+          };
         }}
         options={{
           minimap: { enabled: false },

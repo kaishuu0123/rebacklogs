@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { useIsNarrow } from '~/hooks/useMediaQuery';
 import api from '~/lib/api';
 import { useAccess } from '../access';
+import { UploadContext } from '../editor/upload';
 import { showRejected } from '../RejectedNotice';
 import { ConflictError, latestGeneration, patchTicket } from '../ticketUpdate';
 import type {
@@ -32,6 +33,7 @@ import TicketTags from './TicketTags';
 import TicketView from './TicketView';
 import type { Ticket, TicketType } from './types';
 import { useFieldEdit } from './useFieldEdit';
+import { useUpload } from './useUpload';
 
 interface Props {
   projectId: string;
@@ -118,6 +120,13 @@ export default function TicketDetail({
         .then((r) => r.data),
     enabled: !isNew,
   });
+
+  const upload = useUpload(
+    projectId,
+    ticketType,
+    ticketId,
+    ticket?.attachment_max_bytes ?? 0,
+  );
 
   // 画面が持つ版。自分の保存のぶんは進めておく
   const generation =
@@ -509,7 +518,7 @@ export default function TicketDetail({
     displayTicket.histories?.[displayTicket.histories.length - 1];
 
   return (
-    <>
+    <UploadContext.Provider value={canWrite ? upload : null}>
       {header}
       {/* 全画面は左に本文、右に項目。パネルは縦に並べる */}
       <div
@@ -698,6 +707,6 @@ export default function TicketDetail({
           isPending={createCommentMutation.isPending}
         />
       )}
-    </>
+    </UploadContext.Provider>
   );
 }
