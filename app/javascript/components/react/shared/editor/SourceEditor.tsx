@@ -7,20 +7,18 @@ export default function SourceEditor({
   onChange,
   autoFocus,
   height,
-  screen = false,
   insertRef,
 }: {
   value: string;
   onChange: (value: string) => void;
   autoFocus: boolean;
   height: number;
-  screen?: boolean;
   insertRef: InsertRef;
 }) {
   return (
-    <div className={screen ? 'min-h-0 flex-1 pr-2' : 'pr-2'}>
+    <div className="pr-2">
       <Editor
-        height={screen ? '100%' : height}
+        height={height}
         language="markdown"
         value={value}
         onChange={(v) => onChange(v ?? '')}
@@ -53,7 +51,8 @@ export default function SourceEditor({
           scrollbar: { vertical: 'hidden', alwaysConsumeMouseWheel: false },
           fontFamily:
             'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
-          fontSize: 13,
+          // スマホは 16px。小さいと iPhone が画面を拡大する
+          fontSize: window.matchMedia('(max-width: 767px)').matches ? 16 : 13,
           lineHeight: 20,
           padding: { top: 8, bottom: 8 },
         }}

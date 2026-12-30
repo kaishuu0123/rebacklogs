@@ -50,14 +50,12 @@ export default function WysiwygEditor({
   onChange,
   autoFocus,
   height,
-  screen = false,
   insertRef,
 }: {
   value: string;
   onChange: (value: string) => void;
   autoFocus: boolean;
   height: number;
-  screen?: boolean;
   insertRef: InsertRef;
 }) {
   const { t } = useTranslation();
@@ -141,7 +139,7 @@ export default function WysiwygEditor({
         ? [turnIntoTextCommand.key]
         : [wrapInHeadingCommand.key, level],
     );
-  const toolClass = `inline-flex shrink-0 cursor-pointer items-center justify-center rounded hover:bg-accent ${screen ? 'size-11' : 'h-7 w-7'}`;
+  const toolClass = `inline-flex shrink-0 cursor-pointer items-center justify-center rounded hover:bg-accent h-7 w-7 max-md:h-9 max-md:w-[30px]`;
 
   const tools = [
     {
@@ -198,9 +196,7 @@ export default function WysiwygEditor({
 
   return (
     <>
-      <div
-        className={`flex gap-0.5 overflow-x-auto bg-muted/30 px-1 py-0.5 ${screen ? 'order-last shrink-0 border-t' : 'border-b'}`}
-      >
+      <div className="flex gap-0.5 overflow-x-auto border-b bg-muted/30 px-1 py-0.5">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button
@@ -246,8 +242,9 @@ export default function WysiwygEditor({
       </div>
       <div
         ref={rootRef}
-        style={screen ? undefined : { height }}
-        className={`wysiwyg prose prose-sm max-w-none overflow-y-auto px-3 ${screen ? 'min-h-0 flex-1 text-base' : 'text-sm'}`}
+        style={{ height }}
+        // 16px より小さいと、iPhone は入力のときに画面を拡大する
+        className="wysiwyg prose prose-sm max-w-none overflow-y-auto px-3 text-sm max-md:text-base"
       />
     </>
   );
