@@ -65,6 +65,7 @@ class Api::Writer
   def create_comment(number, body)
     session.require!('comments:write')
     ticket = session.ticket!(number)
+    writable_project!(ticket.project)
     comment = Comment.new(ticket: ticket, user: session.user, body: body.to_s)
     forbidden!('write comments') unless session.ability.can?(:create, comment)
     raise Api::Error.new(:unprocessable_content, 'invalid', 'body is required.') if comment.body.blank?
@@ -106,7 +107,14 @@ class Api::Writer
     raise Api::Error.new(:forbidden, 'forbidden_by_role', "Your role in this project cannot #{action}.")
   end
 
+  def writable_project!(project)
+    return unless project.archived?
+
+    raise Api::Error.new(:forbidden, 'project_archived', 'This project is archived, so it can only be read.')
+  end
+
   def writable!(ticket)
+    writable_project!(ticket.project)
     forbidden!('change tickets') unless session.ability.can?(:manage, ticket)
     ticket
   end

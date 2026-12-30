@@ -9,6 +9,7 @@ class ProjectsController < ApplicationController
     :groups, :add_group, :update_group, :delete_group,
     :delete_image,
     :destroy,
+    :archive, :unarchive,
     :project_tags
   ]
 
@@ -21,6 +22,8 @@ class ProjectsController < ApplicationController
 
   def index
     @sort = SORTS.key?(params[:sort]) ? params[:sort] : 'updated'
+    @include_archived = params[:archived] == '1'
+    @projects = @projects.not_archived unless @include_archived
     @projects = @projects.order(SORTS[@sort]).search_by_keyword(params[:keywords]).page(params[:page]).per(PROJECT_PER_PAGE)
     @opening_sprint_counts = Sprint.opening.where(project_id: @projects.map(&:id)).group(:project_id).count
     # 自分が属している自身のプロジェクトがない場合には作成を促すメッセージを表示するためのフラグ
@@ -119,6 +122,18 @@ class ProjectsController < ApplicationController
   end
 
   def closed_sprints
+  end
+
+  def archive
+    @project.update!(archived_at: Time.current) unless @project.archived?
+
+    redirect_to settings_project_path(@project), notice: t('message.project_archived')
+  end
+
+  def unarchive
+    @project.update!(archived_at: nil)
+
+    redirect_back_or_to settings_project_path(@project), notice: t('message.project_unarchived')
   end
 
   def settings

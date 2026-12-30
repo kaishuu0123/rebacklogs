@@ -3,6 +3,7 @@
 # Table name: projects
 #
 #  id            :bigint           not null, primary key
+#  archived_at   :datetime
 #  body          :text
 #  is_public     :boolean          default(FALSE)
 #  ticket_prefix :string           not null
@@ -27,6 +28,13 @@ class Project < ApplicationRecord
 
   validates :title, presence: true
   validates :ticket_prefix, presence: true, uniqueness: true, format: { with: /[a-zA-Z]/}
+
+  scope :archived, -> { where.not(archived_at: nil) }
+  scope :not_archived, -> { where(archived_at: nil) }
+
+  def archived?
+    archived_at.present?
+  end
 
   scope :search_by_keyword, -> (keywords) {
     if keywords.present?

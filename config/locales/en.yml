@@ -339,6 +339,8 @@ en:
       project_does_not_exists: "Project doesn't exist. Create one with the \"Create Project\" button."
       project_does_not_exists_when_keywords: "No project was found."
       is_public: Public
+      archived: Archived
+      include_archived: Show archived
       is_not_exists_own_project: "Can't find your own project. Create your project with the \"Create Project\" button."
     form:
       required: Required
@@ -369,7 +371,15 @@ en:
       title: "Almost there"
       lead: "Your external account has been verified. Choose the name and email address to use on %{app_name}."
       sign_up: "Register"
+  commons:
+    archive_banner:
+      message: "This project is archived. You can only read it."
+      restore: "Restore"
   message:
+    project_archived: "The project was archived."
+    project_unarchived: "The project was restored."
+    project_archived: "The project was archived."
+    project_unarchived: "The project was restored."
     access_token_revoked: "Revoked \"%{name}\"."
     invitation_revoked: "The invitation link was revoked."
     invitation_required: "You need an invitation link to sign up. Ask an administrator."

@@ -1,0 +1,8 @@
+<div class="flex flex-wrap items-center gap-2 border-b bg-amber-100 px-4 py-2 text-sm text-amber-900">
+  <i data-lucide="archive" class="size-4 shrink-0"></i>
+  <p class="mr-auto min-w-0 flex-1"><%= t('.message') %></p>
+  <% if can?(:unarchive, project) %>
+    <%= button_to t('.restore'), unarchive_project_path(project), method: :patch,
+          class: 'h-8 cursor-pointer rounded-md border bg-background px-3 text-sm font-medium text-foreground hover:bg-accent' %>
+  <% end %>
+</div>

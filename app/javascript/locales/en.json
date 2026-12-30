@@ -163,7 +163,14 @@
     },
     "profile": "Profile",
     "categoryLead": "Categories for stories. The color is used for backlog rows and badges. Drag to change the order.",
-    "statusLead": "The order from top to bottom becomes the order of the Kanban columns from left to right. Statuses marked \"Counts as done\" are counted as done in progress."
+    "statusLead": "The order from top to bottom becomes the order of the Kanban columns from left to right. Statuses marked \"Counts as done\" are counted as done in progress.",
+    "cleanup": {
+      "title": "Manage this project",
+      "archive": "Archive",
+      "archiveLead": "Removes it from the project list. Its contents stay readable but cannot be changed. You can restore it at any time.",
+      "unarchive": "Restore",
+      "unarchiveLead": "Stop archiving and allow changes again."
+    }
   },
   "message": {
     "readOnly": "You are viewing this project as a viewer. It is read-only.",

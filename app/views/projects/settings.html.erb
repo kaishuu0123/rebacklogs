@@ -6,6 +6,7 @@
       projectId: @project.id.to_s,
       projectTitle: @project.title,
       projectPath: project_path(@project),
+      archived: @project.archived?,
       activeTab: params[:tab] || 'general'
     } %>
   </div>

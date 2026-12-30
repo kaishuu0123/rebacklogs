@@ -21,6 +21,11 @@
   # 幅の狭い画面では、ヘッダーの引き出しメニューに同じものを出す
   @mobile_nav = nav
 %>
+<% if project.archived? %>
+  <% content_for :archive_banner do %>
+    <%= render 'commons/archive_banner', project: project %>
+  <% end %>
+<% end %>
 <div class="hidden md:flex">
   <%= turbo_mount "ProjectSidebar", props: nav %>
 </div>

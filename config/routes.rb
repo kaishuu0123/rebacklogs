@@ -50,6 +50,9 @@ Rails.application.routes.draw do
       get 'groups'
       get 'project_tags'
 
+      patch 'archive'
+      patch 'unarchive'
+
       post 'add_group'
       patch 'update_group/:group_id', action: 'update_group'
       delete 'delete_group/:group_id', action: 'delete_group'

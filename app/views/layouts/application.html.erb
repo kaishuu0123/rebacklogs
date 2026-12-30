@@ -32,6 +32,8 @@
       }
     } %>
 
+    <%= yield :archive_banner %>
+
     <%= yield %>
 
     <%= raw(Setting.body_custom_script) if Setting.body_custom_script.present? %>
