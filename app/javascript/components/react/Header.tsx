@@ -43,6 +43,7 @@ type Props = {
   signInPath: string;
   rootPath: string;
   demoMode?: boolean;
+  siteName: string;
   hideSignIn?: boolean;
 };
 
@@ -164,6 +165,7 @@ export default function Header({
   rootPath,
   demoMode,
   hideSignIn,
+  siteName,
 }: Props) {
   const { t } = useTranslation();
   return (
@@ -174,7 +176,7 @@ export default function Header({
           className="flex items-center gap-2 font-bold tracking-tight"
         >
           <AppIcon />
-          Re:Backlogs
+          {siteName}
         </a>
 
         <ul className="hidden md:flex items-center gap-1">

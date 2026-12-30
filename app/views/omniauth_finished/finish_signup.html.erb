@@ -1,40 +1,35 @@
 <div class="flex min-h-[calc(100vh-3.5rem)] items-center justify-center p-4">
-  <div class="w-full max-w-sm space-y-6">
+  <div class="w-full max-w-sm space-y-4">
     <div class="space-y-2 text-center">
-      <h1 class="text-2xl font-bold"><%= t('.sign_up_with_app_name', app_name: 'Re:Backlogs', default: 'Sign up to Re:Backlogs') %></h1>
+      <h1 class="text-xl font-bold"><%= t('.title') %></h1>
+      <p class="text-sm text-muted-foreground"><%= t('.lead', app_name: app_name) %></p>
     </div>
 
-    <div class="rounded-xl border bg-card shadow-sm p-8 space-y-4">
-      <%= form_with model: @user, url: finish_signup_path(@user), local: true do |f| %>
-        <% if @user.errors.any? %>
-          <div class="rounded-md bg-destructive/10 px-4 py-3 text-sm text-destructive">
-            <ul class="space-y-1">
-              <% @user.errors.full_messages.each do |msg| %>
-                <li><%= msg %></li>
-              <% end %>
-            </ul>
-          </div>
-        <% end %>
+    <div class="rounded-xl border bg-card shadow-sm p-6 space-y-4">
+      <%= form_with model: @user, url: finish_signup_path(@user), local: true, class: 'space-y-4' do |f| %>
+        <%= render 'shared/form_errors', record: @user %>
 
-        <div class="space-y-2">
-          <%= f.label :username, t('activerecord.attributes.user.username', default: 'Username'), class: 'block text-sm font-medium' %>
-          <%= f.text_field :username, autofocus: true, value: '',
-                placeholder: t('activerecord.attributes.user.username', default: 'Username'),
-                class: 'h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring' %>
+        <div class="space-y-1.5">
+          <%= f.label :username, t('activerecord.attributes.user.username'), class: 'block text-sm font-medium' %>
+          <%= f.text_field :username, autofocus: true, value: '', 'aria-describedby': 'username-hint',
+                class: 'h-9 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring' %>
+          <p id="username-hint" class="text-xs text-muted-foreground"><%= t('devise.shared.username_hint') %></p>
         </div>
 
-        <div class="space-y-2">
-          <%= f.label :email, t('activerecord.attributes.user.email', default: 'Email'), class: 'block text-sm font-medium' %>
+        <div class="space-y-1.5">
+          <%= f.label :email, t('activerecord.attributes.user.email'), class: 'block text-sm font-medium' %>
           <%= f.email_field :email, value: '',
-                placeholder: t('activerecord.attributes.user.email', default: 'Email'),
-                class: 'h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring' %>
+                class: 'h-9 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring' %>
         </div>
 
         <%= hidden_field_tag :provider, @provider %>
 
-        <%= f.submit t('.sign_up', default: 'Sign up'),
-              class: 'mt-2 h-10 w-full cursor-pointer rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90' %>
+        <%= f.submit t('.sign_up'), class: 'h-10 w-full cursor-pointer rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90' %>
       <% end %>
     </div>
+
+    <p class="text-center text-sm text-muted-foreground">
+      <%= link_to t('devise.shared.links.back_to_sign_in'), new_user_session_path, class: 'underline hover:text-foreground' %>
+    </p>
   </div>
 </div>

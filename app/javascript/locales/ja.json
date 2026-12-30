@@ -111,7 +111,12 @@
     "ticketCategories": "カテゴリ管理",
     "ticketStatuses": "ステータス管理",
     "theme": {
-      "default": "デフォルト (shadcn)"
+      "default": "デフォルト (shadcn)",
+      "title": "テーマ",
+      "search": "テーマ名で探す",
+      "notFound": "見つかりません。",
+      "showAll": "すべてのテーマを見る（{{count}}）",
+      "showLess": "主なテーマだけにする"
     },
     "general": {
       "title": "プロジェクト名",

@@ -1,34 +1,24 @@
 <div class="flex min-h-[calc(100vh-3.5rem)] items-center justify-center p-4">
-  <div class="w-full max-w-sm space-y-6">
+  <div class="w-full max-w-sm space-y-4">
     <div class="space-y-2 text-center">
-      <h1 class="text-2xl font-bold"><%= t('.change_your_password', default: 'Change your password') %></h1>
+      <h1 class="text-xl font-bold"><%= t('.change_your_password') %></h1>
     </div>
 
-    <div class="rounded-xl border bg-card shadow-sm p-8 space-y-4">
-      <%= form_for(resource, as: resource_name, url: password_path(resource_name), html: { method: :put }) do |f| %>
-        <%= render 'devise/shared/error_messages', resource: resource %>
+    <div class="rounded-xl border bg-card shadow-sm p-6 space-y-4">
+      <%= form_for(resource, as: resource_name, url: password_path(resource_name), html: { method: :put, class: 'space-y-4' }) do |f| %>
+        <%= render 'shared/form_errors', record: resource %>
         <%= f.hidden_field :reset_password_token %>
 
-        <div class="space-y-2">
-          <% min_len = @minimum_password_length ? " #{t('devise.shared.minimum_password_length', count: @minimum_password_length, default: "(#{@minimum_password_length} characters minimum)")}" : '' %>
-          <%= f.label :password, "#{t('.new_password', default: 'New password')}#{min_len}", class: 'text-sm font-medium' %>
-          <%= f.password_field :password, autofocus: true, autocomplete: 'new-password', placeholder: t('.password_placeholder', default: 'Enter new password'),
-                class: 'h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring' %>
-        </div>
+        <%= render 'shared/password_field', f: f, name: :password, label: t('.new_password'), autocomplete: 'new-password', autofocus: true,
+              hint: (@minimum_password_length && t('devise.shared.password_hint', count: @minimum_password_length)) %>
+        <%= render 'shared/password_field', f: f, name: :password_confirmation, label: t('.confirm_new_password'), autocomplete: 'new-password' %>
 
-        <div class="space-y-2">
-          <%= f.label :password_confirmation, t('.confirm_new_password', default: 'Confirm new password'), class: 'text-sm font-medium' %>
-          <%= f.password_field :password_confirmation, autocomplete: 'new-password', placeholder: t('.password_confirmation_placeholder', default: 'Re-enter new password'),
-                class: 'h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring' %>
-        </div>
-
-        <%= f.submit t('.change_my_password', default: 'Change my password'),
-              class: 'mt-2 h-10 w-full cursor-pointer rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90' %>
+        <%= f.submit t('.change_my_password'), class: 'h-10 w-full cursor-pointer rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90' %>
       <% end %>
     </div>
 
-    <div class="text-center text-sm text-muted-foreground space-y-1">
-      <%= render 'devise/shared/text_links' %>
-    </div>
+    <p class="text-center text-sm text-muted-foreground">
+      <%= link_to t('devise.shared.links.back_to_sign_in'), new_session_path(resource_name), class: 'underline hover:text-foreground' %>
+    </p>
   </div>
 </div>

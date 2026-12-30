@@ -93,11 +93,16 @@ ja:
     kanban:
   profiles:
     index:
-      user_settings: 個人設定
-      current_image: 現在の画像
-      change_password: パスワード変更
-      choose_a_file: ファイルを選択 ...
-      user_gravatar: Gravatar アイコンを使う
+      user_settings: "個人設定"
+      profile: "プロフィール"
+      profile_image: "プロフィール画像"
+      choose_image: "画像を選ぶ"
+      remove_image: "画像を外す"
+      readonly_note: "ユーザー名とメールアドレスは、ここでは変えられません。"
+      change_password: "パスワード変更"
+      new_password: "新しいパスワード"
+      new_password_confirmation: "新しいパスワード（確認）"
+      submit_password: "パスワードを変更"
   access_tokens:
     title: "アクセストークン"
     name: "名前"
@@ -186,10 +191,15 @@ ja:
         access_tokens: "アクセストークン"
     dashboard:
       index:
-        title: 一般設定
-        site_settings: サイト設定
-        theme_settings: テーマ
-        theme_description: アプリケーション全体のカラーテーマを選択します。
+        title: "一般設定"
+        site: "サイト"
+        site_name: "サイト名"
+        site_name_note: "画面の左上とブラウザのタブに出る名前です。"
+        advanced_scripts: "上級者向け: カスタムスクリプト"
+        scripts_set: "<head> と <body> に差し込むスクリプト。設定あり"
+        scripts_unset: "<head> と <body> に差し込むスクリプト。未設定"
+        unsaved_note: "保存するまで反映されません"
+        save: "保存する"
     external_logins:
       saml:
         sign_requests: "IdP への要求に署名する"
@@ -383,8 +393,9 @@ ja:
     need_info_before_signup: 登録前にユーザ名とメールアドレスの入力が必要です
   omniauth_finished:
     finish_signup:
-      sign_up_with_app_name: "%{app_name} アカウント登録"
-      sign_up: アカウント登録
+      title: "あと少しで登録できます"
+      lead: "外部のアカウントで本人確認が済みました。%{app_name} で使う名前とメールアドレスを決めてください。"
+      sign_up: "登録する"
   groups:
     personal_note_other: "このユーザー 1 人だけのグループです。ほかの人は入れられません。"
     personal_row: "個人グループ。あなた 1 人だけのグループです。ほかの人は入れられません。"
