@@ -3,6 +3,8 @@
   <div class="flex-1 min-w-0">
     <%= turbo_mount "ClosedSprints", props: {
       projectId: @project.id.to_s,
+      projectTitle: @project.title,
+      projectPath: project_path(@project),
       initialTicket: initial_ticket(@project),
       access: project_access(@project)
     } %>

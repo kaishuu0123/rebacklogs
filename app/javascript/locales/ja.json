@@ -72,7 +72,9 @@
     "closedSprints": "クローズされた Sprint",
     "backlog": "バックログ",
     "description": "説明",
-    "ticketList": "チケット一覧"
+    "ticketList": "チケット一覧",
+    "storyDone": "完了",
+    "storyNotDone": "未完了"
   },
   "ticket": {
     "title": "タイトル",
@@ -212,7 +214,8 @@
     "failedToAddMember": "メンバーの追加に失敗しました。",
     "failedToRemoveMember": "メンバーを外せませんでした。",
     "notFound": "見つかりません",
-    "failedToReorder": "並び順を保存できませんでした。"
+    "failedToReorder": "並び順を保存できませんでした。",
+    "howToCloseSprint": "Sprint の「…」メニューの「Sprint をクローズする」で閉じると、ここに並びます。"
   },
   "sync": {
     "unavailable": "同期不可",
@@ -351,5 +354,11 @@
     "updated": "{{count}} 件を変えました",
     "conflict": "ほかの人が先に変えたチケットがあるため、何も変えていません（{{numbers}}）。いまの内容を確かめて、もう一度やってください。",
     "updateFailed": "変えられませんでした。"
+  },
+  "pagination": {
+    "label": "ページ送り",
+    "previous": "前のページ",
+    "next": "次のページ",
+    "closedSprints": "全 {{total}} 本・{{perPage}} 本ずつ・新しい順"
   }
 }

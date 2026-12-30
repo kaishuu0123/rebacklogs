@@ -1,3 +1,6 @@
+json.total @total
+json.page @page
+json.per_page @per_page
 json.sprints do
   json.array! @sprints do |sprint|
     json.extract! sprint, *Sprint.attribute_names
