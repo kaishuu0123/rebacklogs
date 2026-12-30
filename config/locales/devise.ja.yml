@@ -76,7 +76,7 @@ ja:
         message: ログイン失敗が繰り返されたため、アカウントはロックされています。
         subject: アカウントの凍結解除について
     omniauth_callbacks:
-      failure: "%{kind} アカウントによる認証に失敗しました。理由：（%{reason}）"
+      failure: "%{kind} アカウントで認証できませんでした。理由：（%{reason}）"
       success: "%{kind} アカウントによる認証に成功しました。"
     passwords:
       edit:
