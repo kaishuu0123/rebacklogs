@@ -2,6 +2,7 @@
 class TicketAttachmentsController < ApplicationController
   wrap_parameters false
 
+  before_action :set_paper_trail_whodunnit
   before_action :set_ticket
 
   def create
@@ -20,8 +21,8 @@ class TicketAttachmentsController < ApplicationController
   end
 
   def destroy
-    @ticket.files.attachments.find(params[:attachment_id]).purge
-    @ticket.touch
+    # purge は履歴を残さない消し方なので、destroy を使う。ファイルはジョブが消す
+    @ticket.files.attachments.find(params[:attachment_id]).destroy!
 
     head :no_content
   end

@@ -53,6 +53,7 @@ class Project < ApplicationRecord
       ticket_ids = mine.pluck(:id)
       attachments = ActiveStorage::Attachment.where(record_type: 'Ticket', record_id: ticket_ids).to_a
       Comment.where(ticket_id: ticket_ids).delete_all
+      AttachmentHistory.delete_for(ticket_ids)
       TagTicket.where(ticket_id: ticket_ids).or(TagTicket.where(tag_id: tags.select(:id))).delete_all
       PaperTrail::Version.where(item_type: 'Ticket', item_id: ticket_ids).delete_all
       # タスクはストーリーを参照しているので、先に外す
