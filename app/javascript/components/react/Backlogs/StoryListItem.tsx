@@ -8,15 +8,18 @@ import { toast } from 'sonner';
 import { useIsTouch } from '~/hooks/useMediaQuery';
 import { useAccess } from '../shared/access';
 import { idealTextColor } from '../shared/colorUtils';
+import { ignoreComposingEnter } from '../shared/ime';
 import { showRejected } from '../shared/RejectedNotice';
 import { useIsSelectedTicket } from '../shared/selectedTicket';
 import { ConflictError, patchTicket } from '../shared/ticketUpdate';
 import type { Story } from '../shared/types';
+import CategorySelect, { useCategories } from './CategorySelect';
 import RowMenu from './RowMenu';
 
 interface RowUpdate {
   title: string;
   point: number | null;
+  project_ticket_category_id: number | null;
   generation: number;
 }
 
@@ -46,6 +49,8 @@ export default function StoryListItem({
       ? String(story.point)
       : '',
   );
+  const savedCategory = story.project_ticket_category?.id?.toString() ?? '';
+  const [categoryId, setCategoryId] = useState(savedCategory);
   const titleRef = useRef<HTMLInputElement>(null);
   const pointRef = useRef<HTMLInputElement>(null);
 
@@ -71,6 +76,7 @@ export default function StoryListItem({
         ? String(story.point)
         : '',
     );
+    setCategoryId(story.project_ticket_category?.id?.toString() ?? '');
   }, [story]);
 
   const refresh = () =>
@@ -103,17 +109,28 @@ export default function StoryListItem({
   };
 
   const isSelected = useIsSelectedTicket(story.id);
-  const catColor = story.project_ticket_category?.color ?? '#ffffff';
+  // 編集中は、選んでいるカテゴリの色を先に出す
+  const categories = useCategories(projectId);
+  const pickedColor = categories.find(
+    (c) => String(c.id) === categoryId,
+  )?.color;
+  const catColor =
+    (isEdit ? pickedColor : story.project_ticket_category?.color) ?? '#ffffff';
   const textStyle = { color: idealTextColor(catColor) };
   const bgStyle = { backgroundColor: catColor };
 
   const editDone = (save: boolean) => {
     setIsEdit(false);
     const nextPoint = point === '' ? null : Number.parseFloat(point);
-    if (save && (title !== story.title || nextPoint !== story.point)) {
+    const changed =
+      title !== story.title ||
+      nextPoint !== story.point ||
+      categoryId !== savedCategory;
+    if (save && changed) {
       updateMutation.mutate({
         title,
         point: nextPoint,
+        project_ticket_category_id: categoryId ? Number(categoryId) : null,
         generation: editGeneration.current,
       });
     } else {
@@ -123,6 +140,7 @@ export default function StoryListItem({
           ? String(story.point)
           : '',
       );
+      setCategoryId(savedCategory);
     }
   };
 
@@ -151,24 +169,23 @@ export default function StoryListItem({
             e.preventDefault();
             editDone(true);
           }}
+          onKeyDown={ignoreComposingEnter}
         >
           <div className="flex items-center gap-2">
             <span className="text-muted-foreground/40">
               <GripVertical size={12} />
             </span>
-            <a
-              href={`/${story.ticket_number_with_ticket_prefix}`}
-              className="shrink-0 rounded-md border border-border bg-background px-1.5 py-px font-mono text-xs text-foreground"
-              onClick={(e) => e.stopPropagation()}
-            >
-              {story.ticket_number_with_ticket_prefix}
-            </a>
+            <CategorySelect
+              projectId={projectId}
+              value={categoryId}
+              onChange={setCategoryId}
+            />
             <input
               ref={titleRef}
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="flex-1 rounded border border-border bg-background px-2 py-0.5"
+              className="min-w-0 flex-1 rounded border border-border bg-background px-2 py-0.5"
             />
             <input
               ref={pointRef}
@@ -176,20 +193,20 @@ export default function StoryListItem({
               value={point}
               onChange={(e) => setPoint(e.target.value)}
               step={0.5}
-              className="w-16 rounded border border-border bg-background px-2 py-0.5"
+              className="w-16 shrink-0 rounded border border-border bg-background px-2 py-0.5"
             />
           </div>
           <div className="mt-1 flex justify-end gap-1">
             <button
               type="submit"
-              className="inline-flex items-center gap-1 h-6 cursor-pointer rounded bg-primary px-2 text-sm text-primary-foreground"
+              className="inline-flex h-6 cursor-pointer items-center gap-1 rounded bg-primary px-2 text-sm text-primary-foreground"
             >
               <Check size={16} /> {t('action.save')}
             </button>
             <button
               type="button"
               onClick={() => editDone(false)}
-              className="inline-flex items-center gap-1 h-6 cursor-pointer rounded border border-border bg-background px-2 text-sm"
+              className="inline-flex h-6 cursor-pointer items-center gap-1 rounded border border-border bg-background px-2 text-sm text-foreground"
             >
               <Ban size={16} /> {t('action.cancel')}
             </button>
