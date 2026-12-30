@@ -44,6 +44,7 @@ import {
 import { formatSprintPeriod } from '../shared/sprintPeriod';
 import TicketModal from '../shared/TicketModal';
 import TicketPanel from '../shared/TicketPanel';
+import { badgeGroupHover } from '../shared/ticketBadge';
 import { ConflictError, patchTicket } from '../shared/ticketUpdate';
 import type { Story, Task, TicketStatus, User } from '../shared/types';
 import { type OpenTicket, useOpenTicket } from '../shared/useOpenTicket';
@@ -701,9 +702,11 @@ function StoryRows({
           <button
             type="button"
             onClick={() => onOpenStoryModal(story.id)}
-            className="flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-1.5 text-left"
+            className="group/ticket flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-1.5 text-left"
           >
-            <span className="shrink-0 rounded-md border border-border bg-background px-1.5 py-px font-mono text-xs text-foreground">
+            <span
+              className={`shrink-0 rounded-md border border-border bg-background px-1.5 py-px font-mono text-xs text-foreground ${badgeGroupHover}`}
+            >
               {story.ticket_number_with_ticket_prefix}
             </span>
             {story.project_ticket_category && (
@@ -766,10 +769,12 @@ function StoryRows({
             <button
               type="button"
               onClick={() => onOpenStoryModal(story.id)}
-              className={`flex cursor-pointer items-center gap-1.5 rounded text-left${isSelected ? ' ring-2 ring-primary ring-offset-2' : ''}`}
+              className={`group/ticket flex cursor-pointer items-center gap-1.5 rounded text-left${isSelected ? ' ring-2 ring-primary ring-offset-2' : ''}`}
               aria-current={isSelected || undefined}
             >
-              <span className="shrink-0 rounded-md border border-border bg-background px-1.5 py-px font-mono text-xs text-foreground">
+              <span
+                className={`shrink-0 rounded-md border border-border bg-background px-1.5 py-px font-mono text-xs text-foreground ${badgeGroupHover}`}
+              >
                 {story.ticket_number_with_ticket_prefix}
               </span>
               {story.project_ticket_category && (

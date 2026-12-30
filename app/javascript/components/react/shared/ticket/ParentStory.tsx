@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { categoryBadgeStyle } from '../colorUtils';
+import { badgeGroupHover } from '../ticketBadge';
 import type { Task } from '../types';
 
 export default function ParentStory({
@@ -17,9 +18,11 @@ export default function ParentStory({
       <button
         type="button"
         onClick={onOpen}
-        className="flex min-w-0 cursor-pointer items-center gap-2 text-left hover:underline"
+        className="group/ticket flex min-w-0 cursor-pointer items-center gap-2 text-left hover:underline"
       >
-        <span className="shrink-0 rounded-md border border-border bg-background px-1.5 py-px font-mono text-xs text-foreground">
+        <span
+          className={`shrink-0 rounded-md border border-border bg-background px-1.5 py-px font-mono text-xs text-foreground ${badgeGroupHover}`}
+        >
           {story.ticket_number_with_ticket_prefix}
         </span>
         <span className="truncate" title={story.title}>

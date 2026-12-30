@@ -15,6 +15,7 @@ import {
   useIsSelectedTicket,
 } from '../shared/selectedTicket';
 import TicketPanel from '../shared/TicketPanel';
+import { badgeHover } from '../shared/ticketBadge';
 import type { Sprint, Story } from '../shared/types';
 import { type OpenTicket, useOpenTicket } from '../shared/useOpenTicket';
 import Pagination from './Pagination';
@@ -227,7 +228,7 @@ function StoryRow({
       <button
         type="button"
         onClick={() => onOpen(story.id)}
-        className="shrink-0 rounded-md border border-border bg-background px-1.5 py-px font-mono text-xs text-foreground hover:bg-muted/50"
+        className={`shrink-0 cursor-pointer rounded-md border border-border bg-background px-1.5 py-px font-mono text-xs text-foreground ${badgeHover}`}
       >
         {story.ticket_number_with_ticket_prefix}
       </button>
