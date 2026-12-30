@@ -42,10 +42,10 @@ Backlogs にはいくつかの用語があります。
 
 * Backlogs
     * ストーリーを溜めて置く場所です
-    * 既存の Sprint に縛られず、ストーリーを追加していきます。
-* Sprints
+    * 既存のスプリントに縛られず、ストーリーを追加していきます。
+* スプリント
     * 定められた期間内にストーリーを消化する基本単位です。大体は 2週間で区切られます。
-    * Backlogs からストーリーを Sprint に追加して、計画を立てます
+    * Backlogs からストーリーをスプリントに追加して、計画を立てます
 * ストーリー
     * 何かを成し遂げるための具体的な粒度を表します
     * ソフトウェア開発に利用するときには「〜できる」という形式で書くのが基本です
@@ -122,21 +122,21 @@ curl -H "Authorization: Bearer <トークン>" https://rebacklogs.example.com/ap
 | メソッドとパス | すること | アビリティ |
 |---|---|---|
 | `GET /api/v1/projects` | プロジェクトの一覧 | `projects:read` |
-| `GET /api/v1/projects/:prefix` | ステータス、カテゴリ、メンバー、進行中の Sprint | `projects:read` |
-| `GET /api/v1/projects/:prefix/sprints` | Sprint の一覧、新しい順（`?closed=false` で進行中、`?closed=true` でクローズしたものだけ） | `projects:read` |
-| `GET /api/v1/sprints/:id` | Sprint のストーリーと進み具合 | `projects:read` `tickets:read` |
-| `GET /api/v1/projects/:prefix/velocity` | クローズした Sprint の完了ポイントと、直近 5 本の平均 | `projects:read` `tickets:read` |
+| `GET /api/v1/projects/:prefix` | ステータス、カテゴリ、メンバー、進行中のスプリント | `projects:read` |
+| `GET /api/v1/projects/:prefix/sprints` | スプリントの一覧、新しい順（`?closed=false` で進行中、`?closed=true` でクローズしたものだけ） | `projects:read` |
+| `GET /api/v1/sprints/:id` | スプリントのストーリーと進み具合 | `projects:read` `tickets:read` |
+| `GET /api/v1/projects/:prefix/velocity` | クローズしたスプリントの完了ポイントと、直近 5 本の平均 | `projects:read` `tickets:read` |
 | `GET /api/v1/tickets` | チケットを探す | `tickets:read` |
 | `GET /api/v1/tickets/:number` | 説明、コメント、タスク | `tickets:read` |
 | `GET /api/v1/tickets/:number/history` | 変更履歴 | `tickets:read` |
 | `POST /api/v1/tickets` | ストーリー（タスクも一緒に）またはタスクを作る | `tickets:write` |
-| `PATCH /api/v1/tickets/:number` | 変える、Sprint に移す、並べ替える | `tickets:write` |
+| `PATCH /api/v1/tickets/:number` | 変更する、スプリントに移動する、並べ替える | `tickets:write` |
 | `POST /api/v1/tickets/:number/comments` | コメントする | `comments:write` |
 
 - 検索結果は新しい順です
 - 探すときの条件: `project` `type` `state`（指定がなければ `all`。ほかに `open` `done`） `status` `category` `assignee`（`me`、`none`、ユーザー名） `sprint`（どれにも入っていないものは `backlog`） `tag` `q` `page`
-- `PATCH` には、チケットを読んだときの `generation_number` を付けてください。そのあとに別の人が変えていた場合は、保存せず、変わった内容と一緒に `409` を返します
-- エラーには、次に何をすればよいか（選べる値など）が入ります
+- `PATCH` には、チケットを読んだときの `generation_number` を付けてください。そのあとに別の人が変更していた場合は、保存せず、変更された内容と一緒に `409` を返します
+- エラーには、次に何をすればよいか（選択肢など）が入ります
 
 ### MCP
 
@@ -145,7 +145,7 @@ claude mcp add --transport http rebacklogs https://rebacklogs.example.com/mcp \
   --header "Authorization: Bearer <トークン>"
 ```
 
-読み取りのツールは `list_projects` `get_project` `search_tickets` `get_ticket` `get_sprint` `get_ticket_history` `get_velocity`、書き込みのツールは `create_ticket` `update_ticket` `add_comment` です。消す、まとめて変える、Sprint をクローズする、ユーザーや設定を管理するツールはありません。
+読み取りのツールは `list_projects` `get_project` `search_tickets` `get_ticket` `get_sprint` `get_ticket_history` `get_velocity`、書き込みのツールは `create_ticket` `update_ticket` `add_comment` です。消す、まとめて変更する、スプリントをクローズする、ユーザーや設定を管理するツールはありません。
 
 カスタムフィールドは、`custom_fields` に `{"名前": "値"}` の形で読み書きします（`null` で消します）。チケットの検索では `?custom_fields[名前]=値` で絞れます。
 

@@ -27,7 +27,7 @@ ja:
   mobile_title:
     settings: 設定
     ticket_list: チケット一覧
-    closed_sprints: クローズされた Sprint
+    closed_sprints: クローズされたスプリント
   actions:
     sign_in: 'ログイン'
     sign_out: 'ログアウト'
@@ -68,9 +68,9 @@ ja:
       message: "このプロジェクトはアーカイブ済みです。読み込みだけできます。"
       restore: "元に戻す"
     sidebar:
-      opening_sprints: オープン中の Sprint
+      opening_sprints: オープン中のスプリント
       settings: プロジェクト設定
-      closed_sprints: クローズした Sprint
+      closed_sprints: クローズしたスプリント
   projects:
     index:
       title: プロジェクト
@@ -82,8 +82,8 @@ ja:
         title: 名前順
         created: 作成が新しい順
       opening_sprints:
-        one: 進行中の Sprint %{count}
-        other: 進行中の Sprint %{count}
+        one: 進行中のスプリント %{count}
+        other: 進行中のスプリント %{count}
       count:
         one: "%{count} 件"
         other: "%{count} 件"
@@ -92,7 +92,7 @@ ja:
       is_public: 公開
       archived: アーカイブ済み
       include_archived: アーカイブ済みも表示
-      is_not_exists_own_project: あなた自身のプロジェクトが見つかりません。「プロジェクトを作成」ボタンであなたのプロジェクトを作ってみましょう。
+      is_not_exists_own_project: 所属しているプロジェクトがありません。「プロジェクトを作成」ボタンで作ってみましょう。
     show:
     form:
       required: 必須
@@ -103,7 +103,7 @@ ja:
       numbers_become_suffix: になります
       prefix_help: 英字の大文字で数文字。
       public: ログインした人全員に公開する
-      public_help: このサーバーにログインした人なら、だれでも読めます（読み込みのみ）。オフにすると、プロジェクトに所属している人だけが見られます。
+      public_help: このサーバーにログインしている人なら、誰でも閲覧できます。オフにすると、プロジェクトに所属している人だけが閲覧できます。
       cancel: キャンセル
       submit: 作成する
   sprints:
@@ -115,7 +115,7 @@ ja:
       profile_image: "プロフィール画像"
       choose_image: "画像を選ぶ"
       remove_image: "画像を外す"
-      readonly_note: "ユーザー名とメールアドレスは、ここでは変えられません。"
+      readonly_note: "ユーザー名とメールアドレスは、ここでは変更できません。"
       change_password: "パスワード変更"
       new_password: "新しいパスワード"
       new_password_confirmation: "新しいパスワード（確認）"
@@ -142,9 +142,9 @@ ja:
       one: "あと %{count} 日"
       other: "あと %{count} 日"
     ability_descriptions:
-      projects_read: "プロジェクト、Sprint、選べる値（ステータス、カテゴリ、メンバー）を読む"
+      projects_read: "プロジェクト、スプリント、選択肢（ステータス、カテゴリ、メンバー）を読む"
       tickets_read: "チケット、コメント、変更履歴を読む"
-      tickets_write: "チケットを作る・変える・動かす"
+      tickets_write: "チケットを作る・変更する・動かす"
       comments_write: "コメントを書く"
     index:
       lead: "API や MCP から、Re:Backlogs を使うためのトークンです。できることは、あなた自身の権限を越えません。"
@@ -225,7 +225,7 @@ ja:
         access_key_id: "アクセスキー ID"
         access_key_note: "空にすると、サーバーに割り当てた役割（IAM）を使います。"
         secret_access_key: "シークレットアクセスキー"
-        secret_saved: "保存済み。変えるときだけ入力"
+        secret_saved: "保存済み。変更するときだけ入力"
         secret_note: "暗号化して保存します。画面には出しません。"
         endpoint: "エンドポイント（任意）"
         endpoint_note: "MinIO や R2 などの互換ストレージを使うときに入れます。"
@@ -381,7 +381,7 @@ ja:
         client_id: クライアント ID
         client_secret: クライアントシークレット
         from_environment: 環境変数の値を使用中
-        secret_saved: 保存済み。変えるときだけ入力
+        secret_saved: 保存済み。変更するときだけ入力
         secret_note: 暗号化して保存します。画面には出しません。
         callback_url: コールバック URL
         copy_callback_url: コールバック URL をコピー
@@ -477,7 +477,7 @@ ja:
     personal: "個人グループ"
     personal_note: "あなた 1 人だけのグループです。ほかの人は入れられません。"
     summary: "%{members} 人・%{projects} プロジェクト"
-    rename: "名前を変える"
+    rename: "名前を変更"
     delete: "グループを消す"
     add_member: "メンバーを追加"
     username: "ユーザー名"
@@ -500,4 +500,4 @@ ja:
     destroyed: "グループを消しました。"
     left: "グループを抜けました。"
     user_not_found: "そのユーザー名の人は見つかりません。"
-    personal_fixed: "個人グループは変えられません。"
+    personal_fixed: "個人グループは変更できません。"
