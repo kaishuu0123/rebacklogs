@@ -1,15 +1,23 @@
-import { MouseSensor, TouchSensor, useSensor, useSensors } from '@dnd-kit/core';
-import type { MouseEvent, TouchEvent } from 'react';
+import {
+  PointerSensor,
+  TouchSensor,
+  useSensor,
+  useSensors,
+} from '@dnd-kit/core';
+import type { PointerEvent, TouchEvent } from 'react';
 
 const within = (target: EventTarget | null, selector: string) =>
   target instanceof Element && target.closest(selector) !== null;
 
-// マウスはどこでもつかめる。ボタンやリンク([data-no-drag])からは始めない
-class MouseDrag extends MouseSensor {
+// マウスとトラックパッドはどこでもつかめる。ボタンやリンク([data-no-drag])からは始めない。
+// mousedown ではなく pointerdown で始める(Mac のトラックパッドで軽く触れてのドラッグのため)。
+// 指とペンは、下の TouchDrag が受け持つ
+class MouseDrag extends PointerSensor {
   static activators = [
     {
-      eventName: 'onMouseDown' as const,
-      handler: ({ nativeEvent }: MouseEvent) =>
+      eventName: 'onPointerDown' as const,
+      handler: ({ nativeEvent }: PointerEvent) =>
+        nativeEvent.pointerType === 'mouse' &&
         nativeEvent.button === 0 &&
         !within(nativeEvent.target, '[data-no-drag]'),
     },
