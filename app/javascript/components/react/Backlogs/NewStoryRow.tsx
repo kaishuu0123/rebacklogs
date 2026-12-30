@@ -70,8 +70,8 @@ export default function NewStoryRow({
           if (e.key === 'Escape' && !e.nativeEvent.isComposing) onClose();
         }}
       >
-        <div className="flex items-center gap-2 max-md:gap-1">
-          <span className="text-muted-foreground/40 max-md:hidden">
+        <div className="flex items-center gap-2">
+          <span className="text-muted-foreground/40">
             <GripVertical size={12} />
           </span>
           <CategorySelect
@@ -95,25 +95,23 @@ export default function NewStoryRow({
             step={0.5}
             aria-label={t('ticket.point')}
             placeholder={t('ticket.point')}
-            className="w-16 shrink-0 rounded border border-border bg-background px-2 max-md:w-14 max-md:px-1 py-0.5 placeholder:text-xs"
+            className="w-16 shrink-0 rounded border border-border bg-background px-2 py-0.5 placeholder:text-xs"
           />
+        </div>
+        <div className="mt-1 flex justify-end gap-1">
           <button
             type="submit"
             disabled={!title.trim() || create.isPending}
-            aria-label={t('action.save')}
-            title={t('action.save')}
-            className="inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded bg-primary text-primary-foreground disabled:cursor-default disabled:opacity-50"
+            className="inline-flex h-6 cursor-pointer items-center gap-1 rounded bg-primary px-2 text-sm text-primary-foreground disabled:cursor-default disabled:opacity-50"
           >
-            <Check size={16} />
+            <Check size={16} /> {t('action.save')}
           </button>
           <button
             type="button"
             onClick={onClose}
-            aria-label={t('action.cancel')}
-            title={t('action.cancel')}
-            className="inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded border border-border bg-background text-foreground"
+            className="inline-flex h-6 cursor-pointer items-center gap-1 rounded border border-border bg-background px-2 text-sm text-foreground"
           >
-            <Ban size={14} />
+            <Ban size={16} /> {t('action.cancel')}
           </button>
         </div>
       </form>
