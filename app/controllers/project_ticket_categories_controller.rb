@@ -1,4 +1,6 @@
 class ProjectTicketCategoriesController < ApplicationController
+  include Reorderable
+
   authorize_resource
 
   before_action :set_project_ticket_category, only: [

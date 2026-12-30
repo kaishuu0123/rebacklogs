@@ -22,8 +22,8 @@
     "comment": "Comment",
     "selectGroup": "Select Group",
     "addGroup": "Add Group",
-    "addCategory": "Add Category",
-    "addStatus": "Add Status",
+    "addCategory": "Add category",
+    "addStatus": "Add status",
     "viewKanban": "View Kanban",
     "editSprint": "Edit name and dates",
     "closeSprint": "Close Sprint",
@@ -46,7 +46,9 @@
     "discard": "Discard",
     "retry": "Try again",
     "backToTicketList": "Back to tickets",
-    "viewUnfinished": "View unfinished tickets"
+    "viewUnfinished": "View unfinished tickets",
+    "reorder": "Reorder",
+    "reorderItem": "Move {{name}}"
   },
   "title": {
     "relatedTasks": "Related Tasks",
@@ -91,15 +93,14 @@
   "category": {
     "title": "Title",
     "sortOrder": "Sort Order",
-    "sort_order": "Sort Order",
-    "color": "Color"
+    "color": "Color",
+    "preview": "Preview"
   },
   "status": {
     "title": "Title",
     "sortOrder": "Sort Order",
-    "sort_order": "Sort Order",
     "isDone": "Done?",
-    "is_done": "Done?"
+    "is_done": "Counts as done"
   },
   "settings": {
     "settings": "Settings",
@@ -140,7 +141,9 @@
       "categories": "Categories",
       "statuses": "Statuses"
     },
-    "profile": "Profile"
+    "profile": "Profile",
+    "categoryLead": "Categories for stories. The color is used for backlog rows and badges. Drag to change the order.",
+    "statusLead": "The order from top to bottom becomes the order of the Kanban columns from left to right. Statuses marked \"Counts as done\" are counted as done in progress."
   },
   "message": {
     "readOnly": "You are viewing this project as a viewer. It is read-only.",
@@ -210,7 +213,8 @@
     "enterUrl": "Enter the link URL",
     "failedToAddMember": "Failed to add the member.",
     "failedToRemoveMember": "Failed to remove the member.",
-    "notFound": "Not found"
+    "notFound": "Not found",
+    "failedToReorder": "Could not save the order."
   },
   "sync": {
     "unavailable": "sync unavailable",

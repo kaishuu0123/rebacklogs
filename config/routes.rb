@@ -20,8 +20,12 @@ Rails.application.routes.draw do
     get '/sprints/:id/kanban', to: 'sprints#kanban', as: 'sprint_kanban'
     get '/sprints/:id/kanban/api', to: 'sprints#kanban_api'
 
-    resources :project_ticket_categories, constraints: { format: :json }
-    resources :project_ticket_statuses, constraints: { format: :json }
+    resources :project_ticket_categories, constraints: { format: :json } do
+      patch :reorder, on: :collection
+    end
+    resources :project_ticket_statuses, constraints: { format: :json } do
+      patch :reorder, on: :collection
+    end
 
     resources :stories, controller: :tickets, type: Story, constraints: { format: :json } do
       resources :comments
