@@ -12,6 +12,7 @@ import { showRejected } from '../shared/RejectedNotice';
 import { useIsSelectedTicket } from '../shared/selectedTicket';
 import { ConflictError, patchTicket } from '../shared/ticketUpdate';
 import type { Story } from '../shared/types';
+import RowMenu from './RowMenu';
 
 interface RowUpdate {
   title: string;
@@ -256,6 +257,7 @@ export default function StoryListItem({
               ? Number(story.point).toFixed(1)
               : '-'}
           </button>
+          <RowMenu story={story} />
         </div>
       )}
       {story.tags && story.tags.length > 0 && (

@@ -50,7 +50,9 @@
     "reorderItem": "{{name}} の位置を変える",
     "openMenu": "メニューを開く",
     "menu": "メニュー",
-    "moreSprints": "他 {{count}}"
+    "moreSprints": "他 {{count}}",
+    "rowMenu": "{{number}} の操作",
+    "chooseDestination": "移動先を選ぶ"
   },
   "title": {
     "relatedTasks": "関連するタスク",

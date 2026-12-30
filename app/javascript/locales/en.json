@@ -51,7 +51,9 @@
     "reorderItem": "Move {{name}}",
     "openMenu": "Open menu",
     "menu": "Menu",
-    "moreSprints": "{{count}} more"
+    "moreSprints": "{{count}} more",
+    "rowMenu": "Actions for {{number}}",
+    "chooseDestination": "Move to"
   },
   "title": {
     "relatedTasks": "Related Tasks",
