@@ -39,7 +39,8 @@ export interface Options {
   statuses: (Choice & { done: boolean })[];
   categories: Choice[];
   assignees: Choice[];
-  sprints: Choice[];
+  members: Choice[];
+  sprints: (Choice & { closed: boolean })[];
   tags: Choice[];
 }
 
@@ -88,6 +89,20 @@ export function readView(search: string, options: Options): View {
     if (row.op && OPERATORS[field].includes(row.op)) {
       conditions.push({ field, op: row.op, values: row.values });
     }
+  }
+
+  // Sprint のメニューの「未完了のチケットを見る」から来たとき
+  const unfinished = params.get('unfinished_sprint');
+  if (unfinished) {
+    return {
+      conditions: [
+        { field: 'sprint', op: 'in', values: [unfinished] },
+        ...defaultConditions(options),
+      ],
+      sort: 'number',
+      dir: 'desc',
+      page: 1,
+    };
   }
 
   return {

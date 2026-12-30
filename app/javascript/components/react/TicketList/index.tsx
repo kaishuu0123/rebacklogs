@@ -6,7 +6,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
-import { ArrowDown, ArrowUp, Plus } from 'lucide-react';
+import { ArrowDown, ArrowUp, Plus, User } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -17,12 +17,13 @@ import {
 } from '~/components/ui/dropdown-menu';
 import { useProjectChannel } from '~/hooks/useProjectChannel';
 import api from '~/lib/api';
-import { type Access, AccessContext } from '../shared/access';
+import { type Access, AccessContext, useAccess } from '../shared/access';
 import { categoryBadgeStyle } from '../shared/colorUtils';
 import SyncIndicator from '../shared/SyncIndicator';
 import TicketPanel from '../shared/TicketPanel';
 import { type OpenTicket, useOpenTicket } from '../shared/useOpenTicket';
 import ViewerBanner from '../shared/ViewerBanner';
+import BulkBar from './BulkBar';
 import ConditionRow from './ConditionRow';
 import {
   applied,
@@ -41,6 +42,7 @@ import {
 
 interface Row {
   id: number;
+  generation_number: number;
   type: 'stories' | 'tasks';
   number: string;
   title: string;
@@ -105,6 +107,8 @@ function TicketListContent({
 }: Props) {
   const { t } = useTranslation();
   const qc = useQueryClient();
+  const { canWrite } = useAccess();
+  const [selectedIds, setSelectedIds] = useState<number[]>([]);
   const { lastReceivedAt, connectionStatus } = useProjectChannel(projectId);
   const [view, setView] = useState<View>(() =>
     readView(window.location.search, options),
@@ -126,7 +130,7 @@ function TicketListContent({
   const writeUrl = useCallback(() => {
     const url = new URL(window.location.href);
     for (const key of [...url.searchParams.keys()]) {
-      if (/^(c\[|all$|sort$|dir$|page$)/.test(key))
+      if (/^(c\[|all$|sort$|dir$|page$|unfinished_sprint$)/.test(key))
         url.searchParams.delete(key);
     }
     for (const [key, value] of viewParams(viewRef.current, options)) {
@@ -162,6 +166,10 @@ function TicketListContent({
     retry: false,
   });
 
+  // 条件や並びを変えたら、選んだものは捨てる
+  // biome-ignore lint/correctness/useExhaustiveDependencies: 問い合わせが変わるたび
+  useEffect(() => setSelectedIds([]), [query]);
+
   // 条件や並びを変えたら、1 ページ目に戻る
   const change = (next: Partial<View>) =>
     setView((current) => ({ ...current, page: 1, ...next }));
@@ -179,7 +187,10 @@ function TicketListContent({
       case 'category':
         return options.categories;
       case 'assignee':
-        return options.assignees;
+        return [
+          { value: 'me', label: t('ticketList.me') },
+          ...options.assignees,
+        ];
       case 'sprint':
         return options.sprints;
       case 'tag':
@@ -204,11 +215,22 @@ function TicketListContent({
     );
   };
 
+  // 担当者 = 自分の行を 1 つ足すだけ。個人ごとの保存はしない
+  const onlyMine = () => {
+    const mine: Condition = { field: 'assignee', op: 'in', values: ['me'] };
+    setConditions(
+      view.conditions.some((c) => c.field === 'assignee')
+        ? view.conditions.map((c) => (c.field === 'assignee' ? mine : c))
+        : [...view.conditions, mine],
+    );
+  };
+
   const unused = FIELDS.filter(
     (field) => !view.conditions.some((c) => c.field === field),
   );
 
   const rows = data?.tickets ?? [];
+  const selected = rows.filter((row) => selectedIds.includes(row.id));
   const from = ((data?.page ?? 1) - 1) * PER_PAGE + 1;
   const status = isAxiosError(error) ? error.response?.status : undefined;
   const errorText =
@@ -240,7 +262,19 @@ function TicketListContent({
 
         <div className="space-y-4 px-5 pb-8">
           <section aria-label={t('ticketList.heading')} className="space-y-3">
-            <h2 className="text-muted-foreground">{t('ticketList.heading')}</h2>
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-muted-foreground">
+                {t('ticketList.heading')}
+              </h2>
+              <button
+                type="button"
+                onClick={onlyMine}
+                className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-2 rounded-md border border-input bg-background px-3 hover:bg-accent"
+              >
+                <User size={16} />
+                {t('ticketList.mine')}
+              </button>
+            </div>
             {view.conditions.map((condition) => (
               <ConditionRow
                 key={condition.field}
@@ -285,6 +319,23 @@ function TicketListContent({
             )}
           </section>
 
+          {canWrite && selected.length > 0 && (
+            <BulkBar
+              projectId={projectId}
+              selected={selected}
+              options={options}
+              onClear={() => setSelectedIds([])}
+              onChanged={() =>
+                qc.invalidateQueries({
+                  predicate: ({ queryKey }) =>
+                    ['ticketList', 'stories', 'tasks'].includes(
+                      queryKey[0] as string,
+                    ),
+                })
+              }
+            />
+          )}
+
           {error ? (
             <div
               role="alert"
@@ -309,6 +360,30 @@ function TicketListContent({
                 <table className="w-full">
                   <thead className="bg-muted/50 text-muted-foreground">
                     <tr>
+                      {canWrite && (
+                        <th className="w-0 py-2 pl-3">
+                          <input
+                            type="checkbox"
+                            aria-label={t('ticketList.selectAll')}
+                            checked={
+                              rows.length > 0 && selected.length === rows.length
+                            }
+                            ref={(input) => {
+                              if (input) {
+                                input.indeterminate =
+                                  selected.length > 0 &&
+                                  selected.length < rows.length;
+                              }
+                            }}
+                            onChange={(e) =>
+                              setSelectedIds(
+                                e.target.checked ? rows.map((r) => r.id) : [],
+                              )
+                            }
+                            className="size-4 cursor-pointer align-middle accent-primary"
+                          />
+                        </th>
+                      )}
                       {COLUMNS.map((column) => (
                         <th
                           key={column}
@@ -353,7 +428,17 @@ function TicketListContent({
                       <TicketRow
                         key={row.id}
                         row={row}
-                        selected={ticket?.id === row.id}
+                        selected={
+                          ticket?.id === row.id || selectedIds.includes(row.id)
+                        }
+                        checked={canWrite ? selectedIds.includes(row.id) : null}
+                        onCheck={(checked) =>
+                          setSelectedIds((ids) =>
+                            checked
+                              ? [...ids, row.id]
+                              : ids.filter((id) => id !== row.id),
+                          )
+                        }
                         onOpen={() =>
                           openTicket({
                             type: row.type,
@@ -449,11 +534,16 @@ function PageButton({
 function TicketRow({
   row,
   selected,
+  checked,
+  onCheck,
   onOpen,
   onFilter,
 }: {
   row: Row;
   selected: boolean;
+  // 書けない人には、選ぶ欄を出さない（null）
+  checked: boolean | null;
+  onCheck: (checked: boolean) => void;
   onOpen: () => void;
   onFilter: (field: Field, value: string) => void;
 }) {
@@ -473,6 +563,17 @@ function TicketRow({
 
   return (
     <tr className={`border-t ${selected ? 'bg-muted' : 'hover:bg-muted/40'}`}>
+      {checked !== null && (
+        <td className="w-0 py-2 pl-3">
+          <input
+            type="checkbox"
+            aria-label={t('ticketList.select', { number: row.number })}
+            checked={checked}
+            onChange={(e) => onCheck(e.target.checked)}
+            className="size-4 cursor-pointer align-middle accent-primary"
+          />
+        </td>
+      )}
       <td className="whitespace-nowrap px-3 py-2">
         <button
           type="button"

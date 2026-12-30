@@ -1,5 +1,11 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { CalendarCheck, DoorOpen, MoreHorizontal, Pencil } from 'lucide-react';
+import {
+  CalendarCheck,
+  DoorOpen,
+  ListIcon,
+  MoreHorizontal,
+  Pencil,
+} from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -122,26 +128,33 @@ export default function SprintMenu({
             </dt>
             <dd className="text-right font-medium">{totalPoints.toFixed(1)}</dd>
           </dl>
+          <DropdownMenuSeparator />
           {canWrite && (
-            <>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={onEdit}>
-                <Pencil size={14} />
-                {t('action.editSprint')}
-              </DropdownMenuItem>
-              {sprint.closed ? (
-                <DropdownMenuItem onClick={() => setConfirmReopen(true)}>
-                  <DoorOpen size={14} />
-                  {t('action.openSprint')}
-                </DropdownMenuItem>
-              ) : (
-                <DropdownMenuItem onClick={requestClose}>
-                  <CalendarCheck size={14} />
-                  {t('action.closeSprint')}
-                </DropdownMenuItem>
-              )}
-            </>
+            <DropdownMenuItem onClick={onEdit}>
+              <Pencil size={14} />
+              {t('action.editSprint')}
+            </DropdownMenuItem>
           )}
+          <DropdownMenuItem asChild>
+            <a
+              href={`/projects/${projectId}/tickets?unfinished_sprint=${sprint.id}`}
+            >
+              <ListIcon size={14} />
+              {t('action.viewUnfinished')}
+            </a>
+          </DropdownMenuItem>
+          {canWrite &&
+            (sprint.closed ? (
+              <DropdownMenuItem onClick={() => setConfirmReopen(true)}>
+                <DoorOpen size={14} />
+                {t('action.openSprint')}
+              </DropdownMenuItem>
+            ) : (
+              <DropdownMenuItem onClick={requestClose}>
+                <CalendarCheck size={14} />
+                {t('action.closeSprint')}
+              </DropdownMenuItem>
+            ))}
         </DropdownMenuContent>
       </DropdownMenu>
 
