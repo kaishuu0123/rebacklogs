@@ -28,15 +28,12 @@ export default function MarkdownEditor({
   placeholder,
   autoFocus = false,
   height = 240,
-  screen = false,
 }: {
   value: string;
   onChange: (value: string) => void;
   placeholder: string;
   autoFocus?: boolean;
   height?: number;
-  // 画面全体を使う形。切り替えは横いっぱい、道具の列は下
-  screen?: boolean;
 }) {
   const { t } = useTranslation();
   const [mode, setMode] = useState<Mode>(() =>
@@ -74,15 +71,11 @@ export default function MarkdownEditor({
   const Field = mode === 'source' ? SourceEditor : WysiwygEditor;
 
   return (
-    <div className={screen ? 'flex min-h-0 flex-1 flex-col' : 'space-y-1'}>
-      <div
-        className={
-          screen ? 'm-3 mb-1 flex shrink-0 gap-2' : 'flex items-center'
-        }
-      >
+    <div className="space-y-1">
+      <div className="flex items-center">
         <div
           role="tablist"
-          className={`rounded-lg bg-muted p-0.5 ${screen ? 'grid flex-1 grid-cols-2 text-sm' : 'inline-flex text-xs'}`}
+          className="inline-flex rounded-lg bg-muted p-0.5 text-xs"
         >
           {(['wysiwyg', 'source'] as const).map((m) => (
             <button
@@ -91,7 +84,7 @@ export default function MarkdownEditor({
               role="tab"
               aria-selected={mode === m}
               onClick={() => select(m)}
-              className={`cursor-pointer rounded-md px-3 ${screen ? 'py-1.5' : 'py-1'} ${mode === m ? 'bg-background font-semibold shadow-sm' : 'text-muted-foreground'}`}
+              className={`cursor-pointer rounded-md px-3 py-1 max-md:py-2 ${mode === m ? 'bg-background font-semibold shadow-sm' : 'text-muted-foreground'}`}
             >
               {m === 'wysiwyg' ? t('editor.wysiwyg') : 'Markdown'}
             </button>
@@ -100,22 +93,18 @@ export default function MarkdownEditor({
         {upload && (
           <AttachButton
             onFiles={attach}
-            className={
-              screen
-                ? 'size-11 rounded-lg border border-input'
-                : 'ml-auto size-7 rounded-md hover:bg-accent'
-            }
+            className="ml-auto size-7 rounded-md hover:bg-accent max-md:size-9"
           />
         )}
       </div>
       <div
         onPasteCapture={(e) => takeFiles(e, e.clipboardData)}
         onDropCapture={(e) => takeFiles(e, e.dataTransfer)}
-        className={`relative overflow-hidden bg-background ${screen ? 'flex min-h-0 flex-1 flex-col' : 'rounded-md border border-input focus-within:ring-1 focus-within:ring-ring'}`}
+        className="relative overflow-hidden rounded-md border border-input bg-background focus-within:ring-1 focus-within:ring-ring"
       >
         {!value && (
           <div
-            className={`pointer-events-none absolute left-3 z-10 text-muted-foreground ${mode === 'source' || screen ? 'top-2' : 'top-11'}`}
+            className={`pointer-events-none absolute left-3 z-10 text-muted-foreground ${mode === 'source' ? 'top-2' : 'top-11 max-md:top-[52px]'}`}
           >
             {placeholder}
           </div>
@@ -126,7 +115,6 @@ export default function MarkdownEditor({
             onChange={onChange}
             autoFocus={autoFocus}
             height={height}
-            screen={screen}
             insertRef={insertRef}
           />
         </Suspense>
@@ -134,13 +122,9 @@ export default function MarkdownEditor({
       {upload && (
         <p
           aria-live="polite"
-          className={`text-xs text-muted-foreground empty:hidden ${screen ? 'px-3 py-1' : ''}`}
+          className={`text-xs text-muted-foreground empty:hidden ${uploading > 0 ? '' : 'max-md:hidden'}`}
         >
-          {uploading > 0
-            ? t('editor.uploading')
-            : screen
-              ? null
-              : t('editor.attachHint')}
+          {uploading > 0 ? t('editor.uploading') : t('editor.attachHint')}
         </p>
       )}
     </div>

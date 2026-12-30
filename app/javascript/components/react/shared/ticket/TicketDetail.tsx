@@ -699,7 +699,7 @@ export default function TicketDetail({
           </div>
         </div>
       </div>
-      {narrow && canWrite && tab === 'comments' && (
+      {narrow && canWrite && tab === 'comments' && bodyEdit.value === null && (
         <CommentBar
           value={commentBody}
           onChange={setCommentBody}
