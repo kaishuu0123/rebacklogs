@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import api from '~/lib/api';
 import { ignoreComposingEnter } from '../shared/ime';
+import CategorySelect from './CategorySelect';
 
 interface Props {
   projectId: string;
@@ -23,6 +24,7 @@ export default function NewStoryRow({
   const queryClient = useQueryClient();
   const [title, setTitle] = useState('');
   const [point, setPoint] = useState('');
+  const [categoryId, setCategoryId] = useState('');
   const titleRef = useRef<HTMLInputElement>(null);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: focusSignal が変わったら入力欄へ戻す
@@ -37,6 +39,7 @@ export default function NewStoryRow({
         project_id: projectId,
         title: title.trim(),
         point: point === '' ? null : Number.parseFloat(point),
+        project_ticket_category_id: categoryId ? Number(categoryId) : null,
       }),
     onSuccess: async () => {
       await queryClient.invalidateQueries({
@@ -82,7 +85,14 @@ export default function NewStoryRow({
             className="w-20 rounded border border-border bg-background px-2 py-0.5"
           />
         </div>
-        <div className="mt-1 flex justify-end gap-1">
+        <div className="mt-1 flex flex-wrap items-center justify-end gap-1 pl-5">
+          <div className="mr-auto">
+            <CategorySelect
+              projectId={projectId}
+              value={categoryId}
+              onChange={setCategoryId}
+            />
+          </div>
           <button
             type="submit"
             disabled={!title.trim() || create.isPending}

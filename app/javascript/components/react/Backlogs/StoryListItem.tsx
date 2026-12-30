@@ -8,15 +8,18 @@ import { toast } from 'sonner';
 import { useIsTouch } from '~/hooks/useMediaQuery';
 import { useAccess } from '../shared/access';
 import { idealTextColor } from '../shared/colorUtils';
+import { ignoreComposingEnter } from '../shared/ime';
 import { showRejected } from '../shared/RejectedNotice';
 import { useIsSelectedTicket } from '../shared/selectedTicket';
 import { ConflictError, patchTicket } from '../shared/ticketUpdate';
 import type { Story } from '../shared/types';
+import CategorySelect from './CategorySelect';
 import RowMenu from './RowMenu';
 
 interface RowUpdate {
   title: string;
   point: number | null;
+  project_ticket_category_id: number | null;
   generation: number;
 }
 
@@ -46,6 +49,8 @@ export default function StoryListItem({
       ? String(story.point)
       : '',
   );
+  const savedCategory = story.project_ticket_category?.id?.toString() ?? '';
+  const [categoryId, setCategoryId] = useState(savedCategory);
   const titleRef = useRef<HTMLInputElement>(null);
   const pointRef = useRef<HTMLInputElement>(null);
 
@@ -71,6 +76,7 @@ export default function StoryListItem({
         ? String(story.point)
         : '',
     );
+    setCategoryId(story.project_ticket_category?.id?.toString() ?? '');
   }, [story]);
 
   const refresh = () =>
@@ -110,10 +116,15 @@ export default function StoryListItem({
   const editDone = (save: boolean) => {
     setIsEdit(false);
     const nextPoint = point === '' ? null : Number.parseFloat(point);
-    if (save && (title !== story.title || nextPoint !== story.point)) {
+    const changed =
+      title !== story.title ||
+      nextPoint !== story.point ||
+      categoryId !== savedCategory;
+    if (save && changed) {
       updateMutation.mutate({
         title,
         point: nextPoint,
+        project_ticket_category_id: categoryId ? Number(categoryId) : null,
         generation: editGeneration.current,
       });
     } else {
@@ -123,6 +134,7 @@ export default function StoryListItem({
           ? String(story.point)
           : '',
       );
+      setCategoryId(savedCategory);
     }
   };
 
@@ -151,6 +163,7 @@ export default function StoryListItem({
             e.preventDefault();
             editDone(true);
           }}
+          onKeyDown={ignoreComposingEnter}
         >
           <div className="flex items-center gap-2">
             <span className="text-muted-foreground/40">
@@ -179,7 +192,14 @@ export default function StoryListItem({
               className="w-16 rounded border border-border bg-background px-2 py-0.5"
             />
           </div>
-          <div className="mt-1 flex justify-end gap-1">
+          <div className="mt-1 flex flex-wrap items-center justify-end gap-1 pl-5">
+            <div className="mr-auto">
+              <CategorySelect
+                projectId={projectId}
+                value={categoryId}
+                onChange={setCategoryId}
+              />
+            </div>
             <button
               type="submit"
               className="inline-flex items-center gap-1 h-6 cursor-pointer rounded bg-primary px-2 text-sm text-primary-foreground"
