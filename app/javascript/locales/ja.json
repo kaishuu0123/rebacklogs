@@ -16,8 +16,8 @@
     "signOut": "ログアウト",
     "signIn": "ログイン",
     "addSprint": "Sprint を追加",
-    "addStory": "Story を追加",
-    "addTask": "Task を追加",
+    "addStory": "ストーリーを追加",
+    "addTask": "タスクを追加",
     "backToBacklogs": "Backlogs へ戻る",
     "comment": "コメントする",
     "selectGroup": "グループの選択",
@@ -55,7 +55,7 @@
     "rowMenu": "{{number}} の操作",
     "chooseDestination": "移動先を選ぶ",
     "chooseStory": "どのストーリーに追加するか",
-    "addTaskTo": "{{number}} に Task を追加",
+    "addTaskTo": "{{number}} にタスクを追加",
     "send": "送信",
     "editDescription": "説明を編集"
   },
@@ -203,16 +203,16 @@
     "reopenSprintDescription": "進行中の Sprint に戻り、バックログとサイドバーに出ます。",
     "noPeriodSpecified": "期間指定なし",
     "noSprintsYet": "Sprint がありません。",
-    "noStoriesInBacklog": "バックログに Story がありません。",
-    "noStoriesInThisSprint": "この Sprint に Story がありません。",
+    "noStoriesInBacklog": "バックログにストーリーがありません。",
+    "noStoriesInThisSprint": "この Sprint にストーリーがありません。",
     "noClosedSprints": "クローズされた Sprint はありません。",
-    "noStories": "Story がありません。",
-    "failedToMoveStory": "Story の移動に失敗しました。",
+    "noStories": "ストーリーがありません。",
+    "failedToMoveStory": "ストーリーの移動に失敗しました。",
     "failedToCreateSprint": "Sprint の作成に失敗しました。",
     "failedToUpdateSprint": "Sprint の更新に失敗しました。",
     "failedToCloseSprint": "Sprint のクローズに失敗しました。",
     "failedToOpenSprint": "Sprint のリオープンに失敗しました。",
-    "failedToUpdateStory": "Story の更新に失敗しました。",
+    "failedToUpdateStory": "ストーリーの更新に失敗しました。",
     "failedToMoveTask": "タスクの移動に失敗しました。",
     "failedToUpdateProjectSettings": "プロジェクト設定の更新に失敗しました。",
     "failedToUploadImage": "画像のアップロードに失敗しました。",
@@ -246,8 +246,8 @@
     "updateProjectSettingsSuccess": "プロジェクト設定を更新しました",
     "closedSprintDoesNotExists": "クローズされた Sprint はありません",
     "sprintDoesNotExists": "Sprint がありません。右側のプロダクトバックログにある「Sprint を追加」ボタンで Sprint を作成してみましょう。",
-    "storyDoesNotExists": "Story がありません。「Story を追加」ボタンで Story を作成してみましょう。",
-    "storyDoesNotExistsInSprint": "Story がありません。Backlogs に追加した Story を D&D で Sprint に追加してみましょう",
+    "storyDoesNotExists": "ストーリーがありません。「ストーリーを追加」ボタンでストーリーを作成してみましょう。",
+    "storyDoesNotExistsInSprint": "ストーリーがありません。Backlogs に追加したストーリーを D&D で Sprint に追加してみましょう",
     "dropHere": "ここにドロップ",
     "historyIsEmpty": "更新履歴はありません",
     "tagInput": "タグを入力してください",
@@ -261,7 +261,7 @@
     "failedToRemoveMember": "メンバーを外せませんでした。",
     "notFound": "見つかりません",
     "failedToReorder": "並び順を保存できませんでした。",
-    "howToCloseSprint": "Sprint の「…」メニューの「Sprint をクローズする」で閉じると、ここに並びます。"
+    "howToCloseSprint": "Sprint の「…」メニューの「Sprint をクローズする」を押すと、ここに並びます。"
   },
   "sync": {
     "unavailable": "同期不可",
@@ -443,6 +443,6 @@
   "velocity": {
     "title": "ベロシティ（直近 {{count}} 本の平均）",
     "unit": "ポイント / Sprint",
-    "lead": "閉じた Sprint の、完了したストーリーのポイントを足した値です。"
+    "lead": "クローズした Sprint の、完了したストーリーのポイントを足した値です。"
   }
 }

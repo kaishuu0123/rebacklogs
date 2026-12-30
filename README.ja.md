@@ -41,19 +41,19 @@ Re:Backlogs はプリセットテーマに対応しています。Application Se
 Backlogs にはいくつかの用語があります。
 
 * Backlogs
-    * Story を溜めて置く場所です
-    * 既存の Sprint に縛られず、Story を追加していきます。
+    * ストーリーを溜めて置く場所です
+    * 既存の Sprint に縛られず、ストーリーを追加していきます。
 * Sprints
-    * 定められた期間内に Story を消化する基本単位です。大体は 2週間で区切られます。
-    * Backlogs から Story を Sprint に追加して、計画を立てます
-* Story
+    * 定められた期間内にストーリーを消化する基本単位です。大体は 2週間で区切られます。
+    * Backlogs からストーリーを Sprint に追加して、計画を立てます
+* ストーリー
     * 何かを成し遂げるための具体的な粒度を表します
     * ソフトウェア開発に利用するときには「〜できる」という形式で書くのが基本です
     * 例えば、Web アプリケーションにログイン機能を追加し、コメントを追加できる機能を実装する場合、下記のようなストーリーを作成します
         * アプリケーションにログインできる
         * ログインしたユーザでコメントが追加できる
-* Task
-    * 1 Story 内に複数作成します。
+* タスク
+    * 1 ストーリー内に複数作成します。
     * ここではストーリーを完了するための具体的なタスクを表します
     * 例えば、上記の「アプリケーションにログインできる」というストーリーを完遂するには以下のようなタスクが考えられます
         * 実装
@@ -123,9 +123,9 @@ curl -H "Authorization: Bearer <トークン>" https://rebacklogs.example.com/ap
 |---|---|---|
 | `GET /api/v1/projects` | プロジェクトの一覧 | `projects:read` |
 | `GET /api/v1/projects/:prefix` | ステータス、カテゴリ、メンバー、進行中の Sprint | `projects:read` |
-| `GET /api/v1/projects/:prefix/sprints` | Sprint の一覧、新しい順（`?closed=false` で進行中、`?closed=true` で閉じたものだけ） | `projects:read` |
+| `GET /api/v1/projects/:prefix/sprints` | Sprint の一覧、新しい順（`?closed=false` で進行中、`?closed=true` でクローズしたものだけ） | `projects:read` |
 | `GET /api/v1/sprints/:id` | Sprint のストーリーと進み具合 | `projects:read` `tickets:read` |
-| `GET /api/v1/projects/:prefix/velocity` | 閉じた Sprint の完了ポイントと、直近 5 本の平均 | `projects:read` `tickets:read` |
+| `GET /api/v1/projects/:prefix/velocity` | クローズした Sprint の完了ポイントと、直近 5 本の平均 | `projects:read` `tickets:read` |
 | `GET /api/v1/tickets` | チケットを探す | `tickets:read` |
 | `GET /api/v1/tickets/:number` | 説明、コメント、タスク | `tickets:read` |
 | `GET /api/v1/tickets/:number/history` | 変更履歴 | `tickets:read` |
@@ -145,7 +145,7 @@ claude mcp add --transport http rebacklogs https://rebacklogs.example.com/mcp \
   --header "Authorization: Bearer <トークン>"
 ```
 
-読み取りのツールは `list_projects` `get_project` `search_tickets` `get_ticket` `get_sprint` `get_ticket_history` `get_velocity`、書き込みのツールは `create_ticket` `update_ticket` `add_comment` です。消す、まとめて変える、Sprint を閉じる、ユーザーや設定を管理するツールはありません。
+読み取りのツールは `list_projects` `get_project` `search_tickets` `get_ticket` `get_sprint` `get_ticket_history` `get_velocity`、書き込みのツールは `create_ticket` `update_ticket` `add_comment` です。消す、まとめて変える、Sprint をクローズする、ユーザーや設定を管理するツールはありません。
 
 カスタムフィールドは、`custom_fields` に `{"名前": "値"}` の形で読み書きします（`null` で消します）。チケットの検索では `?custom_fields[名前]=値` で絞れます。
 

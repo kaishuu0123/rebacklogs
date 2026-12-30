@@ -297,11 +297,11 @@ ja:
         acs_url: "応答の受け取り先（ACS URL）"
         copy: "%{name}をコピー"
         attributes: "項目の対応"
-        attributes_lead: "IdP から届く属性のうち、どれをメール、名前、ユーザー名に使うかを決めます。空なら、よく使われる名前を順に探します。"
+        attributes_lead: "IdP から届く属性のうち、どれをメールアドレス、名前、ユーザー名に使うかを決めます。空なら、よく使われる名前を順に探します。"
         email_attribute: "メールアドレスの属性"
         name_attribute: "名前の属性"
         username_attribute: "ユーザー名の属性（任意）"
-        username_attribute_note: "空なら、username や uid などを順に探します。メールの形の値は、@ より前を使います。新しく作る人にだけ使います。"
+        username_attribute_note: "空なら、username や uid などを順に探します。メールアドレスの形の値は、@ より前を使います。新しく作る人にだけ使います。"
       index:
         idp_examples: Entra ID、Okta、Keycloak など
         new_user_policy: 新しい人が来たとき
@@ -334,7 +334,7 @@ ja:
         confirm_regenerate: "作り直すと、IdP に新しい証明書を登録するまで、ログインできなくなります。作り直しますか？"
         claim_lead_saml: "応答にこの属性と値がある人だけを通します。グループの同期はしません。"
         trust_saml_email: "この IdP のメールアドレスを、確認済みとして扱う"
-        trust_saml_email_note: "SAML には、メールを確認したかどうかの印がありません。"
+        trust_saml_email_note: "SAML には、メールアドレスを確認したかどうかの印がありません。"
         button_label: ログイン画面のボタンの名前（任意）
         issuer: 発行元（Issuer）の URL
         test: 接続を試す
@@ -342,14 +342,14 @@ ja:
         test_failed: 試せませんでした。
         scope: スコープ
         username_attribute: "ユーザー名の項目（任意）"
-        username_attribute_note: "空なら preferred_username を使います。メールの形の値は、@ より前を使います。新しく作る人にだけ使います。"
+        username_attribute_note: "空なら preferred_username を使います。メールアドレスの形の値は、@ より前を使います。新しく作る人にだけ使います。"
         redirect_uri: リダイレクト URI
         redirect_note: IdP のクライアントの設定に、この値を登録します。
         claim: ログインできる人を絞る（任意）
         claim_lead: ID トークンにこの項目と値がある人だけを通します。グループの同期はしません。
         claim_name: 項目の名前
         claim_value: 値
-        trust_unverified_email: IdP がメールの確認を返さなくても、確認済みとして扱う
+        trust_unverified_email: IdP がメールアドレスの確認を返さなくても、確認済みとして扱う
         trust_unverified_email_note: IdP が email_verified を返さないとき（Entra ID など）に使います。
         new_user_policy: 新しい人が来たとき
         new_user_policy_lead: この方法で、はじめてログインした人の扱いです。
@@ -371,9 +371,9 @@ ja:
           name: しない
           description: 別のアカウントとして扱います。
         link_on:
-          name: メールが一致したら紐づける
+          name: メールアドレスが一致したら紐づける
           description: 同じメールアドレスのアカウントに、そのままログインします。
-        link_warning: 「メールが一致したら紐づける」は、メールアドレスを IdP 側で管理しているときだけ選んでください。利用者がメールを自由に名乗れる IdP で選ぶと、他人のアカウントに入れてしまいます。
+        link_warning: 「メールアドレスが一致したら紐づける」は、メールアドレスを IdP 側で管理しているときだけ選んでください。利用者がメールアドレスを自由に名乗れる IdP で選ぶと、他人のアカウントに入れてしまいます。
         link_warning_open: いまはローカル認証で、だれでも登録できます。このサイトは登録のときにメールアドレスを確認しないので、他人のメールアドレスで先に作られたアカウントに紐づくことがあります。
         breadcrumb: パンくず
         enabled: この方法を有効にする
@@ -413,13 +413,13 @@ ja:
         suspend: "%{name} を停止する"
         confirm_suspend: "%{name} を停止しますか？ ログインできなくなります。名前やコメントは残ります。"
         title: ユーザー管理
-        search: 名前かメールで探す
+        search: 名前かメールアドレスで探す
         user: ユーザー
         role: 役割
         created_at: 登録日
         edit: "%{name} を編集"
         delete: "%{name} を削除"
-        confirm_delete: "%{name} を削除しますか？ メール、パスワード、アイコンを消して「削除されたユーザー」と出します。元に戻せません。"
+        confirm_delete: "%{name} を削除しますか？ メールアドレス、パスワード、アイコンを消して「削除されたユーザー」と出します。元に戻せません。"
         empty: 見つかりません。
         count: "%{total} 人"
         status: 状態

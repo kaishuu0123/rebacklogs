@@ -56,7 +56,7 @@ export default function BacklogsCard({
               aria-label={t('action.addStory')}
               className="inline-flex h-[30px] cursor-pointer items-center gap-1 rounded-lg border border-primary px-2.5 text-[13px] text-primary hover:bg-primary/10"
             >
-              <Plus size={14} /> Story
+              <Plus size={14} /> {t('title.story')}
             </button>
             <button
               type="button"
