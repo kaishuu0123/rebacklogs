@@ -52,6 +52,7 @@ export default function MobileMenu({
   onSignOut: () => void;
 }) {
   const { t } = useTranslation();
+  const onProjectList = window.location.pathname === rootPath;
 
   return (
     <DialogPrimitive.Root>
@@ -72,17 +73,21 @@ export default function MobileMenu({
           </DialogPrimitive.Title>
 
           <div className="border-b p-2">
-            <Item href={rootPath}>
+            <a
+              href={rootPath}
+              aria-current={onProjectList ? 'page' : undefined}
+              className={`${itemClass} ${onProjectList ? 'bg-accent font-medium' : ''}`}
+            >
               <LayoutGridIcon size={16} />
-              {t('title.projects')}
-            </Item>
+              {t('title.projectList')}
+            </a>
           </div>
 
           {nav && 'project' in nav ? (
             <ProjectSidebar {...nav} drawer />
-          ) : (
+          ) : nav ? (
             <nav className="flex-1 overflow-y-auto p-2">
-              {nav?.admin.map((item) => (
+              {nav.admin.map((item) => (
                 <a
                   key={item.path}
                   href={item.path}
@@ -93,9 +98,10 @@ export default function MobileMenu({
                 </a>
               ))}
             </nav>
-          )}
+          ) : null}
 
-          <div className="border-t p-2">
+          {/* 間に並べるものがない画面では、下に離さず上に詰める */}
+          <div className={nav ? 'border-t p-2' : 'p-2'}>
             <div className="flex items-center gap-2 px-3 py-2">
               <img
                 src={currentUser.imageUrl}
