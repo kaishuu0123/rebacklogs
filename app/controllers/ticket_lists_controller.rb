@@ -1,6 +1,7 @@
-# チケット一覧の画面と、その検索
+# チケット一覧の画面と、その検索、まとめて変える操作
 class TicketListsController < ApplicationController
   before_action :set_project
+  before_action :set_paper_trail_whodunnit, only: :bulk
 
   # 文字の検索は重くなりうるので、1 人あたりの回数と 1 回の時間を抑える
   rate_limit to: 60, within: 1.minute, by: -> { current_user.id }, if: -> { request.format.json? },
@@ -13,6 +14,20 @@ class TicketListsController < ApplicationController
       format.html
       format.json { search }
     end
+  end
+
+  # tickets: [{ id, generation_number }]。変える項目は、空文字なら「外す」
+  def bulk
+    generations = params.permit(tickets: [:id, :generation_number]).fetch(:tickets, [])
+                        .to_h { |row| [row[:id].to_i, row[:generation_number].to_i] }
+    update = TicketBulkUpdate.new(@project, generations, params.permit(*TicketBulkUpdate::FIELDS).to_h)
+    update.tickets.each { |ticket| authorize! :manage, ticket }
+
+    render json: { updated: update.call }
+  rescue TicketBulkUpdate::Conflict => e
+    render json: { error: 'conflict', numbers: e.numbers }, status: :conflict
+  rescue TicketBulkUpdate::Invalid => e
+    render json: { error: e.message }, status: :unprocessable_content
   end
 
   private

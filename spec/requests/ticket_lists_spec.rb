@@ -107,4 +107,63 @@ RSpec.describe 'Ticket list', type: :request do
 
     expect(response).to have_http_status(:forbidden)
   end
+
+  describe 'changing several at once' do
+    let(:other_sprint) { create(:sprint, project: project, title: 'Sprint 2') }
+
+    def bulk(tickets, **changes)
+      patch "/projects/#{project.id}/tickets/bulk",
+            params: { tickets: tickets.map { |t| { id: t.id, generation_number: t.reload.generation_number } }, **changes }, as: :json
+      response.parsed_body
+    end
+
+    it 'changes status, assignee and sprint, and records who did it' do
+      bulk([story, task], project_ticket_status_id: done.id.to_s)
+      expect([story.reload.project_ticket_status, task.reload.project_ticket_status]).to eq([done, done])
+      expect(task.versions.last.whodunnit).to eq(user.id.to_s)
+
+      bulk([story, old], sprint_id: other_sprint.id.to_s)
+      expect([story.reload.sprint, old.reload.sprint]).to eq([other_sprint, other_sprint])
+
+      bulk([story], sprint_id: '', assignee_id: '')
+      expect([story.reload.sprint, story.assignee]).to eq([nil, nil])
+    end
+
+    it 'changes nothing when one of them was changed first' do
+      rows = [story, old].map { |t| { id: t.id, generation_number: t.reload.generation_number } }
+      old.update!(title: 'Older work')
+
+      patch "/projects/#{project.id}/tickets/bulk", params: { tickets: rows, assignee_id: '' }, as: :json
+
+      expect(response).to have_http_status(:conflict)
+      expect(response.parsed_body['numbers']).to eq(["TL-#{old.ticket_number}"])
+      expect(story.reload.assignee).to eq(user)
+    end
+
+    it 'does not move a task to a sprint' do
+      expect(bulk([story, task], sprint_id: other_sprint.id.to_s)['error']).to eq('tasks_cannot_move')
+      expect(story.reload.sprint).to eq(sprint)
+    end
+
+    it 'refuses values from elsewhere' do
+      other = create(:project, ticket_prefix: 'XX')
+      foreign = create(:project_ticket_status, project: other)
+
+      expect(bulk([story], project_ticket_status_id: foreign.id.to_s)['error']).to eq('unknown_status')
+      expect(bulk([story], assignee_id: create(:user).id.to_s)['error']).to eq('unknown_assignee')
+      expect(bulk([story], sprint_id: create(:sprint, project: project, closed: true).id.to_s)['error']).to eq('unknown_sprint')
+    end
+
+    it 'refuses a viewer' do
+      viewer = create(:user)
+      join(viewer, :project_viewer)
+      sign_in viewer
+
+      patch "/projects/#{project.id}/tickets/bulk",
+            params: { tickets: [{ id: story.id, generation_number: story.reload.generation_number }], assignee_id: '' }, as: :json
+
+      expect(response).to have_http_status(:forbidden)
+      expect(story.reload.assignee).to eq(user)
+    end
+  end
 end

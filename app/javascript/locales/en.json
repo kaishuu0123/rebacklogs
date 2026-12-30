@@ -45,7 +45,8 @@
     "backToEdit": "Keep editing",
     "discard": "Discard",
     "retry": "Try again",
-    "backToTicketList": "Back to tickets"
+    "backToTicketList": "Back to tickets",
+    "viewUnfinished": "View unfinished tickets"
   },
   "title": {
     "relatedTasks": "Related Tasks",
@@ -332,6 +333,21 @@
     "rateLimited": "Too many searches. Wait a moment and try again.",
     "retry": "Try again",
     "addValue": "Filter by {{value}}",
-    "separator": ", "
+    "separator": ", ",
+    "mine": "Assigned to me",
+    "me": "Me",
+    "selectAll": "Select all on this page",
+    "select": "Select {{number}}",
+    "selected": "{{count}} selected",
+    "clear": "Clear selection",
+    "toSprint": "Send to sprint",
+    "toStatus": "Change status",
+    "toAssignee": "Change assignee",
+    "backlog": "Back to product backlog",
+    "nobody": "Unassign",
+    "tasksCannotMove": "Tasks cannot be sent to a sprint (they move with their story)",
+    "updated": "{{count}} tickets changed",
+    "conflict": "Someone changed some of these tickets first, so nothing was changed ({{numbers}}). Check them and try again.",
+    "updateFailed": "Could not change them."
   }
 }
