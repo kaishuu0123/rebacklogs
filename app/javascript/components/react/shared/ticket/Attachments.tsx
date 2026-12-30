@@ -1,17 +1,11 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { isAxiosError } from 'axios';
 import { Paperclip, X } from 'lucide-react';
 import { type DragEvent, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import api from '~/lib/api';
 import type { Attachment, TicketType } from './types';
-
-export function formatBytes(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
-  return `${Number((bytes / 1024 / 1024).toFixed(1))} MB`;
-}
+import { formatBytes, useUpload } from './useUpload';
 
 interface Uploading {
   key: number;
@@ -44,6 +38,7 @@ export default function Attachments({
   const nextKey = useRef(0);
   const [uploading, setUploading] = useState<Uploading[]>([]);
   const [over, setOver] = useState(false);
+  const send = useUpload(projectId, ticketType, ticketId, maxBytes);
 
   if (!canWrite && attachments.length === 0) return null;
 
@@ -54,43 +49,14 @@ export default function Attachments({
     });
 
   const upload = async (file: File) => {
-    if (file.size > maxBytes) {
-      toast.error(
-        t('attachment.tooLarge', {
-          name: file.name,
-          size: formatBytes(maxBytes),
-        }),
-      );
-      return;
-    }
-
     const key = nextKey.current++;
     setUploading((list) => [...list, { key, name: file.name, percent: 0 }]);
-    const data = new FormData();
-    data.append('file', file);
-    try {
-      await api.post(base, data, {
-        onUploadProgress: (event) => {
-          const percent = Math.round((event.progress ?? 0) * 100);
-          setUploading((list) =>
-            list.map((u) => (u.key === key ? { ...u, percent } : u)),
-          );
-        },
-      });
-      await reload();
-    } catch (error) {
-      const tooLarge = isAxiosError(error) && error.response?.status === 413;
-      toast.error(
-        tooLarge
-          ? t('attachment.tooLarge', {
-              name: file.name,
-              size: formatBytes(maxBytes),
-            })
-          : t('attachment.failed', { name: file.name }),
-      );
-    } finally {
-      setUploading((list) => list.filter((u) => u.key !== key));
-    }
+    await send(file, (percent) =>
+      setUploading((list) =>
+        list.map((u) => (u.key === key ? { ...u, percent } : u)),
+      ),
+    );
+    setUploading((list) => list.filter((u) => u.key !== key));
   };
 
   // 1 つずつ送る

@@ -6,10 +6,16 @@ import {
   wrapInBulletListCommand,
   wrapInHeadingCommand,
 } from '@milkdown/kit/preset/commonmark';
-import { callCommand, getMarkdown, replaceAll } from '@milkdown/kit/utils';
+import {
+  callCommand,
+  getMarkdown,
+  insert,
+  replaceAll,
+} from '@milkdown/kit/utils';
 import { Bold, Heading, Italic, Link, List } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { InsertRef } from './MarkdownEditor';
 import { createEditor, focusEditor } from './milkdown';
 import { preserveMarkdown } from './preserveMarkdown';
 
@@ -19,12 +25,14 @@ export default function WysiwygEditor({
   autoFocus,
   height,
   screen = false,
+  insertRef,
 }: {
   value: string;
   onChange: (value: string) => void;
   autoFocus: boolean;
   height: number;
   screen?: boolean;
+  insertRef: InsertRef;
 }) {
   const { t } = useTranslation();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -79,6 +87,14 @@ export default function WysiwygEditor({
     editor.action(replaceAll(value, true));
     serializedRef.current = editor.action(getMarkdown());
   }, [editor, value]);
+
+  useEffect(() => {
+    if (!editor) return;
+    insertRef.current = (markdown) => {
+      editor.action(insert(markdown, true));
+      focusEditor(editor);
+    };
+  }, [editor, insertRef]);
 
   const run = (command: Parameters<typeof callCommand>) => {
     if (!editor) return;
