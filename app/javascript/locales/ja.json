@@ -426,6 +426,15 @@
     "next": "次のページ",
     "closedSprints": "全 {{total}} 本・{{perPage}} 本ずつ・新しい順"
   },
+  "attachment": {
+    "title": "添付ファイル",
+    "choose": "ファイルを選ぶ",
+    "delete": "{{name}} を削除",
+    "confirmDelete": "{{name}} を削除しますか？ 元に戻せません。",
+    "limit": "1 ファイル {{size}} まで。",
+    "tooLarge": "{{name}} は大きすぎます（{{size}} まで）",
+    "failed": "{{name}} を添付できませんでした"
+  },
   "velocity": {
     "title": "ベロシティ（直近 {{count}} 本の平均）",
     "unit": "ポイント / Sprint",

@@ -51,6 +51,7 @@ class Project < ApplicationRecord
     transaction do
       mine = Ticket.unscoped.where(project_id: id)
       ticket_ids = mine.pluck(:id)
+      attachments = ActiveStorage::Attachment.where(record_type: 'Ticket', record_id: ticket_ids).to_a
       Comment.where(ticket_id: ticket_ids).delete_all
       TagTicket.where(ticket_id: ticket_ids).or(TagTicket.where(tag_id: tags.select(:id))).delete_all
       PaperTrail::Version.where(item_type: 'Ticket', item_id: ticket_ids).delete_all
@@ -61,18 +62,20 @@ class Project < ApplicationRecord
         model.where(project_id: id).delete_all
       end
       reload.destroy!
+      # 置いたファイルは、消すことが決まってから消す
+      ActiveRecord.after_all_transactions_commit { attachments.each(&:purge_later) }
     end
   end
 
+  # 画像がなければ、頭文字の絵をそのまま埋め込む(小さいので)
   def project_image_url
-    if image.present?
-      base64 = Base64.strict_encode64(image.download)
+    return Rails.application.routes.url_helpers.project_icon_path(id, v: image.blob.id) if image.attached?
 
-      return "data:#{image.blob.content_type};base64,#{base64}"
-    end
+    generated_image_url
+  end
 
-    InitialAvatar.avatar_data_uri(title.chars.first, size: 64)
-  rescue ActiveStorage::FileNotFoundError
+  # 画像を登録していないときの絵。data: の URL
+  def generated_image_url
     InitialAvatar.avatar_data_uri(title.chars.first, size: 64)
   end
 end

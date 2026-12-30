@@ -20,6 +20,7 @@ import type {
   User,
 } from '../types';
 import type { OpenTicket } from '../useOpenTicket';
+import Attachments from './Attachments';
 import CommentBar from './CommentBar';
 import CommentsTab from './CommentsTab';
 import HistoryTab from './HistoryTab';
@@ -422,7 +423,7 @@ export default function TicketDetail({
     if (confirm(t('message.areYouSure'))) deleteMutation.mutate();
   };
 
-  const displayTicket = isNew ? null : (ticket as Story | Task | undefined);
+  const displayTicket = isNew ? null : ticket;
   const storyTicket =
     ticketType === 'stories' ? (displayTicket as Story | undefined) : null;
   const taskTicket =
@@ -566,6 +567,16 @@ export default function TicketDetail({
                 />
               )
             }
+          />
+
+          <Attachments
+            key={displayTicket.id}
+            projectId={projectId}
+            ticketType={ticketType}
+            ticketId={displayTicket.id}
+            attachments={displayTicket.attachments ?? []}
+            maxBytes={displayTicket.attachment_max_bytes}
+            canWrite={canWrite}
           />
 
           {storyTicket && (

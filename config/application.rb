@@ -22,5 +22,9 @@ module ReBacklogs
     config.i18n.default_locale = :en
 
     config.active_record.use_yaml_unsafe_load = true
+
+    # 添付ファイルは、権限を確かめる自分のコントローラーから返す。
+    # 既定のルートは、URL を知っていればだれでも読めて、ログインせずに置ける
+    config.active_storage.draw_routes = false
   end
 end
