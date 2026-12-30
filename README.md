@@ -201,7 +201,7 @@ docker compose exec app bundle exec rails attachments:purge_unattached
 
 What changes for your users:
 
-- Groups and projects now have roles. So that nobody loses access on upgrade, **every existing group member becomes a group admin, and every group on a project becomes a project admin.** Lower the roles where needed.
+- Groups and projects now have roles. So that nobody loses access on upgrade, **every existing group member becomes a group admin, and every group on a project becomes a project admin.** These roles apply only to that group or project; no one new becomes a system administrator. Lower the roles where needed.
 - Public projects are read-only for people who are not members. They can no longer comment.
 - Groups are visible only to their members, and a personal group cannot be edited.
 
