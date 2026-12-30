@@ -118,8 +118,8 @@ export default function TicketFields({
       disabled={!canWrite}
       className={
         layout === 'column'
-          ? 'w-44 shrink-0 space-y-2.5 rounded-[10px] bg-muted/30 p-3 text-sm'
-          : `grid ${layout === 'grid' ? 'grid-cols-2' : 'grid-cols-1'} items-start gap-2.5 rounded-[10px] bg-muted/30 p-3 disabled:[&_button]:cursor-default disabled:[&_button_svg]:hidden`
+          ? 'w-44 shrink-0 space-y-2.5 rounded-lg bg-muted/30 p-3 text-sm'
+          : `grid ${layout === 'grid' ? 'grid-cols-2' : 'grid-cols-1'} items-start gap-2.5 rounded-lg bg-muted/30 p-3 disabled:[&_button]:cursor-default disabled:[&_button_svg]:hidden`
       }
     >
       {/* Category (story only) */}
