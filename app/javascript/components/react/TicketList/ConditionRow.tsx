@@ -12,6 +12,7 @@ import {
 import {
   type Choice,
   type Condition,
+  FIELDS,
   type Field,
   MIN_TEXT,
   OPERATORS,
@@ -21,6 +22,8 @@ import {
 interface Props {
   condition: Condition;
   choices: Choice[];
+  /** まだ条件の行がない項目。今の項目と入れ替えられる */
+  unused: Field[];
   onChange: (condition: Condition) => void;
   onRemove: () => void;
 }
@@ -31,6 +34,7 @@ const boxClass =
 export default function ConditionRow({
   condition,
   choices,
+  unused,
   onChange,
   onRemove,
 }: Props) {
@@ -40,9 +44,31 @@ export default function ConditionRow({
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <span className="inline-flex h-9 w-32 shrink-0 items-center rounded-md border border-input bg-muted/50 px-3">
-        {fieldName}
-      </span>
+      <Select
+        label={t('ticketList.fieldLabel')}
+        className="w-32 shrink-0"
+        text={fieldName}
+      >
+        <DropdownMenuRadioGroup
+          value={field}
+          onValueChange={(next) => {
+            // 項目を変えたら、値は選び直し
+            const nextField = next as Field;
+            if (nextField !== field)
+              onChange({
+                field: nextField,
+                op: OPERATORS[nextField][0],
+                values: [],
+              });
+          }}
+        >
+          {FIELDS.filter((f) => f === field || unused.includes(f)).map((f) => (
+            <DropdownMenuRadioItem key={f} value={f}>
+              {t(`ticketList.fields.${f}`)}
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
+      </Select>
 
       <Select
         label={t('ticketList.opLabel')}
