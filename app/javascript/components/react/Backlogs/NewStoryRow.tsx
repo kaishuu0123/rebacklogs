@@ -67,17 +67,11 @@ export default function NewStoryRow({
         }}
         onKeyDown={(e) => {
           ignoreComposingEnter(e);
-          // カテゴリのメニューを閉じる Esc は、追加ごと取り消さない
-          if (
-            e.key === 'Escape' &&
-            !e.defaultPrevented &&
-            !e.nativeEvent.isComposing
-          )
-            onClose();
+          if (e.key === 'Escape' && !e.nativeEvent.isComposing) onClose();
         }}
       >
-        <div className="flex items-center gap-2">
-          <span className="text-muted-foreground/40">
+        <div className="flex items-center gap-2 max-md:gap-1">
+          <span className="text-muted-foreground/40 max-md:hidden">
             <GripVertical size={12} />
           </span>
           <CategorySelect
@@ -101,7 +95,7 @@ export default function NewStoryRow({
             step={0.5}
             aria-label={t('ticket.point')}
             placeholder={t('ticket.point')}
-            className="w-16 shrink-0 rounded border border-border bg-background px-2 py-0.5 placeholder:text-xs"
+            className="w-16 shrink-0 rounded border border-border bg-background px-2 max-md:w-14 max-md:px-1 py-0.5 placeholder:text-xs"
           />
           <button
             type="submit"

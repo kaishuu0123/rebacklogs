@@ -171,8 +171,8 @@ export default function StoryListItem({
           }}
           onKeyDown={ignoreComposingEnter}
         >
-          <div className="flex items-center gap-2">
-            <span className="text-muted-foreground/40">
+          <div className="flex items-center gap-2 max-md:gap-1">
+            <span className="text-muted-foreground/40 max-md:hidden">
               <GripVertical size={12} />
             </span>
             <CategorySelect
@@ -193,7 +193,7 @@ export default function StoryListItem({
               value={point}
               onChange={(e) => setPoint(e.target.value)}
               step={0.5}
-              className="w-16 shrink-0 rounded border border-border bg-background px-2 py-0.5"
+              className="w-16 shrink-0 rounded border border-border bg-background px-2 max-md:w-14 max-md:px-1 py-0.5"
             />
             <button
               type="submit"
