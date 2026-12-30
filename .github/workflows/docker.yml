@@ -1,4 +1,4 @@
-name: Docker Image
+name: Docker
 
 # CPU ごとに、その CPU のランナーでビルドする(エミュレーションは遅く、落ちることもある)。
 # 公開するのはタグを打ったときだけ。PR と手動の実行は、ビルドできることの確認だけをする
@@ -15,7 +15,7 @@ on:
       - Gemfile.lock
       - package.json
       - yarn.lock
-      - .github/workflows/build-and-push-to-ghcr.yml
+      - .github/workflows/docker.yml
   workflow_dispatch:
 
 permissions:
@@ -94,7 +94,7 @@ jobs:
           retention-days: 1
 
   publish:
-    name: Publish tags
+    name: Publish (tag only)
     if: github.event_name == 'push'
     needs: build
     runs-on: ubuntu-latest
