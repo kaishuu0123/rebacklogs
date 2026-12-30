@@ -1,4 +1,4 @@
-name: Build and Publish Docker
+name: Docker Image
 
 # CPU ごとに、その CPU のランナーでビルドする(エミュレーションは遅く、落ちることもある)。
 # 公開するのはタグを打ったときだけ。PR と手動の実行は、ビルドできることの確認だけをする
@@ -7,9 +7,14 @@ on:
     tags:
       - 'v*'
   pull_request:
+    # リリースの PR は版を上げるので、package.json でここに当たる
     paths:
       - Dockerfile
       - .dockerignore
+      - Gemfile
+      - Gemfile.lock
+      - package.json
+      - yarn.lock
       - .github/workflows/build-and-push-to-ghcr.yml
   workflow_dispatch:
 
