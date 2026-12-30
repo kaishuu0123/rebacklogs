@@ -10,9 +10,24 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_03_21_084837) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_30_000004) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "access_tokens", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "name", null: false
+    t.string "token_digest", null: false
+    t.string "abilities", default: [], null: false, array: true
+    t.boolean "all_projects", default: true, null: false
+    t.bigint "project_ids", default: [], null: false, array: true
+    t.datetime "expires_at"
+    t.datetime "last_used_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["token_digest"], name: "index_access_tokens_on_token_digest", unique: true
+    t.index ["user_id"], name: "index_access_tokens_on_user_id"
+  end
 
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
@@ -42,6 +57,22 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_21_084837) do
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
   end
 
+  create_table "auth_connections", force: :cascade do |t|
+    t.string "kind", null: false
+    t.boolean "enabled", default: true, null: false
+    t.string "client_id"
+    t.text "client_secret"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "new_user_policy"
+    t.boolean "link_by_email", default: false, null: false
+    t.jsonb "settings", default: {}, null: false
+    t.boolean "trust_unverified_email", default: false, null: false
+    t.text "sp_certificate"
+    t.text "sp_private_key"
+    t.index ["kind"], name: "index_auth_connections_on_kind", unique: true
+  end
+
   create_table "comments", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.bigint "ticket_id", null: false
@@ -52,11 +83,23 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_21_084837) do
     t.index ["user_id"], name: "index_comments_on_user_id"
   end
 
+  create_table "custom_fields", force: :cascade do |t|
+    t.bigint "project_id", null: false
+    t.string "title", null: false
+    t.string "field_type", null: false
+    t.string "options", default: [], null: false, array: true
+    t.integer "sort_order", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["project_id"], name: "index_custom_fields_on_project_id"
+  end
+
   create_table "group_projects", force: :cascade do |t|
     t.bigint "group_id", null: false
     t.bigint "project_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "role", default: 20, null: false
     t.index ["group_id", "project_id"], name: "index_group_projects_on_group_id_and_project_id", unique: true
     t.index ["group_id"], name: "index_group_projects_on_group_id"
     t.index ["project_id"], name: "index_group_projects_on_project_id"
@@ -67,6 +110,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_21_084837) do
     t.bigint "group_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "role", default: 10, null: false
     t.index ["group_id", "user_id"], name: "index_group_users_on_group_id_and_user_id", unique: true
     t.index ["group_id"], name: "index_group_users_on_group_id"
     t.index ["user_id"], name: "index_group_users_on_user_id"
@@ -76,6 +120,21 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_21_084837) do
     t.string "name", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "personal_user_id"
+    t.index ["personal_user_id"], name: "index_groups_on_personal_user_id", unique: true
+  end
+
+  create_table "invitations", force: :cascade do |t|
+    t.string "token_digest", null: false
+    t.datetime "expires_at", null: false
+    t.datetime "used_at"
+    t.bigint "created_by_id"
+    t.bigint "user_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_by_id"], name: "index_invitations_on_created_by_id"
+    t.index ["token_digest"], name: "index_invitations_on_token_digest", unique: true
+    t.index ["user_id"], name: "index_invitations_on_user_id"
   end
 
   create_table "master_ticket_categories", force: :cascade do |t|
@@ -121,6 +180,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_21_084837) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.boolean "is_public", default: false
+    t.datetime "archived_at"
     t.index ["ticket_prefix"], name: "index_projects_on_ticket_prefix", unique: true
   end
 
@@ -133,6 +193,12 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_21_084837) do
     t.index ["name", "resource_type", "resource_id"], name: "index_roles_on_name_and_resource_type_and_resource_id"
     t.index ["name"], name: "index_roles_on_name"
     t.index ["resource_type", "resource_id"], name: "index_roles_on_resource_type_and_resource_id"
+  end
+
+  create_table "saml_messages", force: :cascade do |t|
+    t.string "key", null: false
+    t.datetime "expires_at", null: false
+    t.index ["key"], name: "index_saml_messages_on_key", unique: true
   end
 
   create_table "settings", force: :cascade do |t|
@@ -183,6 +249,17 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_21_084837) do
     t.index ["project_id"], name: "index_sprints_on_project_id"
   end
 
+  create_table "storage_services", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "kind", null: false
+    t.jsonb "config", default: {}, null: false
+    t.text "secret"
+    t.boolean "current", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["name"], name: "index_storage_services_on_name", unique: true
+  end
+
   create_table "tag_tickets", force: :cascade do |t|
     t.bigint "tag_id"
     t.bigint "ticket_id"
@@ -218,6 +295,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_21_084837) do
     t.integer "sort_order"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "generation_number", default: 0, null: false
+    t.jsonb "custom_values", default: {}, null: false
     t.index ["assignee_id"], name: "index_tickets_on_assignee_id"
     t.index ["project_id"], name: "index_tickets_on_project_id"
     t.index ["project_ticket_category_id"], name: "index_tickets_on_project_ticket_category_id"
@@ -235,6 +314,10 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_21_084837) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "username"
+    t.boolean "pending_approval", default: false, null: false
+    t.datetime "suspended_at"
+    t.datetime "deleted_at"
+    t.string "deleted_username"
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
     t.index ["username"], name: "index_users_on_username", unique: true
@@ -249,8 +332,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_21_084837) do
   end
 
   create_table "versions", force: :cascade do |t|
-    t.string "item_type"
-    t.string "{:null=>false}"
+    t.string "item_type", null: false
     t.bigint "item_id", null: false
     t.string "event", null: false
     t.string "whodunnit"
@@ -260,14 +342,19 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_21_084837) do
     t.index ["item_type", "item_id"], name: "index_versions_on_item_type_and_item_id"
   end
 
+  add_foreign_key "access_tokens", "users", on_delete: :cascade
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "comments", "tickets"
   add_foreign_key "comments", "users"
+  add_foreign_key "custom_fields", "projects"
   add_foreign_key "group_projects", "groups"
   add_foreign_key "group_projects", "projects"
   add_foreign_key "group_users", "groups"
   add_foreign_key "group_users", "users"
+  add_foreign_key "groups", "users", column: "personal_user_id"
+  add_foreign_key "invitations", "users", column: "created_by_id", on_delete: :nullify
+  add_foreign_key "invitations", "users", on_delete: :nullify
   add_foreign_key "project_ticket_statuses", "projects"
   add_foreign_key "social_profiles", "users"
   add_foreign_key "sprints", "projects"

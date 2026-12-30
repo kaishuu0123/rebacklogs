@@ -1,8 +1,16 @@
 ja:
   role:
+    name:
+      group_admin: グループ管理者
+      group_member: グループメンバー
+      project_admin: プロジェクト管理者
+      project_member: プロジェクトメンバー
+      project_viewer: プロジェクト閲覧者
+      system_admin: システム管理者
+      system_member: システムメンバー
     description:
-      admin: すべての操作が可能な権限です
-      developer: プロジェクトの作成、自分が所属するプロジェクトのみ操作が可能な権限です
+      system_admin: すべてのプロジェクト、グループ、ユーザー、設定を操作できます。
+      system_member: プロジェクトとグループを作れます。見られるのは、自分が所属しているプロジェクトと、ログインした人全員に公開されたプロジェクトです。
   activerecord:
     attributes:
       project:
@@ -11,90 +19,446 @@ ja:
         ticket_prefix: チケットプレフィックス
         is_public: 公開プロジェクト
       user:
-        username: ユーザ名
+        username: ユーザー名
         email: メールアドレス
         image: プロフィール画像
       group:
         name: グループ名
+  mobile_title:
+    settings: 設定
+    ticket_list: チケット一覧
+    closed_sprints: クローズされたスプリント
   actions:
     sign_in: 'ログイン'
     sign_out: 'ログアウト'
     create_project: 'プロジェクトを作成'
-    edit_project: 'プロジェクトの編集'
     back: 戻る
     upload: アップロード
     user_settings: '個人設定'
     remove: 削除
     settings: 管理
+  user:
+    deleted_name: "削除されたユーザー"
   message:
-    ticket_prefix_description: チケットプレフィックスとは、チケット作成時にチケット番号に付与される特定の文字列です。好きな文字(英字の大文字か小文字)を数文字入力してください
+    cannot_suspend_yourself: "自分自身は停止できません。"
+    user_suspended: "%{name} を停止しました。"
+    user_resumed: "%{name} を再開しました。"
+    project_archived: "プロジェクトをアーカイブしました。"
+    project_unarchived: "プロジェクトを元に戻しました。"
+    access_token_revoked: "「%{name}」を取り消しました。"
+    invitation_revoked: "招待リンクを取り消しました。"
+    invitation_required: "登録には招待リンクが必要です。管理者に確認してください。"
+    invitation_invalid: "この招待リンクは使えません。期限が切れたか、すでに使われています。"
+    settings_saved: "設定を保存しました。"
+    external_login_refused: このアカウントではログインできません。管理者に確認してください。
+    user_approved: "%{name} を承認しました。"
+    project_title_mismatch: プロジェクト名が一致しません。
+    user_updated: "ユーザーを更新しました。"
+    user_destroyed: "ユーザーを削除しました。"
+    unknown_role: "その権限はありません。"
+    last_system_admin: "システム管理者が 1 人だけのときは、そのユーザーを削除したり、権限を変更したりできません。"
+    cannot_delete_sole_admin: "管理者が 1 人だけのプロジェクトやグループがあるため、アカウントを削除できません。別の管理者を決めるか、そのプロジェクトやグループを先に削除してください: %{names}"
+    last_group_admin: グループ管理者が 1 人だけのときは、その人をグループから外したり、グループメンバーに変更したりできません。
+    last_project_admin: プロジェクト管理者が 1 人だけのときは、その人をプロジェクトから外したり、別の役割に変更したりできません。
+    cannot_delete_personal_group: 個人グループは削除できません。
+    cannot_delete_user_with_comments: コメントがあるので削除できません。
     ticket_not_found: チケット %{ticket_number} が見つかりませんでした
-    task_is_not_in_sprint: タスク %{ticket_number} が Sprint に含まれていません。現在 Story を表示しています。
   commons:
+    archive_banner:
+      message: "このプロジェクトはアーカイブ済みです。読み込みだけできます。"
+      restore: "元に戻す"
     sidebar:
-      opening_sprints: オープン中の Sprint
+      opening_sprints: オープン中のスプリント
       settings: プロジェクト設定
-      closed_sprints: クローズした Sprint
+      closed_sprints: クローズしたスプリント
   projects:
     index:
-      title: プロジェクト一覧
+      title: プロジェクト
+      filter_by_name: 名前で絞り込む
+      create_short: 作成
+      sort: 並び順
+      sorts:
+        updated: 更新が新しい順
+        title: 名前順
+        created: 作成が新しい順
+      opening_sprints:
+        one: 進行中のスプリント %{count}
+        other: 進行中のスプリント %{count}
+      count:
+        one: "%{count} 件"
+        other: "%{count} 件"
       project_does_not_exists: プロジェクトが作成されていません。「プロジェクトを作成」ボタンからプロジェクトを作成してみましょう。
       project_does_not_exists_when_keywords: プロジェクトが見つかりませんでした。
       is_public: 公開
-      placeholder_for_search: プロジェクトを検索する
-      search: 検索する
-      back_to_projects_index: プロジェクト一覧に戻る
-      edit: 編集する
-      is_not_exists_own_project: あなた自身のプロジェクトが見つかりません。「プロジェクトを作成」ボタンであなたのプロジェクトを作ってみましょう。
-      public_project_message: これは公開プロジェクトです。メンバーではないユーザはチケットへのコメントのみ許可されています。
+      archived: アーカイブ済み
+      include_archived: アーカイブ済みも表示
+      is_not_exists_own_project: 所属しているプロジェクトがありません。「プロジェクトを作成」ボタンで作ってみましょう。
     show:
-      public_project_message: これは公開プロジェクトです。メンバーではないユーザはチケットへのコメントのみ許可されています。
     form:
-      placeholder:
-        title: プロジェクト名を入力してください
-        description: ここにプロジェクトの説明文を書きます
-        ticket_prefix: 例) "RE" や "FAB"
+      required: 必須
+      optional: 任意
+      title_example: "例: Web サイト改修"
+      body_example: 何のためのプロジェクトかを 1〜2 行で
+      numbers_become: チケット番号は
+      numbers_become_suffix: になります
+      prefix_help: 英字の大文字で数文字。
+      public: ログインした人全員に公開する
+      public_help: このサーバーにログインしている人なら、誰でも閲覧できます。オフにすると、プロジェクトに所属している人だけが閲覧できます。
+      cancel: キャンセル
+      submit: 作成する
   sprints:
     kanban:
-      public_project_message: これは公開プロジェクトです。メンバーではないユーザはチケットへのコメントのみ許可されています。
   profiles:
     index:
-      user_settings: 個人設定
-      current_image: 現在の画像
-      change_password: パスワード変更
-      choose_a_file: ファイルを選択 ...
-      user_gravatar: Gravatar アイコンを使う
+      user_settings: "個人設定"
+      profile: "プロフィール"
+      profile_image: "プロフィール画像"
+      choose_image: "画像を選ぶ"
+      remove_image: "画像を外す"
+      readonly_note: "ユーザー名とメールアドレスは、ここでは変更できません。"
+      change_password: "パスワード変更"
+      new_password: "新しいパスワード"
+      new_password_confirmation: "新しいパスワード（確認）"
+      submit_password: "パスワードを変更"
+  access_tokens:
+    title: "アクセストークン"
+    name: "名前"
+    owner: "持ち主"
+    abilities: "アビリティ"
+    projects: "プロジェクト"
+    expires: "期限"
+    last_used: "最終使用日"
+    revoke: "取り消す"
+    cancel: "キャンセル"
+    all_projects: "すべて"
+    never: "期限なし"
+    expired: "期限切れ"
+    never_used: "未使用"
+    ago: "%{time}前"
+    empty: "トークンはありません。"
+    confirm_revoke: "「%{name}」を取り消しますか？"
+    revoke_note: "このトークンを使っているツールやスクリプトは、すぐに使えなくなります。元に戻せません。"
+    days_left:
+      one: "あと %{count} 日"
+      other: "あと %{count} 日"
+    ability_descriptions:
+      projects_read: "プロジェクト、スプリント、選択肢（ステータス、カテゴリ、メンバー）を読む"
+      tickets_read: "チケット、コメント、変更履歴を読む"
+      tickets_write: "チケットを作る・変更する・動かす"
+      comments_write: "コメントを書く"
+    index:
+      lead: "API や MCP から、Re:Backlogs を使うためのトークンです。できることは、あなた自身の権限を越えません。"
+      create: "トークンを作る"
+      note: "トークンの内容は、作った直後にしか表示していません。ここに表示しているのは名前と使われ方のみです。"
+    new:
+      title: "トークンを作る"
+      name_note: "あとで見分けるための名前です。"
+      expiry: "%{days} 日（%{date} まで）"
+      abilities: "できること（アビリティ）"
+      implied_note: "書き込みアビリティを選ぶと、対応する読み込みアビリティも一緒に選ばれます。"
+      projects: "使えるプロジェクト"
+      scope_all: "すべてのプロジェクト（あとから参加するプロジェクトも含む）"
+      scope_selected: "選んだプロジェクトだけ"
+      no_projects: "選べるプロジェクトがありません。"
+      role_note: "実際にできることは、あなたの役割と、ここで選んだアビリティの、弱いほうになります。例として、あなたがプロジェクト閲覧者のプロジェクトでは、tickets:write を選んでも書き込みはできません。"
+      submit: "作る"
+      kinds:
+        read: "読み込み"
+        write: "書き込み"
+    created:
+      usage: "使い方"
+      token: "トークン"
+      basic_auth_html: "Basic 認証の裏で使う場合は、Authorization の代わりに %{header} で送れます。"
+      title: "「%{name}」を作りました"
+      copy_now: "いまコピーしてください。この画面を閉じると、トークンは二度と表示されません。"
+      copy: "コピー"
+      copied: "コピーしました。"
+      back: "一覧に戻る"
+  auth_connections:
+    local: ローカル認証
+    certificate_regenerated: "署名の鍵と証明書を作り直しました。新しい証明書を IdP に登録してください。"
+    certificate_expires: "証明書の期限：%{date}"
+    metadata:
+      ok: "メタデータを読み込みました。"
+      failed: "メタデータを読み込めませんでした: %{reason}"
+    saved: "%{name} の設定を保存しました。"
+    site_url_saved: このサイトの URL を保存しました。
+    test:
+      ok: 発行元の設定を読めました。
+      failed: "発行元の設定を読めませんでした: %{reason}"
+    errors:
+      sso_url: "IdP のログイン URL は、https:// で始まる形で入力してください。"
+      certificate: "IdP の証明書を読めません。PEM の形で入力してください。"
+      issuer: 発行元の URL は、https:// で始まる形で入力してください。
+      claim: 項目の名前と値は、両方入力してください。
+      secret_missing: クライアントシークレットを入力してください。
+      id_missing: クライアント ID を入力してください。
+      site_url: このサイトの URL は、https://example.com の形で入力してください。
+  storage_services:
+    saved: "ファイルの保存先を保存しました"
+    purged: "使われていないファイルを %{count} 件削除しました"
+    purge_failed: "%{count} 件のファイルは削除できませんでした。サーバーのログを確認してください。"
+    test:
+      ok: "接続できました（書き込みと読み出しを確認）"
+      failed: "接続できませんでした: %{reason}"
+    errors:
+      bucket: "バケット名を入力してください"
+      secret: "シークレットアクセスキーを入力してください"
+      endpoint: "エンドポイントは http:// か https:// で始めてください"
+      credentials: "サービスアカウントの鍵（JSON）を入力してください"
+      size: "上限は 1 から %{max} の整数で入力してください"
   application_settings:
+    storages:
+      show:
+        title: "ファイルの保存先"
+        lead: "添付ファイルとアイコンの置き場所です。設定を保存すると切り替わります。"
+        kinds:
+          disk:
+            name: "このサーバーのディスク"
+            description: "設定する項目はありません。複数のサーバーで動かすときは、すべてのサーバーが同じ領域を参照するようにしてください。"
+          s3:
+            name: "S3（互換ストレージを含む）"
+            description: "Amazon S3、MinIO、Cloudflare R2 など。"
+          gcs:
+            name: "Google Cloud Storage"
+            description: "サービスアカウントの鍵（JSON）で接続します。"
+        bucket: "バケット名"
+        region: "リージョン"
+        access_key_id: "アクセスキー ID"
+        access_key_note: "空にすると、サーバーに割り当てた役割（IAM）を使います。"
+        secret_access_key: "シークレットアクセスキー"
+        secret_saved: "保存済み。変更するときだけ入力"
+        secret_note: "暗号化して保存します。画面には表示しません。"
+        endpoint: "エンドポイント（任意）"
+        endpoint_note: "MinIO や R2 などの互換ストレージを使うときに入力します。"
+        project: "プロジェクト ID"
+        project_from_key: "空欄なら、JSON の鍵に書かれた ID を使います"
+        credentials: "サービスアカウントの鍵（JSON）"
+        test: "接続を試す"
+        testing: "試しています…"
+        test_failed: "接続を試せませんでした"
+        max_size: "1 ファイルの上限"
+        max_size_note: "添付ファイル 1 つあたりの上限です。前段にプロキシがある場合は、プロキシ側の上限も確認してください。"
+        old_files: "保存先を切り替えても、保存済みのファイルは移動しません。切り替える前のファイルは、元の保存先から読み込みます。"
+        keep_old: "一度使った保存先は消せません。"
+        unused:
+          title: "使われていないファイル"
+          lead: "どのチケットにも添付されておらず、アイコンにも使われていないファイルです。置いてから 2 日以上たったものが対象です。"
+          none: "ありません。"
+          summary: "%{count} 件（%{size}）"
+          delete: "削除する"
+          confirm: "%{count} 件のファイルを削除します。元に戻せません。削除しますか？"
+        switch_failed: "保存先を切り替えられませんでした。前の保存先を使っています: %{reason}"
+        save: "保存"
+    access_tokens:
+      index:
+        lead: "全ユーザーが作ったアクセストークン（API や MCP から Re:Backlogs を使うためのもの）の一覧です。トークンの内容は保存していないため、表示できません。"
+    title: アプリケーション設定
     common:
       sidebar:
+        storage: "ファイルの保存先"
         general_settings: 一般設定
         group_managements: グループ管理
-        user_managements: ユーザ管理
+        user_managements: ユーザー管理
+        external_logins: 外部ログイン
+        access_tokens: "トークンの管理"
     dashboard:
       index:
-        title: 一般設定
-        site_settings: サイト設定
-        theme_settings: テーマ
-        theme_description: アプリケーション全体のカラーテーマを選択します。
+        title: "一般設定"
+        site: "サイト"
+        site_name: "サイト名"
+        site_name_note: "画面の左上とブラウザのタブに出る名前です。"
+        advanced_scripts: "詳細設定: カスタムスクリプト"
+        scripts_set: "<head> と <body> に差し込むスクリプト。設定あり"
+        scripts_unset: "<head> と <body> に差し込むスクリプト。未設定"
+        unsaved_note: "保存するまで反映されません"
+        save: "保存する"
+    external_logins:
+      saml:
+        sign_requests: "IdP への要求に署名する"
+        sign_requests_note: "Keycloak は、初期設定のままだと署名を求めます。Entra ID と Okta では、ふつう要りません。"
+        our_certificate: "Re:Backlogs の証明書"
+        certificate_dates: "作成：%{created}　期限：%{expires}"
+        copy_certificate: "証明書をコピー"
+        download_certificate: "証明書をダウンロード"
+        private_key: "秘密の鍵"
+        private_key_note: "暗号化して保存しています。画面には出しません。"
+        validity: "期限"
+        regenerate: "作り直す"
+        certificate_note: "鍵と証明書は、署名を有効にして保存すると Re:Backlogs が作ります。証明書は「IdP に登録する値」のメタデータにも入ります。別のサーバーへ移すときは、SECRET_KEY_BASE も一緒に移すか、移した先で作り直します。"
+        years:
+          one: "%{count} 年"
+          other: "%{count} 年"
+        from_idp: "IdP から受け取る値"
+        from_idp_lead: "IdP のメタデータの URL を入力すると、下の 2 つは自動で埋まります。"
+        button_label: "ログイン画面のボタンの名前（任意）"
+        metadata_url: "IdP メタデータの URL（任意）"
+        load: "読み込む"
+        loading: "読み込んでいます…"
+        load_failed: "読み込めませんでした。"
+        metadata_note: "保存するときにも読み直します。証明書の期限が近づいたら、一覧に出します。"
+        sso_url: "IdP のログイン URL（SSO URL）"
+        certificate: "IdP の証明書"
+        expires_unknown: "期限：読み込むと、ここに出ます。"
+        to_idp: "IdP に登録する値"
+        to_idp_lead: "IdP 側の設定に、この値を登録します。"
+        entity_id: "エンティティ ID"
+        acs_url: "応答の受け取り先（ACS URL）"
+        copy: "%{name}をコピー"
+        attributes: "項目の対応"
+        attributes_lead: "IdP から届く属性のうち、どれをメールアドレス、名前、ユーザー名に使うかを決めます。空なら、よく使われる名前を順に探します。"
+        email_attribute: "メールアドレスの属性"
+        name_attribute: "名前の属性"
+        username_attribute: "ユーザー名の属性（任意）"
+        username_attribute_note: "空なら、username や uid などを順に探します。メールアドレスの形の値は、@ より前を使います。新しく作る人にだけ使います。"
+      index:
+        idp_examples: Entra ID、Okta、Keycloak など
+        new_user_policy: 新規ユーザーの扱い
+        link: 既存ユーザーとの紐づけ
+        title: 外部ログイン
+        local_note: ユーザー名とパスワード
+        fixed_by_environment: 環境変数で固定されています
+        lead: ログインの方法と、新規登録したユーザーの扱いを決めます。外部ログインは種類ごとに 1 つ設定できます。保存すると、すぐに切り替わります。
+        method: 方法
+        status: 状態
+        statuses:
+          active: 有効
+          disabled: 無効
+          unset: 未設定
+        from_environment: 環境変数の値
+        set_up: 設定する
+        settings: 設定
+        settings_of: "%{name} の設定"
+        environment_note_html: 「環境変数の値」は、管理画面に値がなく、サーバーの環境変数（%{key} など）を使っている状態です。管理画面で値を入力すると、そちらが優先されます。
+        unset_note: 未設定の方法は、ログイン画面にボタンが出ません。
+        site_url: このサイトの URL
+        site_url_note: IdP に渡すコールバック URL を作るのに使います。空のときは、いまアクセスしている URL を使います。
+        save: 保存
+      edit_local:
+        descriptions:
+          create: だれでも登録して、すぐ使えます。お試し用のサーバー向けです。
+          approval: 登録はできますが、管理者が承認するまでログインできません。メールは送りません。
+          none: 管理者が作った招待リンクからだけ登録できます。メールは送りません。
+      edit:
+        confirm_regenerate: "作り直すと、IdP に新しい証明書を登録するまで、ログインできなくなります。作り直しますか？"
+        claim_lead_saml: "応答にこの属性と値がある人だけを通します。グループの同期はしません。"
+        trust_saml_email: "この IdP のメールアドレスを、確認済みとして扱う"
+        trust_saml_email_note: "SAML には、メールアドレスが確認済みかどうかを示す情報がありません。"
+        button_label: ログイン画面のボタンの名前（任意）
+        issuer: 発行元（Issuer）の URL
+        test: 接続を試す
+        testing: 読み込んでいます…
+        test_failed: 試せませんでした。
+        scope: スコープ
+        username_attribute: "ユーザー名の項目（任意）"
+        username_attribute_note: "空なら preferred_username を使います。メールアドレスの形の値は、@ より前を使います。新しく作る人にだけ使います。"
+        redirect_uri: リダイレクト URI
+        redirect_note: IdP のクライアントの設定に、この値を登録します。
+        claim: ログインできる人を絞る（任意）
+        claim_lead: ID トークンにこの項目と値がある人だけを通します。グループの同期はしません。
+        claim_name: 項目の名前
+        claim_value: 値
+        trust_unverified_email: IdP がメールアドレスの確認を返さなくても、確認済みとして扱う
+        trust_unverified_email_note: IdP が email_verified を返さないとき（Entra ID など）に使います。
+        new_user_policy: 新規ユーザーの扱い
+        new_user_policy_lead: この方法で初めてログインしたユーザーの扱いを選びます。
+        new_user_policies:
+          create:
+            name: 自動で作る
+          approval:
+            name: 承認待ちにする
+          none:
+            name: 作らない
+        external_descriptions:
+          create: すぐにアカウントを作成して、利用できます。社内の IdP 向けです。
+          approval: アカウントは作成しますが、管理者が承認するまで利用できません。
+          none: 招待された人と、「既存ユーザーとの紐づけ」でアカウントが一致した人だけがログインできます。
+        fixed_by_environment_html: "環境変数で固定されています（%{key}）。"
+        link: 既存ユーザーとの紐づけ
+        link_lead: すでにアカウントがある人が、この方法でログインしたときの扱いです。
+        link_off:
+          name: しない
+          description: 別のアカウントとして扱います。
+        link_on:
+          name: メールアドレスが一致したら紐づける
+          description: 同じメールアドレスのアカウントに、そのままログインします。
+        link_warning: 「メールアドレスが一致したら紐づける」は、メールアドレスを IdP 側で管理しているときだけ選んでください。利用者がメールアドレスを自由に設定できる IdP でこの紐づけを有効にすると、他人のアカウントにログインできてしまいます。
+        link_warning_open: いまはローカル認証で、だれでも登録できます。このサイトは登録のときにメールアドレスを確認しないので、他人のメールアドレスで先に作られたアカウントに紐づくことがあります。
+        breadcrumb: パンくず
+        enabled: この方法を有効にする
+        environment_notice_html: いまは、サーバーの環境変数（%{id_key}、%{secret_key}）の値を使っています。ここに値を入力して保存すると、こちらが優先されます。空に戻すと、環境変数の値に戻ります。
+        client_id: クライアント ID
+        client_secret: クライアントシークレット
+        from_environment: 環境変数の値を使用中
+        secret_saved: 保存済み。変更するときだけ入力
+        secret_note: 暗号化して保存します。画面には表示しません。
+        callback_url: コールバック URL
+        copy_callback_url: コールバック URL をコピー
+        copied: コピーしました。
+        callback_note: "%{name} の OAuth アプリの設定に、この値を登録します。"
+        cancel: キャンセル
+        save: 保存
     group_managements:
       index:
         title: グループ管理
-        create_group: グループを作成
-      new:
-        create: グループを作成
-      show:
-        title: グループ管理
-        add_user: 追加
-        select_user: ユーザを選択...
-        users: ユーザ一覧
-        add_users_to_group: ユーザをグループに追加
+        show_personal: 個人グループも表示
+        group: グループ
+        kind: 種類
+        members: 人数
+        admins: グループ管理者
+        projects: プロジェクト
+        created_at: 作成日
+        people: "%{total} 人"
+        count: "%{total} グループ"
+        empty: グループはありません。
+        note: システム管理者には、すべてのグループが見えます。ほかの人に見えるのは、自分が所属しているグループだけです（ヘッダーのメニュー →「グループ」）。
     user_managements:
       index:
-        title: ユーザ管理
+        suspended: "停止中"
+        deleted: "削除済み"
+        include_deleted: "削除済みも表示"
+        original_name: "元の名前：%{name}"
+        resume: "再開する"
+        suspend: "%{name} を停止する"
+        confirm_suspend: "%{name} を停止しますか？ ログインできなくなります。名前やコメントは残ります。"
+        title: ユーザー管理
+        search: 名前かメールアドレスで探す
+        user: ユーザー
+        role: 役割
+        created_at: 登録日
+        edit: "%{name} を編集"
+        delete: "%{name} を削除"
+        confirm_delete: "%{name} を削除しますか？ メールアドレス、パスワード、アイコンを消して「削除されたユーザー」と出します。元に戻せません。"
+        empty: 見つかりません。
+        count: "%{total} 人"
+        status: 状態
+        active: 有効
+        pending: 承認待ち
+        approve: 承認する
+        refuse: 断る
+        confirm_refuse: "%{name} の登録を断りますか？アカウントは削除されます。"
+        invite: 招待リンクを作る
+        invite_lead: 1 本のリンクで登録できるのは 1 人、1 回だけです。招待したい本人に渡してください。
+        expiry: 期限
+        days: "%{days} 日"
+        create: 作る
+        cancel: キャンセル
+        new_invitation: 招待リンク
+        new_invitation_note: このリンクは、いまだけ表示されます。コピーして、招待したい人に渡してください。
+        copy: コピー
+        copied: コピーしました
+        invitations: 使われていない招待リンク
+        expires: 期限 %{at}
+        issued_by: 作った人 %{name}
+        revoke: 取り消す
+        confirm_revoke: この招待リンクを取り消しますか？
       edit:
-        title: ユーザ管理
-        current_image: 現在の画像
+        title: ユーザー管理
+        choose_image: 画像を選ぶ
+        remove_image: 画像を外す
         role: 権限
+        cancel: キャンセル
+        save: 保存
   installer:
     index:
       username: 管理者ユーザ名
@@ -109,5 +473,40 @@ ja:
     need_info_before_signup: 登録前にユーザ名とメールアドレスの入力が必要です
   omniauth_finished:
     finish_signup:
-      sign_up_with_app_name: "%{app_name} アカウント登録"
-      sign_up: アカウント登録
+      title: "あと少しで登録できます"
+      lead: "外部のアカウントで本人確認が済みました。%{app_name} で使う名前とメールアドレスを決めてください。"
+      sign_up: "登録する"
+  groups:
+    personal_note_other: "このユーザー 1 人だけのグループです。ほかの人は入れられません。"
+    personal_row: "個人グループ。あなた 1 人だけのグループです。ほかの人は入れられません。"
+    title: "グループ"
+    create: "グループを作る"
+    name: "グループ名"
+    lead: "グループは、複数の人をまとめたものです。プロジェクト設定の「メンバー」でグループを追加すると、所属する全員がそのプロジェクトのメンバーになります。ここに表示しているのは、あなたが所属しているグループだけです。"
+    personal: "個人グループ"
+    personal_note: "あなた 1 人だけのグループです。ほかの人は入れられません。"
+    summary: "%{members} 人・%{projects} プロジェクト"
+    rename: "名前を変更"
+    delete: "グループを消す"
+    add_member: "メンバーを追加"
+    username: "ユーザー名"
+    add: "追加"
+    member: "メンバー"
+    role_in_group: "グループでの役割"
+    you: "あなた"
+    remove: "外す"
+    leave: "グループを抜ける"
+    projects: "このグループが所属しているプロジェクト"
+    no_projects: "このグループが所属しているプロジェクトはありません。"
+    note: "メンバーの追加や削除、役割の変更、グループ名の変更、グループの削除ができるのは、グループ管理者だけです。メンバーを追加すると、その人は上のプロジェクトに入れるようになります。"
+    delete_title: "「%{name}」を消しますか？"
+    delete_body: "このグループ経由で %{projects} 件のプロジェクトに所属している %{members} 人が、それらのプロジェクトから外れます。元に戻せません。"
+    delete_note: "ただし、同じプロジェクトに個人や別のグループ経由で所属している人は外れず、そちらの役割のまま所属します。"
+    cancel: "キャンセル"
+    confirm: "よろしいですか？"
+    created: "グループを作りました。"
+    updated: "変更しました。"
+    destroyed: "グループを消しました。"
+    left: "グループを抜けました。"
+    user_not_found: "そのユーザー名の人は見つかりません。"
+    personal_fixed: "個人グループは変更できません。"

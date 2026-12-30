@@ -1,10 +1,10 @@
-<div class="flex min-h-[calc(100vh-3.5rem)] items-center justify-center p-4">
+<div class="flex min-h-[calc(100vh-var(--header-height))] items-center justify-center p-4 max-md:items-start max-md:pt-10">
   <div class="w-full max-w-sm space-y-6">
     <div class="space-y-2 text-center">
       <h1 class="text-2xl font-bold"><%= t('.resend_unlock_instructions', default: 'Resend unlock instructions') %></h1>
     </div>
 
-    <div class="rounded-xl border bg-card shadow-sm p-8 space-y-4">
+    <div class="sp-flat rounded-xl border bg-card shadow-sm p-8 space-y-4">
       <%= form_for(resource, as: resource_name, url: unlock_path(resource_name), html: { method: :post }) do |f| %>
         <% if resource.errors.any? %>
           <div class="rounded-md bg-destructive/10 px-4 py-3 text-sm text-destructive">

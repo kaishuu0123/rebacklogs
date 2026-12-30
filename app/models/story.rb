@@ -4,6 +4,8 @@
 #
 #  id                         :bigint           not null, primary key
 #  body                       :text
+#  custom_values              :jsonb            not null
+#  generation_number          :integer          default(0), not null
 #  is_done                    :boolean          default(FALSE)
 #  point                      :float
 #  sort_order                 :integer
@@ -44,7 +46,7 @@ class Story < Ticket
   belongs_to :sprint, optional: true
   belongs_to :project_ticket_category, optional: true
 
-  has_many :tasks, -> { order(sort_order: :asc) }, foreign_key: :ticket_id
+  has_many :tasks, -> { order(sort_order: :asc) }, foreign_key: :ticket_id, dependent: :restrict_with_error
 
   validate -> { validate_same_project(:sprint, sprint) }, if: :will_save_change_to_sprint_id?
   validate -> { validate_same_project(:project_ticket_category, project_ticket_category) },
@@ -62,7 +64,9 @@ class Story < Ticket
 
   private
 
+  # 変わらないときは保存しない(中身のない履歴が残るため)
   def save_is_done
-    update_attribute(:is_done, update_is_done)
+    update_is_done
+    save(validate: false) if is_done_changed?
   end
 end

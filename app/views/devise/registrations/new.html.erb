@@ -1,56 +1,40 @@
-<div class="flex min-h-[calc(100vh-3.5rem)] items-center justify-center p-4">
-  <div class="w-full max-w-sm space-y-6">
+<div class="flex min-h-[calc(100vh-var(--header-height))] items-center justify-center p-4 max-md:items-start max-md:pt-10">
+  <div class="w-full max-w-sm space-y-4">
     <div class="space-y-2 text-center">
-      <h1 class="text-2xl font-bold"><%= t('.sign_up_with_app_name', app_name: 'Re:Backlogs', default: 'Sign Up to Re:Backlogs') %></h1>
-      <p class="text-sm text-muted-foreground">
-        <%= t('.have_account', default: 'Already have an account?') %>
-        <%= link_to t('devise.shared.links.sign_in', default: 'Sign In'), new_session_path(resource_name),
-              class: 'underline hover:text-foreground' %>
-      </p>
+      <h1 class="text-xl font-semibold"><%= t('.sign_up_with_app_name', app_name: app_name) %></h1>
     </div>
 
-    <div class="rounded-xl border bg-card shadow-sm p-8 space-y-4">
-      <%= form_for(resource, as: resource_name, url: registration_path(resource_name)) do |f| %>
-        <% if resource.errors.any? %>
-          <div class="rounded-md bg-destructive/10 px-4 py-3 text-sm text-destructive">
-            <ul class="space-y-1">
-              <% resource.errors.full_messages.each do |msg| %>
-                <li><%= msg %></li>
-              <% end %>
-            </ul>
-          </div>
-        <% end %>
+    <div class="sp-flat rounded-xl border bg-card shadow-sm p-6 space-y-4">
+      <%= form_for(resource, as: resource_name, url: registration_path(resource_name), html: { class: 'space-y-4' }) do |f| %>
+        <%= render 'shared/form_errors', record: resource %>
+        <%= hidden_field_tag :invite, params[:invite] if @invitation %>
 
-        <div class="space-y-2">
-          <%= f.label :username, t('activerecord.attributes.user.username', default: 'Username'), class: 'text-sm font-medium' %>
-          <%= f.text_field :username, autofocus: true, placeholder: t('.username_placeholder', default: 'Enter username'),
-                class: 'h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring' %>
+        <div class="space-y-1.5">
+          <%= f.label :username, t('activerecord.attributes.user.username'), class: 'block text-sm font-medium' %>
+          <%= f.text_field :username, autofocus: true, 'aria-describedby': 'username-hint',
+                class: 'h-9 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring' %>
+          <p id="username-hint" class="text-xs text-muted-foreground"><%= t('devise.shared.username_hint') %></p>
         </div>
 
-        <div class="space-y-2">
-          <%= f.label :email, t('activerecord.attributes.user.email', default: 'Email'), class: 'text-sm font-medium' %>
-          <%= f.email_field :email, placeholder: t('.email_placeholder', default: 'Enter email address'),
-                class: 'h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring' %>
+        <div class="space-y-1.5">
+          <%= f.label :email, t('activerecord.attributes.user.email'), class: 'block text-sm font-medium' %>
+          <%= f.email_field :email,
+                class: 'h-9 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring' %>
         </div>
 
-        <div class="space-y-2">
-          <% min_len = @minimum_password_length ? " #{t('devise.shared.minimum_password_length', count: @minimum_password_length, default: "(#{@minimum_password_length} characters minimum)")}" : '' %>
-          <%= f.label :password, "#{t('activerecord.attributes.user.password', default: 'Password')}#{min_len}", class: 'text-sm font-medium' %>
-          <%= f.password_field :password, placeholder: t('.password_placeholder', default: 'Enter password'),
-                class: 'h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring' %>
-        </div>
+        <%= render 'shared/password_field', f: f, name: :password, label: t('activerecord.attributes.user.password'), autocomplete: 'new-password',
+              hint: (@minimum_password_length && t('devise.shared.password_hint', count: @minimum_password_length)) %>
+        <%= render 'shared/password_field', f: f, name: :password_confirmation, label: t('activerecord.attributes.user.password_confirmation'), autocomplete: 'new-password' %>
 
-        <div class="space-y-2">
-          <%= f.label :password_confirmation, t('activerecord.attributes.user.password_confirmation', default: 'Confirm Password'), class: 'text-sm font-medium' %>
-          <%= f.password_field :password_confirmation, placeholder: t('.password_confirmation_placeholder', default: 'Re-enter password'),
-                class: 'h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring' %>
-        </div>
-
-        <%= f.submit t('.sign_up', default: 'Sign Up'),
-              class: 'mt-2 h-10 w-full cursor-pointer rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90' %>
+        <%= f.submit t('.sign_up'), class: 'h-10 w-full cursor-pointer rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90' %>
       <% end %>
 
       <%= render 'devise/shared/omniauth_links' %>
     </div>
+
+    <p class="text-center text-sm text-muted-foreground">
+      <%= t('.have_account') %>
+      <%= link_to t('devise.shared.links.sign_in'), new_session_path(resource_name), class: 'font-medium text-foreground underline' %>
+    </p>
   </div>
 </div>

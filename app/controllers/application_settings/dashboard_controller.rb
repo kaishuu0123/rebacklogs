@@ -9,7 +9,7 @@ class ApplicationSettings::DashboardController < ApplicationController
       Setting.send("#{key}=", settings_params[key].strip) unless settings_params[key].nil?
     end
 
-    redirect_to application_settings_path, notice: 'Setting was successfully updated.'
+    redirect_to application_settings_path, notice: t('message.settings_saved')
   end
 
   private

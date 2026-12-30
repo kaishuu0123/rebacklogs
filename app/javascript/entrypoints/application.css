@@ -10,6 +10,8 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
+  /* 上のヘッダーの高さ(下の線を含む)。画面の高さから引くときにも使う */
+  --header-height: 46px;
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
@@ -33,7 +35,6 @@
   --chart-3: oklch(0.546 0.245 262.881);
   --chart-4: oklch(0.488 0.243 264.376);
   --chart-5: oklch(0.424 0.199 265.638);
-  --radius: 0.625rem;
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
   --sidebar-primary: oklch(0.205 0 0);
@@ -78,6 +79,13 @@
   --sidebar-ring: oklch(0.556 0 0);
 }
 
+/* スマホは、押しやすいように高くする */
+@media (max-width: 767px) {
+  :root {
+    --header-height: 53px;
+  }
+}
+
 @theme inline {
   --font-sans: "Geist Variable", sans-serif;
   --color-sidebar-ring: var(--sidebar-ring);
@@ -111,13 +119,16 @@
   --color-card: var(--card);
   --color-foreground: var(--foreground);
   --color-background: var(--background);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.05), 0 4px 12px rgba(0, 0, 0, 0.06);
+  /* 角丸(px)。素の rounded はバッジ類、md はボタンと入力欄、lg はカード、xl はダイアログ */
+  --radius: 2px;
+  --radius-sm: 3px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --radius-xl: 8px;
+  --radius-2xl: 10px;
+  --radius-3xl: 12px;
+  --radius-4xl: 14px;
 }
 
 /* prose: heading sizes relative to ticket title (text-lg = 1.125rem) */
@@ -148,7 +159,7 @@
   font-size: 0.8125em;
   background-color: oklch(0.97 0 0);
   border: 1px solid oklch(0.922 0 0);
-  border-radius: 0.25rem;
+  border-radius: 2px;
   padding: 0.1em 0.35em;
 }
 .prose code::before,
@@ -160,7 +171,7 @@
 .prose pre {
   background-color: oklch(0.2 0 0);
   color: oklch(0.92 0 0);
-  border-radius: 0.375rem;
+  border-radius: 3px;
   padding: 0.75rem 1rem;
   overflow-x: auto;
   font-size: 0.8125em;
@@ -180,5 +191,190 @@
   }
   body {
     @apply bg-background text-foreground font-sans;
+  }
+}
+
+/* select の矢印。標準のものは右の余白がないので描き直す。
+   レイヤーに入れないことで、px-2 などのクラスより優先させる */
+select:not([multiple]):not([size]) {
+  appearance: none;
+  padding-right: 2.25rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23737373' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 1rem;
+}
+/* ハイコントラスト表示では背景画像が消えるので、標準に戻す */
+@media (forced-colors: active) {
+  select:not([multiple]):not([size]) {
+    appearance: auto;
+  }
+}
+
+/* カンバンの盤面: 続きがあることが分かるように、細いスクロールバーを常に出す。
+   Chrome は scrollbar-width を指定すると ::-webkit-scrollbar を無視して、
+   macOS では送っている間しか出なくなるので、指定を分ける */
+.kanban-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.kanban-scroll::-webkit-scrollbar-thumb {
+  background: color-mix(in oklab, var(--muted-foreground) 60%, transparent);
+  border-radius: 4px;
+}
+@supports not selector(::-webkit-scrollbar) {
+  .kanban-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(
+        in oklab,
+        var(--muted-foreground) 60%,
+        transparent
+      )
+      transparent;
+  }
+}
+
+/* 横に送るタブ: 続きがある側の端を薄くする。スマホはスクロールバーが
+   送っている間しか出ないので、これを目印にする */
+.scroll-tabs {
+  mask-image: linear-gradient(
+    to right,
+    var(--fade-left, black),
+    black 3rem,
+    black calc(100% - 3rem),
+    var(--fade-right, black)
+  );
+}
+.scroll-tabs[data-more-left] {
+  --fade-left: transparent;
+}
+.scroll-tabs[data-more-right] {
+  --fade-right: transparent;
+}
+
+/* 見たままの編集 */
+.wysiwyg .ProseMirror {
+  min-height: 100%;
+  padding: 0.5rem 0;
+  outline: none;
+}
+.wysiwyg .ProseMirror > * {
+  margin-top: 0;
+}
+/* 部品はリストと表の中身を段落にするので、表示側と同じ詰め方にする */
+.wysiwyg li > p,
+.wysiwyg td > p,
+.wysiwyg th > p {
+  margin: 0;
+}
+/* 表示側（remark-breaks）と同じく、段落の中の改行は改行して見せる */
+.wysiwyg span[data-type="hardbreak"][data-is-inline="true"] {
+  display: block;
+  height: 0;
+  overflow: hidden;
+}
+.wysiwyg li[data-item-type="task"] {
+  position: relative;
+  list-style: none;
+}
+.wysiwyg li[data-item-type="task"]::before {
+  content: "☐";
+  position: absolute;
+  left: -1.4em;
+  cursor: pointer;
+}
+.wysiwyg li[data-item-type="task"][data-checked="true"]::before {
+  content: "☑";
+}
+
+/* スマホ: 表は 1 行を縦に積む。data-label があれば、値の前に列名を出す */
+@media (max-width: 767px) {
+  .table-stack thead {
+    display: none;
+  }
+  .table-stack,
+  .table-stack tbody,
+  .table-stack tr,
+  .table-stack td,
+  .table-stack th {
+    display: block;
+  }
+  .table-stack tr {
+    padding-block: 0.5rem;
+  }
+  .table-stack td,
+  .table-stack th {
+    width: auto;
+    max-width: none;
+    height: auto;
+    padding: 0.125rem 0.75rem;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .table-stack td > div {
+    justify-content: flex-start;
+  }
+  .table-stack td:empty,
+  .table-stack td.stack-hide {
+    display: none;
+  }
+  .table-stack [data-label]::before {
+    content: attr(data-label) ": ";
+    color: var(--muted-foreground);
+  }
+
+  /* 絵のスマホは枠で囲まない。並ぶときは線で区切る */
+  .sp-flat {
+    padding: 0;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .sp-flat + .sp-flat {
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border);
+  }
+
+  /* 画面の主なボタンは、下に固定する */
+  .sp-bottom-bar {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0.625rem 0.75rem;
+    padding-bottom: max(0.625rem, env(safe-area-inset-bottom));
+    background: var(--background);
+    border-top: 1px solid var(--border);
+  }
+  .sp-bottom-bar > :is(button, a, input[type="submit"]) {
+    display: inline-flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    height: 2.75rem;
+    text-align: center;
+  }
+  .sp-bottom-bar > p {
+    display: none;
+  }
+  body:has(.sp-bottom-bar) {
+    padding-bottom: 4.5rem;
+  }
+}
+
+/* iOS は 16px より小さい入力欄にフォーカスすると画面を拡大する。iOS だけ大きくする */
+@supports (-webkit-touch-callout: none) {
+  @media (max-width: 767px) {
+    input,
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
   }
 }

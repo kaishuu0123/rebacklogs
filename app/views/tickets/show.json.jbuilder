@@ -19,6 +19,7 @@ if @ticket.class == Story
     json.array! @ticket.tasks do |task|
       json.extract! task, *Task.attribute_names
       json.project_ticket_status task&.project_ticket_status&.title
+      json.assignee task.assignee&.username
     end
   end
 end
@@ -45,6 +46,9 @@ if project_ticket_status = @ticket.project_ticket_status
     json.title project_ticket_status.title
   end
 end
+
+json.attachments(@ticket.files.attachments.includes(:blob).order(:id).map { |file| AttachmentPresenter.call(file) })
+json.attachment_max_bytes Setting.attachment_max_bytes
 
 if assignee = @ticket.assignee
   json.assignee do

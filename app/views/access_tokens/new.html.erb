@@ -1,0 +1,85 @@
+<% input = 'h-9 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring' %>
+<div class="container mx-auto max-w-4xl space-y-4 px-4 py-8 text-sm">
+  <% content_for :mobile_title, t('access_tokens.title') %>
+  <h1 class="text-xl font-bold max-md:sr-only"><%= t('access_tokens.title') %></h1>
+  <h2 class="text-base font-semibold"><%= t('.title') %></h2>
+
+  <% if @access_token.errors.any? %>
+    <div role="alert" class="rounded-lg bg-destructive/10 px-3 py-2.5 text-destructive">
+      <% @access_token.errors.full_messages.each do |message| %>
+        <p><%= message %></p>
+      <% end %>
+    </div>
+  <% end %>
+
+  <%= form_with url: access_tokens_path, method: :post, scope: :access_token, class: 'space-y-4' do %>
+    <div class="grid gap-3.5 sm:grid-cols-[1fr_15rem]">
+      <div class="space-y-1.5">
+        <label for="access_token_name" class="block font-medium"><%= t('access_tokens.name') %></label>
+        <input type="text" id="access_token_name" name="access_token[name]" value="<%= @access_token.name %>" required maxlength="100" aria-describedby="name-note" class="<%= input %>">
+        <p id="name-note" class="text-xs text-muted-foreground"><%= t('.name_note') %></p>
+      </div>
+      <div class="space-y-1.5">
+        <label for="access_token_expiry" class="block font-medium"><%= t('access_tokens.expires') %></label>
+        <select id="access_token_expiry" name="access_token[expiry]" class="<%= input %>">
+          <% AccessToken::EXPIRY_DAYS.each do |value, days| %>
+            <option value="<%= value %>" <%= 'selected' if @expiry == value %>>
+              <%= days ? t('.expiry', days: days, date: days.days.from_now.to_date.iso8601) : t('access_tokens.never') %>
+            </option>
+          <% end %>
+        </select>
+      </div>
+    </div>
+
+    <fieldset class="space-y-1.5">
+      <legend class="font-medium"><%= t('.abilities') %></legend>
+      <div class="divide-y overflow-hidden rounded-lg border">
+        <% AccessToken::ABILITIES.group_by { |ability| ability.split(':').last }.each do |kind, abilities| %>
+          <p class="bg-muted/50 px-3 py-1.5 text-xs text-muted-foreground"><%= t(".kinds.#{kind}") %></p>
+          <% abilities.each do |ability| %>
+            <label class="flex cursor-pointer items-start gap-3 px-3 py-2">
+              <input type="checkbox" name="access_token[abilities][]" value="<%= ability %>" data-implies="<%= AccessToken::IMPLIED_ABILITIES[ability] %>"
+                     class="mt-0.5 size-4 shrink-0 accent-primary" <%= 'checked' if @access_token.abilities.include?(ability) %>>
+              <span>
+                <span class="block font-mono text-xs font-medium"><%= ability %></span>
+                <span class="block text-xs text-muted-foreground"><%= t("access_tokens.ability_descriptions.#{ability.tr(':', '_')}") %></span>
+              </span>
+            </label>
+          <% end %>
+        <% end %>
+      </div>
+      <p class="text-xs text-muted-foreground"><%= t('.implied_note') %></p>
+    </fieldset>
+
+    <fieldset class="group space-y-1.5">
+      <legend class="font-medium"><%= t('.projects') %></legend>
+      <label class="flex cursor-pointer items-center gap-2">
+        <input type="radio" name="access_token[scope]" value="all" class="size-4 accent-primary" <%= 'checked' if @access_token.all_projects? %>>
+        <%= t('.scope_all') %>
+      </label>
+      <label class="flex cursor-pointer items-center gap-2">
+        <input type="radio" name="access_token[scope]" value="selected" class="size-4 accent-primary" <%= 'checked' unless @access_token.all_projects? %>>
+        <%= t('.scope_selected') %>
+      </label>
+      <div class="ml-6 hidden space-y-2 rounded-lg border p-3 group-has-[input[value=selected]:checked]:block">
+        <% @projects.each do |project| %>
+          <label class="flex cursor-pointer items-center gap-2">
+            <input type="checkbox" name="access_token[project_ids][]" value="<%= project.id %>" class="size-4 accent-primary" <%= 'checked' if @access_token.project_ids.include?(project.id) %>>
+            <%= project.title %>
+            <span class="rounded border px-1.5 font-mono text-xs"><%= project.ticket_prefix %></span>
+          </label>
+        <% end %>
+        <% if @projects.empty? %>
+          <p class="text-muted-foreground"><%= t('.no_projects') %></p>
+        <% end %>
+      </div>
+    </fieldset>
+
+    <p class="text-xs text-muted-foreground"><%= t('.role_note') %></p>
+
+    <div class="sp-bottom-bar flex justify-end gap-2">
+      <%= link_to t('access_tokens.cancel'), access_tokens_path, class: 'inline-flex h-9 cursor-pointer items-center rounded-md border border-input bg-background px-4 font-medium hover:bg-accent' %>
+      <%= submit_tag t('.submit'), class: 'h-9 cursor-pointer rounded-md bg-primary px-4 font-medium text-primary-foreground hover:bg-primary/90' %>
+    </div>
+  <% end %>
+</div>

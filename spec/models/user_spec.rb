@@ -5,6 +5,7 @@
 #  id                     :bigint           not null, primary key
 #  email                  :string           default(""), not null
 #  encrypted_password     :string           default(""), not null
+#  pending_approval       :boolean          default(FALSE), not null
 #  remember_created_at    :datetime
 #  reset_password_sent_at :datetime
 #  reset_password_token   :string
@@ -38,7 +39,7 @@ RSpec.describe User, type: :model do
   describe '#assign_default_role' do
     it 'developer ロールが付与される' do
       user = create(:user)
-      expect(user.has_role?(:developer)).to be true
+      expect(user.has_role?(:system_member)).to be true
     end
   end
 

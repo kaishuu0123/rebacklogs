@@ -5,6 +5,7 @@
 #  id                     :bigint           not null, primary key
 #  email                  :string           default(""), not null
 #  encrypted_password     :string           default(""), not null
+#  pending_approval       :boolean          default(FALSE), not null
 #  remember_created_at    :datetime
 #  reset_password_sent_at :datetime
 #  reset_password_token   :string
@@ -28,6 +29,6 @@ FactoryBot.define do
   end
 
   factory :admin_user, parent: :user do
-    after(:create) { |u| u.add_role(:admin) }
+    after(:create) { |u| u.add_role(:system_admin) }
   end
 end

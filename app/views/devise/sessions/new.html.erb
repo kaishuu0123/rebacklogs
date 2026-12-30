@@ -1,17 +1,10 @@
-<div class="flex min-h-[calc(100vh-3.5rem)] items-center justify-center p-4">
+<div class="flex min-h-[calc(100vh-var(--header-height))] items-center justify-center p-4 max-md:items-start max-md:pt-10">
   <div class="w-full max-w-sm space-y-6">
     <div class="space-y-2 text-center">
-      <h1 class="text-2xl font-bold"><%= t('.sign_in_title', app_name: 'Re:Backlogs', default: 'Sign in to Re:Backlogs') %></h1>
-      <% if devise_mapping.registerable? %>
-        <p class="text-sm text-muted-foreground">
-          <%= t('.no_account', default: "Don't have an account?") %>
-          <%= link_to t('devise.shared.links.sign_up', default: 'Sign Up'), new_registration_path(resource_name),
-                class: 'underline hover:text-foreground' %>
-        </p>
-      <% end %>
+      <h1 class="text-xl font-semibold"><%= t('.sign_in_title', app_name: app_name, default: 'Sign in to Re:Backlogs') %></h1>
     </div>
 
-    <div class="rounded-xl border bg-card shadow-sm p-8 space-y-4">
+    <div class="sp-flat rounded-xl border bg-card shadow-sm p-6 space-y-4">
       <% if flash[:alert].present? && flash[:alert] != t('devise.failure.unauthenticated') %>
         <div class="rounded-md bg-destructive/10 px-4 py-3 text-sm text-destructive">
           <%= flash[:alert] %>
@@ -20,8 +13,8 @@
 
       <%= form_for(resource, as: resource_name, url: session_path(resource_name), html: { class: 'space-y-4', data: { turbo: false } }) do |f| %>
         <div class="space-y-2">
-          <%= f.label :login, t('activerecord.attributes.user.login', default: 'Email or Username'), class: 'text-sm font-medium' %>
-          <%= f.text_field :login, autofocus: true, placeholder: t('.login_placeholder', default: 'Enter email or username'),
+          <%= f.label :login, t('activerecord.attributes.user.login', default: 'Email or Username'), class: 'block text-sm font-medium' %>
+          <%= f.text_field :login, autofocus: true,
                 class: 'h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring' %>
         </div>
 
@@ -34,14 +27,21 @@
                     class: 'text-xs text-muted-foreground hover:text-foreground hover:underline' %>
             <% end %>
           </div>
-          <%= f.password_field :password, autocomplete: 'off', placeholder: t('.password_placeholder', default: 'Enter password'),
-                class: 'h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring' %>
+          <div class="relative">
+            <%= f.password_field :password, autocomplete: 'current-password',
+                  class: 'h-10 w-full rounded-md border border-input bg-background py-2 pr-10 pl-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring' %>
+            <button type="button" data-reveal="<%= f.field_id(:password) %>" aria-pressed="false" aria-label="<%= t('.show_password') %>" title="<%= t('.show_password') %>"
+                    class="group absolute inset-y-0 right-0 flex w-10 cursor-pointer items-center justify-center text-muted-foreground hover:text-foreground">
+              <span class="group-aria-pressed:hidden"><i data-lucide="eye" class="size-4"></i></span>
+              <span class="hidden group-aria-pressed:inline"><i data-lucide="eye-off" class="size-4"></i></span>
+            </button>
+          </div>
         </div>
 
         <% if devise_mapping.rememberable? %>
           <div class="flex items-center gap-2">
             <%= f.check_box :remember_me, class: 'h-4 w-4 rounded border-input' %>
-            <%= f.label :remember_me, class: 'text-sm text-muted-foreground' %>
+            <%= f.label :remember_me, class: 'text-sm' %>
           </div>
         <% end %>
 
@@ -51,6 +51,14 @@
 
       <%= render 'devise/shared/omniauth_links' %>
     </div>
+
+    <% if devise_mapping.registerable? && NewUserPolicy.local != 'none' %>
+      <p class="text-center text-sm text-muted-foreground">
+        <%= t('.no_account') %>
+        <%= link_to t('devise.shared.links.sign_up'), new_registration_path(resource_name),
+              class: 'font-medium text-foreground underline' %>
+      </p>
+    <% end %>
 
     <%- if devise_mapping.confirmable? %>
       <div class="text-center text-sm text-muted-foreground">

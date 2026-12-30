@@ -1,4 +1,4 @@
-<div class="flex min-h-[calc(100vh-3.5rem)]">
+<div class="flex min-h-[calc(100vh-var(--header-height))]">
   <%= render 'commons/sidebar', { project: @sprint.project } %>
   <div class="flex-1 min-w-0">
     <%= turbo_mount "Kanban", props: {
@@ -6,7 +6,14 @@
       projectTitle: @sprint.project.title,
       sprintId: @sprint.id.to_s,
       sprintTitle: @sprint.title,
-      isPublic: @sprint.project.is_public
+      startDatetime: @sprint.start_datetime,
+      endDatetime: @sprint.end_datetime,
+      closed: @sprint.closed,
+      isPublic: @sprint.project.is_public,
+      initialTicket: @full_ticket || initial_ticket(@sprint.project),
+      initialFull: @full_ticket.present?,
+      listPath: @list_path,
+      access: project_access(@sprint.project)
     } %>
   </div>
 </div>

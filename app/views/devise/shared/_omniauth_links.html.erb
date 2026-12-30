@@ -1,32 +1,25 @@
 <%- if devise_mapping.omniauthable? && (controller_name == 'sessions' || controller_name == 'registrations') %>
-  <%- if resource_class.omniauth_providers.any? %>
+  <%# 未設定の方法は、ボタンを出さない %>
+  <% connections = AuthConnection.available %>
+  <%- if connections.any? %>
     <div class="relative my-2">
       <div class="absolute inset-0 flex items-center">
         <span class="w-full border-t border-border"></span>
       </div>
       <div class="relative flex justify-center text-xs">
-        <span class="bg-card px-2 text-muted-foreground">or</span>
+        <span class="bg-card px-2 text-muted-foreground"><%= t('devise.shared.links.or') %></span>
       </div>
     </div>
 
     <div class="space-y-2">
-      <%- resource_class.omniauth_providers.each do |provider| %>
+      <%- connections.each do |connection| %>
         <%
-          case provider
-          when :github
-            provider_label = 'GitHub'
-          when :google_oauth2
-            provider_label = 'Google'
-          else
-            provider_label = OmniAuth::Utils.camelize(provider.to_s)
-          end
-          if controller_name == 'sessions'
-            label = t('devise.shared.links.sign_in_with_provider', provider: provider_label, default: "Sign in with #{provider_label}")
-          else
-            label = t('devise.shared.links.sign_up_with_provider', provider: provider_label, default: "Sign up with #{provider_label}")
-          end
+          provider = connection.kind.to_sym
+          key = controller_name == 'sessions' ? 'sign_in_with_provider' : 'sign_up_with_provider'
+          label = connection.button_label.presence || t("devise.shared.links.#{key}", provider: connection.short_name)
         %>
-        <%= button_to omniauth_authorize_path(resource_name, provider),
+        <%# 招待リンクから来たときは、トークンを持って行く %>
+        <%= button_to omniauth_authorize_path(resource_name, provider, **(@invitation ? { (provider == :saml ? :RelayState : :invite) => params[:invite] } : {})),
               method: :post,
               form_class: 'w-full',
               class: 'flex h-10 w-full items-center justify-center gap-2 rounded-md border border-input bg-background px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground' do %>

@@ -86,4 +86,8 @@ ENV BIND="0.0.0.0"
 
 USER rebacklogs
 
+# 添付ファイルとアイコンの置き場所。イメージに作っておかないと、
+# ボリュームが root の持ち物で作られて、書き込めない
+RUN mkdir -p storage
+
 ENTRYPOINT ["/usr/bin/tini", "--"]

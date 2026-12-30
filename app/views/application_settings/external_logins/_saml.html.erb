@@ -1,0 +1,131 @@
+<% base = (Setting.site_url.presence || request.base_url) + user_saml_omniauth_callback_path.delete_suffix('/callback') %>
+<% expires_at = connection.idp_cert_expires_at %>
+
+<section aria-labelledby="from-idp-title" class="space-y-3 text-sm">
+  <div>
+    <h2 id="from-idp-title" class="text-base font-semibold"><%= t('.from_idp') %></h2>
+    <p class="text-muted-foreground"><%= t('.from_idp_lead') %></p>
+  </div>
+
+  <div class="grid gap-3.5 sm:grid-cols-2">
+    <div class="space-y-1.5">
+      <label for="connection_button_label" class="block font-medium"><%= t('.button_label') %></label>
+      <input type="text" id="connection_button_label" name="connection[button_label]" value="<%= connection.button_label %>"
+             placeholder="<%= t('devise.shared.links.sign_in_with_provider', provider: connection.short_name) %>" class="h-9 w-full rounded-md border border-input bg-background px-3 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+    </div>
+    <div class="space-y-1.5">
+      <label for="connection_idp_metadata_url" class="block font-medium"><%= t('.metadata_url') %></label>
+      <div class="flex gap-2">
+        <input type="url" id="connection_idp_metadata_url" name="connection[idp_metadata_url]" value="<%= connection.idp_metadata_url %>"
+               placeholder="https://idp.example.com/metadata" class="h-9 w-full rounded-md border border-input bg-background px-3 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <button type="button" class="inline-flex h-9 cursor-pointer items-center rounded-md border border-input bg-background px-3.5 text-sm font-medium hover:bg-accent hover:text-accent-foreground disabled:opacity-50 shrink-0" data-metadata-url="<%= application_settings_external_login_metadata_path %>"
+                data-testing="<%= t('.loading') %>" data-failed="<%= t('.load_failed') %>"><%= t('.load') %></button>
+      </div>
+      <p class="text-xs text-muted-foreground"><%= t('.metadata_note') %></p>
+      <p role="status" data-metadata-status class="text-xs text-muted-foreground data-[result=error]:text-destructive data-[result=ok]:text-green-700 dark:data-[result=ok]:text-green-400"></p>
+    </div>
+    <div class="space-y-1.5">
+      <label for="connection_idp_sso_url" class="block font-medium"><%= t('.sso_url') %></label>
+      <input type="url" id="connection_idp_sso_url" name="connection[idp_sso_url]" value="<%= connection.idp_sso_url %>"
+             placeholder="https://idp.example.com/sso" class="h-9 w-full rounded-md border border-input bg-background px-3 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+      <input type="hidden" id="connection_idp_entity_id" name="connection[idp_entity_id]" value="<%= connection.idp_entity_id %>">
+    </div>
+    <div class="space-y-1.5">
+      <label for="connection_idp_cert" class="block font-medium"><%= t('.certificate') %></label>
+      <textarea id="connection_idp_cert" name="connection[idp_cert]" rows="4" spellcheck="false" placeholder="-----BEGIN CERTIFICATE-----"
+                class="w-full rounded-md border border-input bg-background px-3 py-2 font-mono text-xs placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><%= connection.idp_cert %></textarea>
+      <p data-cert-expires class="text-xs text-muted-foreground">
+        <%= expires_at ? t('auth_connections.certificate_expires', date: l(expires_at.to_date)) : t('.expires_unknown') %>
+      </p>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="to-idp-title" class="space-y-3 pt-2 text-sm">
+  <div>
+    <h2 id="to-idp-title" class="text-base font-semibold"><%= t('.to_idp') %></h2>
+    <p class="text-muted-foreground"><%= t('.to_idp_lead') %></p>
+  </div>
+
+  <div class="grid gap-3.5 sm:grid-cols-2">
+    <% { 'entity_id' => "#{base}/metadata", 'acs_url' => "#{base}/callback" }.each do |key, value| %>
+      <div class="space-y-1.5">
+        <label for="<%= key %>" class="block font-medium"><%= t(".#{key}") %></label>
+        <div class="flex gap-2">
+          <input type="text" id="<%= key %>" value="<%= value %>" readonly class="h-9 w-full rounded-md border border-input bg-background px-3 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring bg-muted text-muted-foreground">
+          <button type="button" data-copy="<%= value %>" data-copied="<%= t('application_settings.external_logins.edit.copied') %>"
+                  aria-label="<%= t('.copy', name: t(".#{key}")) %>" title="<%= t('.copy', name: t(".#{key}")) %>"
+                  class="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md border border-input bg-background hover:bg-accent hover:text-accent-foreground">
+            <i data-lucide="copy" class="size-4"></i>
+          </button>
+        </div>
+      </div>
+    <% end %>
+  </div>
+  <p class="sr-only" role="status" data-copy-status></p>
+</section>
+
+<section aria-labelledby="signing-title" class="space-y-3 pt-2 text-sm">
+  <div class="flex items-center justify-between gap-4">
+    <div>
+      <h2 id="signing-title" class="text-base font-semibold"><%= t('.sign_requests') %></h2>
+      <p id="signing-note" class="text-muted-foreground"><%= t('.sign_requests_note') %></p>
+    </div>
+    <label class="flex cursor-pointer items-center">
+      <input type="hidden" name="connection[sign_requests]" value="0">
+      <input type="checkbox" name="connection[sign_requests]" value="1" role="switch" class="peer sr-only" aria-labelledby="signing-title" aria-describedby="signing-note" <%= 'checked' if connection.sign_requests? %>>
+      <span aria-hidden="true" class="relative h-5 w-9 shrink-0 rounded-full bg-input transition-colors after:absolute after:top-0.5 after:left-0.5 after:size-4 after:rounded-full after:bg-background after:transition-transform peer-checked:bg-primary peer-checked:after:translate-x-4 peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2"></span>
+    </label>
+  </div>
+
+  <% if (certificate = AuthConnection.for('saml').sp_certificate_object) %>
+    <div class="space-y-3 rounded-lg border p-3">
+      <div class="flex flex-wrap items-center gap-3">
+        <p class="font-medium"><%= t('.our_certificate') %></p>
+        <p class="text-muted-foreground"><%= t('.certificate_dates', created: l(certificate.not_before.to_date), expires: l(certificate.not_after.to_date)) %></p>
+        <div class="ml-auto flex gap-2">
+          <button type="button" class="inline-flex h-9 cursor-pointer items-center rounded-md border border-input bg-background px-3.5 text-sm font-medium hover:bg-accent hover:text-accent-foreground" data-copy="<%= certificate.to_pem %>" data-copied="<%= t('application_settings.external_logins.edit.copied') %>"><%= t('.copy_certificate') %></button>
+          <%= link_to t('.download_certificate'), application_settings_external_login_certificate_path, class: 'inline-flex h-9 cursor-pointer items-center rounded-md border border-input bg-background px-3.5 text-sm font-medium hover:bg-accent hover:text-accent-foreground' %>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-3">
+        <p class="font-medium"><%= t('.private_key') %></p>
+        <p class="text-muted-foreground"><%= t('.private_key_note') %></p>
+        <%# 設定のフォームの中にあるので、form 属性で別のフォームに送る %>
+        <div class="ml-auto flex items-center gap-2">
+          <label for="certificate_years" class="text-muted-foreground"><%= t('.validity') %></label>
+          <select id="certificate_years" name="years" form="regenerate-certificate" class="h-9 rounded-md border border-input bg-background px-2 text-sm">
+            <% AuthConnection::CERTIFICATE_YEARS.each do |years| %>
+              <option value="<%= years %>" <%= 'selected' if years == AuthConnection::DEFAULT_CERTIFICATE_YEARS %>><%= t('.years', count: years) %></option>
+            <% end %>
+          </select>
+          <button type="submit" form="regenerate-certificate" class="inline-flex h-9 cursor-pointer items-center rounded-md border border-input bg-background px-3.5 text-sm font-medium hover:bg-accent hover:text-accent-foreground border-destructive/40 text-destructive hover:text-destructive"><%= t('.regenerate') %></button>
+        </div>
+      </div>
+    </div>
+  <% end %>
+  <p class="text-xs text-muted-foreground"><%= t('.certificate_note') %></p>
+</section>
+
+<section aria-labelledby="attributes-title" class="space-y-3 pt-2 text-sm">
+  <div>
+    <h2 id="attributes-title" class="text-base font-semibold"><%= t('.attributes') %></h2>
+    <p class="text-muted-foreground"><%= t('.attributes_lead') %></p>
+  </div>
+
+  <div class="grid gap-3.5 sm:grid-cols-2">
+    <div class="space-y-1.5">
+      <label for="connection_email_attribute" class="block font-medium"><%= t('.email_attribute') %></label>
+      <input type="text" id="connection_email_attribute" name="connection[email_attribute]" value="<%= connection.email_attribute %>" placeholder="email" class="h-9 w-full rounded-md border border-input bg-background px-3 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+    </div>
+    <div class="space-y-1.5">
+      <label for="connection_name_attribute" class="block font-medium"><%= t('.name_attribute') %></label>
+      <input type="text" id="connection_name_attribute" name="connection[name_attribute]" value="<%= connection.name_attribute %>" placeholder="name" class="h-9 w-full rounded-md border border-input bg-background px-3 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+    </div>
+    <div class="space-y-1.5">
+      <label for="connection_username_attribute" class="block font-medium"><%= t('.username_attribute') %></label>
+      <input type="text" id="connection_username_attribute" name="connection[username_attribute]" value="<%= connection.username_attribute %>" placeholder="username" aria-describedby="username-attribute-note" class="h-9 w-full rounded-md border border-input bg-background px-3 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+      <p id="username-attribute-note" class="text-xs text-muted-foreground"><%= t('.username_attribute_note') %></p>
+    </div>
+  </div>
+</section>

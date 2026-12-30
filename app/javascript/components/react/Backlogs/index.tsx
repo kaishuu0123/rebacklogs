@@ -1,11 +1,12 @@
 import {
+  type CollisionDetection,
   DndContext,
   type DragEndEvent,
   type DragOverEvent,
   DragOverlay,
-  PointerSensor,
-  useSensor,
-  useSensors,
+  MeasuringStrategy,
+  pointerWithin,
+  rectIntersection,
 } from '@dnd-kit/core';
 import { arrayMove } from '@dnd-kit/sortable';
 import {
@@ -17,13 +18,25 @@ import {
 import { Info } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Toaster, toast } from 'sonner';
+import { toast } from 'sonner';
+import { useIsNarrow } from '~/hooks/useMediaQuery';
 import { useProjectChannel } from '~/hooks/useProjectChannel';
 import api from '~/lib/api';
+import { type Access, AccessContext } from '../shared/access';
+import { useDragSensors } from '../shared/dragSensors';
+import { showRejected } from '../shared/RejectedNotice';
 import SyncIndicator from '../shared/SyncIndicator';
-import TicketModal from '../shared/TicketModal';
+import { SelectedTicketContext } from '../shared/selectedTicket';
+import TicketPanel from '../shared/TicketPanel';
+import { ConflictError, patchTicket } from '../shared/ticketUpdate';
 import type { BacklogsData, Story } from '../shared/types';
+import { type OpenTicket, useOpenTicket } from '../shared/useOpenTicket';
+import ViewerBanner from '../shared/ViewerBanner';
 import BacklogsCard from './BacklogsCard';
+import MoveTargets, { CHIP_PREFIX, sectionId } from './MoveTargets';
+import NewButtons from './NewButtons';
+import NewStoryRow from './NewStoryRow';
+import { MoveContext } from './RowMenu';
 import SprintCard from './SprintCard';
 
 const queryClient = new QueryClient();
@@ -32,13 +45,18 @@ interface Props {
   projectId: string;
   projectTitle: string;
   isPublic: boolean;
+  initialTicket?: OpenTicket | null;
+  initialFull?: boolean;
+  listPath?: string | null;
+  access: Access;
 }
 
 export default function Backlogs(props: Props) {
   return (
     <QueryClientProvider client={queryClient}>
-      <Toaster position="top-right" />
-      <BacklogsInner {...props} />
+      <AccessContext.Provider value={props.access}>
+        <BacklogsInner {...props} />
+      </AccessContext.Provider>
     </QueryClientProvider>
   );
 }
@@ -46,22 +64,61 @@ export default function Backlogs(props: Props) {
 type Layout = 'DEFAULT' | 'HORIZONTAL';
 type LocalStory = Story & { localSprintId: number | null };
 
-function BacklogsInner({ projectId, projectTitle, isPublic }: Props) {
+// 上の帯に指があれば帯を優先する。帯は小さく、重なりの大きさでは行に負ける
+const collisionDetection: CollisionDetection = (args) => {
+  const isChip = (id: unknown) => String(id).startsWith(CHIP_PREFIX);
+  const chips = pointerWithin(args).filter(({ id }) => isChip(id));
+  if (chips.length > 0) return chips;
+  return rectIntersection({
+    ...args,
+    droppableContainers: args.droppableContainers.filter(
+      ({ id }) => !isChip(id),
+    ),
+  });
+};
+
+function BacklogsInner({
+  projectId,
+  projectTitle,
+  isPublic,
+  initialTicket,
+  initialFull,
+  listPath,
+}: Props) {
   const { t } = useTranslation();
   const { lastReceivedAt, connectionStatus } = useProjectChannel(projectId);
   const qc = useQueryClient();
   const [searchKeyword, setSearchKeyword] = useState('');
   const [layout, setLayout] = useState<Layout>('DEFAULT');
-  const [storyModalOpen, setStoryModalOpen] = useState(false);
-  const [selectedStoryId, setSelectedStoryId] = useState<number | null>(null);
+  const {
+    ticket,
+    full,
+    openTicket,
+    closeTicket,
+    expand,
+    shrink,
+    backToList,
+    draftRef,
+  } = useOpenTicket(initialTicket, { initialFull, listPath });
+  // 0 は追加していない。ボタンを押すたびに増やして、入力欄へ戻す
+  const [newStory, setNewStory] = useState(0);
   const [activeId, setActiveId] = useState<number | null>(null);
   const [dragWidth, setDragWidth] = useState<number | null>(null);
   const [localStories, setLocalStories] = useState<LocalStory[]>([]);
   const isMutating = useRef(false);
+  const [resync, setResync] = useState(0);
+  // 別の枠へ移した直後。枠の高さが変わって、元の枠に指が乗ったことになり、
+  // 行ったり来たりが止まらなくなるのを防ぐ
+  const justMoved = useRef(false);
+  const holdAfterMove = () => {
+    justMoved.current = true;
+    requestAnimationFrame(() => {
+      justMoved.current = false;
+    });
+  };
 
-  const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
-  );
+  const sensors = useDragSensors();
+  const narrow = useIsNarrow();
 
   const { data } = useQuery<BacklogsData>({
     queryKey: ['sprints', projectId],
@@ -75,6 +132,7 @@ function BacklogsInner({ projectId, projectTitle, isPublic }: Props) {
   const storiesInBacklogs = data?.storiesInBacklogs ?? [];
 
   // Sync local state from server (skip during active drag or pending mutation)
+  // biome-ignore lint/correctness/useExhaustiveDependencies: resync はサーバーの並びに戻すための合図
   useEffect(() => {
     if (activeId || isMutating.current) return;
     setLocalStories([
@@ -86,8 +144,7 @@ function BacklogsInner({ projectId, projectTitle, isPublic }: Props) {
         localSprintId: null,
       })),
     ]);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sprints, storiesInBacklogs, activeId]);
+  }, [sprints, storiesInBacklogs, activeId, resync]);
 
   // Derive ordered stories per sprint/backlog from local state
   const localSprintsStories = (sprintId: number) =>
@@ -97,18 +154,33 @@ function BacklogsInner({ projectId, projectTitle, isPublic }: Props) {
   );
 
   const openStoryModal = (storyId: number) => {
-    setSelectedStoryId(storyId);
-    setStoryModalOpen(true);
+    const story = localStories.find((s) => s.id === storyId);
+    if (!story) return;
+    openTicket({
+      type: 'stories',
+      id: storyId,
+      number: story.ticket_number_with_ticket_prefix,
+    });
   };
 
-  const openNewStory = (_sprintId: number | null = null) => {
-    setSelectedStoryId(null);
-    setStoryModalOpen(true);
-  };
+  const sectionOf = (sprintId: number | null) => ({
+    id: sectionId(sprintId),
+    // 上に固定した帯の下に出るようにする
+    className: 'scroll-mt-28',
+  });
+
+  const openNewStory = () => setNewStory((n) => n + 1);
+  const newStoryRow = newStory > 0 && (
+    <NewStoryRow
+      projectId={projectId}
+      focusSignal={newStory}
+      onClose={() => setNewStory(0)}
+    />
+  );
 
   const handleDragOver = (event: DragOverEvent) => {
     const { active, over } = event;
-    if (!over) return;
+    if (!over || justMoved.current) return;
 
     const activeStoryId = Number(active.id);
     const overId = String(over.id);
@@ -123,6 +195,7 @@ function BacklogsInner({ projectId, projectTitle, isPublic }: Props) {
         sprintIdStr === 'null' ? null : Number(sprintIdStr);
 
       if (localStories[activeIdx].localSprintId === targetSprintId) return;
+      holdAfterMove();
 
       setLocalStories((prev) => {
         const next = [...prev];
@@ -136,6 +209,9 @@ function BacklogsInner({ projectId, projectTitle, isPublic }: Props) {
       if (overIdx === -1 || activeIdx === overIdx) return;
 
       const targetSprintId = localStories[overIdx].localSprintId;
+      if (localStories[activeIdx].localSprintId !== targetSprintId) {
+        holdAfterMove();
+      }
 
       setLocalStories((prev) => {
         const next = prev.map((s, i) =>
@@ -146,8 +222,39 @@ function BacklogsInner({ projectId, projectTitle, isPublic }: Props) {
     }
   };
 
+  // 指を離した場所から、入れる枠と位置を決める
+  const dropPlace = (story: LocalStory, overId: string) => {
+    const inSection = (sprintId: number | null) =>
+      localStories.filter((s) => s.localSprintId === sprintId);
+    const endOf = (sprintId: number | null) => ({
+      sprintId,
+      index: inSection(sprintId).filter((s) => s.id !== story.id).length,
+    });
+    const toSprintId = (value: string) =>
+      value === 'null' ? null : Number(value);
+
+    // 上の帯に落としたら、その先の一番後ろに入れる
+    if (overId.startsWith(CHIP_PREFIX)) {
+      return endOf(toSprintId(overId.slice(CHIP_PREFIX.length)));
+    }
+    // 移した直後は途中の移動を受け付けないので、枠がずれていたら合わせる
+    const overStory = localStories.find((s) => s.id === Number(overId));
+    if (overStory && overStory.localSprintId !== story.localSprintId) {
+      const sprintId = overStory.localSprintId;
+      return { sprintId, index: inSection(sprintId).indexOf(overStory) };
+    }
+    if (overId.startsWith('sprint-')) {
+      const sprintId = toSprintId(overId.slice('sprint-'.length));
+      if (sprintId !== story.localSprintId) return endOf(sprintId);
+    }
+    return {
+      sprintId: story.localSprintId,
+      index: inSection(story.localSprintId).indexOf(story),
+    };
+  };
+
   const handleDragEnd = async (event: DragEndEvent) => {
-    const { active } = event;
+    const { active, over } = event;
     const storyId = Number(active.id);
     isMutating.current = true;
     setActiveId(null);
@@ -159,182 +266,267 @@ function BacklogsInner({ projectId, projectTitle, isPublic }: Props) {
       return;
     }
 
-    const targetSprintId = story.localSprintId;
-    const storiesInTarget = localStories.filter(
-      (s) => s.localSprintId === targetSprintId,
+    const { sprintId: targetSprintId, index: newIndex } = dropPlace(
+      story,
+      String(over?.id ?? ''),
     );
-    const newIndex = storiesInTarget.findIndex((s) => s.id === storyId);
 
-    try {
-      await api.patch(`/projects/${projectId}/stories/${storyId}`, {
-        sprint_id: targetSprintId,
-        row_order_position: newIndex,
-      });
-      qc.invalidateQueries({ queryKey: ['sprints', projectId] });
-    } catch {
-      toast.error(t('message.failedToMoveStory'));
-    } finally {
+    // 元の場所に戻しただけなら、何も送らない
+    const original = targetSprintId
+      ? sprints.find((s) => s.id === targetSprintId)?.stories
+      : storiesInBacklogs;
+    if (original?.[newIndex]?.id === storyId) {
       isMutating.current = false;
+      return;
     }
+
+    await moveStory(
+      story,
+      { sprint_id: targetSprintId, row_order_position: newIndex },
+      story.generation_number,
+    );
+    isMutating.current = false;
+    // 反映されなかったときも、画面をサーバーの並びに戻す
+    setResync((n) => n + 1);
+  };
+
+  const moveStory = async (
+    story: LocalStory,
+    move: { sprint_id: number | null; row_order_position: number },
+    generation: number,
+  ) => {
+    try {
+      await patchTicket<Story>(
+        projectId,
+        'stories',
+        story.id,
+        move,
+        generation,
+      );
+    } catch (error) {
+      if (error instanceof ConflictError) {
+        const place =
+          sprints.find((s) => s.id === move.sprint_id)?.title ??
+          t('title.productBacklogs');
+        showRejected(
+          error.conflict,
+          t('conflict.moveStory', {
+            place,
+            position: move.row_order_position + 1,
+          }),
+          (next) => moveStory(story, move, next),
+        );
+      } else {
+        toast.error(t('message.failedToMoveStory'));
+      }
+    }
+    await qc.invalidateQueries({ queryKey: ['sprints', projectId] });
+  };
+
+  // 行の「⋯」から移す。移した先の一番後ろに入れる
+  const moveFromMenu = async (storyId: number, sprintId: number | null) => {
+    const story = localStories.find((s) => s.id === storyId);
+    if (!story) return;
+    const position = localStories.filter(
+      (s) => s.localSprintId === sprintId,
+    ).length;
+    await moveStory(
+      story,
+      { sprint_id: sprintId, row_order_position: position },
+      story.generation_number,
+    );
+    setResync((n) => n + 1);
   };
 
   const activeStory = localStories.find((s) => s.id === activeId);
 
   return (
-    <div className="w-full text-sm">
-      {/* Top bar */}
-      <div className="sticky top-0 z-10 flex items-center gap-3 bg-background px-4 py-3">
-        <div className="flex min-w-0 items-center gap-1.5 text-sm">
-          <span className="shrink-0 text-muted-foreground">{projectTitle}</span>
-          <span className="text-muted-foreground/40">/</span>
-          <h1 className="truncate font-semibold">
-            {t('title.masterBacklogs')}
-          </h1>
-          {isPublic && (
-            <span className="ml-1 shrink-0 rounded-full bg-blue-100 px-1.5 py-0.5 text-xs text-blue-800">
-              {t('title.is_public')}
-            </span>
-          )}
-        </div>
-        <div className="ml-auto flex shrink-0 items-center gap-3">
-          <SyncIndicator
-            lastReceivedAt={lastReceivedAt}
-            connectionStatus={connectionStatus}
-          />
-          <input
-            type="text"
-            value={searchKeyword}
-            onChange={(e) => setSearchKeyword(e.target.value)}
-            placeholder={t('title.search')}
-            className="h-8 rounded-md border border-border bg-background px-3 placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-          />
-          <div className="flex rounded-md border border-input">
-            {(['DEFAULT', 'HORIZONTAL'] as Layout[]).map((l) => (
-              <button
-                key={l}
-                type="button"
-                onClick={() => setLayout(l)}
-                className={`px-3 py-1 text-xs ${
-                  layout === l
-                    ? 'bg-primary text-primary-foreground'
-                    : 'bg-background text-foreground hover:bg-accent'
-                } first:rounded-l-md last:rounded-r-md`}
-              >
-                {l === 'DEFAULT' ? t('title.default') : t('title.horizontal')}
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
-      <div className="space-y-4 px-4">
-        <DndContext
-          sensors={sensors}
-          onDragStart={(e) => {
-            setActiveId(Number(e.active.id));
-            setDragWidth(e.active.rect.current.initial?.width ?? null);
-          }}
-          onDragOver={handleDragOver}
-          onDragEnd={handleDragEnd}
-        >
-          {layout === 'HORIZONTAL' ? (
-            <div className="flex gap-6 overflow-x-auto pb-4">
-              <div className="min-w-[380px]">
-                <BacklogsCard
-                  stories={localBacklogStories}
-                  projectId={projectId}
-                  searchKeyword={searchKeyword}
-                  onOpenStoryModal={openStoryModal}
-                  onNewStory={() => openNewStory(null)}
-                  activeId={activeId}
-                />
-              </div>
-              {sprints.map((sprint) => (
-                <div key={sprint.id} className="min-w-[380px]">
-                  <SprintCard
-                    sprint={{
-                      ...sprint,
-                      stories: localSprintsStories(sprint.id),
-                    }}
-                    projectId={projectId}
-                    searchKeyword={searchKeyword}
-                    onOpenStoryModal={openStoryModal}
-                    activeId={activeId}
+    <SelectedTicketContext.Provider value={ticket?.id ?? null}>
+      <MoveContext.Provider value={{ sprints, move: moveFromMenu }}>
+        <div className="flex items-start">
+          <div
+            className={`min-w-0 flex-1 text-sm ${ticket && full ? 'hidden' : ''}`}
+          >
+            <DndContext
+              sensors={sensors}
+              collisionDetection={collisionDetection}
+              measuring={{ droppable: { strategy: MeasuringStrategy.Always } }}
+              onDragStart={(e) => {
+                setActiveId(Number(e.active.id));
+                setDragWidth(e.active.rect.current.initial?.width ?? null);
+              }}
+              onDragOver={handleDragOver}
+              onDragEnd={handleDragEnd}
+            >
+              <div className="sticky top-0 z-10 flex flex-wrap items-center gap-2 bg-background px-3 py-2 md:px-5 md:py-3.5">
+                <div className="flex min-w-0 items-center gap-1.5 text-sm">
+                  <span className="shrink-0 text-muted-foreground max-md:hidden">
+                    {projectTitle}
+                  </span>
+                  <span className="text-muted-foreground/40 max-md:hidden">
+                    /
+                  </span>
+                  <h1 className="truncate text-[15px] font-semibold">
+                    {t('title.masterBacklogs')}
+                  </h1>
+                  {isPublic && (
+                    <span className="ml-1 shrink-0 rounded-full bg-blue-100 px-1.5 py-0.5 text-xs text-blue-800">
+                      {t('title.is_public')}
+                    </span>
+                  )}
+                </div>
+                <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
+                  <SyncIndicator
+                    lastReceivedAt={lastReceivedAt}
+                    connectionStatus={connectionStatus}
                   />
-                </div>
-              ))}
-              {sprints.length === 0 && (
-                <div className="inline-flex items-center gap-1 min-w-[380px] justify-center rounded-md border border-dashed bg-muted/20 p-6 text-muted-foreground">
-                  <Info size={16} /> {t('message.sprintDoesNotExists')}
-                </div>
-              )}
-            </div>
-          ) : (
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-4">
-                {sprints.length > 0 ? (
-                  sprints.map((sprint) => (
-                    <SprintCard
-                      key={sprint.id}
-                      sprint={{
-                        ...sprint,
-                        stories: localSprintsStories(sprint.id),
-                      }}
-                      projectId={projectId}
-                      searchKeyword={searchKeyword}
-                      onOpenStoryModal={openStoryModal}
-                      activeId={activeId}
-                    />
-                  ))
-                ) : (
-                  <div className="inline-flex items-center gap-1 rounded-md border border-dashed bg-muted/20 p-6 text-xs text-muted-foreground">
-                    <Info size={16} /> {t('message.sprintDoesNotExists')}
+                  <input
+                    type="text"
+                    value={searchKeyword}
+                    onChange={(e) => setSearchKeyword(e.target.value)}
+                    placeholder={t('title.search')}
+                    className="h-8 w-[130px] md:w-[170px] rounded-lg border border-border bg-background px-2.5 placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                  />
+                  <div className="flex h-8 overflow-hidden rounded-lg border border-input max-md:hidden">
+                    {(['DEFAULT', 'HORIZONTAL'] as Layout[]).map((l) => (
+                      <button
+                        key={l}
+                        type="button"
+                        onClick={() => setLayout(l)}
+                        className={`cursor-pointer px-2.5 text-[13px] ${
+                          layout === l
+                            ? 'bg-primary text-primary-foreground'
+                            : 'bg-background text-foreground hover:bg-accent'
+                        }`}
+                      >
+                        {l === 'DEFAULT'
+                          ? t('title.default')
+                          : t('title.horizontal')}
+                      </button>
+                    ))}
                   </div>
+                </div>
+                {narrow && (
+                  <MoveTargets sprints={sprints} dragging={activeId !== null} />
                 )}
               </div>
-              <div>
-                <BacklogsCard
-                  stories={localBacklogStories}
-                  projectId={projectId}
-                  searchKeyword={searchKeyword}
-                  onOpenStoryModal={openStoryModal}
-                  onNewStory={() => openNewStory(null)}
-                  activeId={activeId}
-                />
-              </div>
-            </div>
-          )}
+              <ViewerBanner />
+              <div className="space-y-4 px-3 md:px-4">
+                {layout === 'HORIZONTAL' && !narrow ? (
+                  <div className="flex gap-6 overflow-x-auto pb-4">
+                    <div className="min-w-[380px]">
+                      <BacklogsCard
+                        stories={localBacklogStories}
+                        projectId={projectId}
+                        searchKeyword={searchKeyword}
+                        onOpenStoryModal={openStoryModal}
+                        onNewStory={openNewStory}
+                        newStoryRow={newStoryRow}
+                        activeId={activeId}
+                      />
+                    </div>
+                    {sprints.map((sprint) => (
+                      <div key={sprint.id} className="min-w-[380px]">
+                        <SprintCard
+                          sprint={{
+                            ...sprint,
+                            stories: localSprintsStories(sprint.id),
+                          }}
+                          projectId={projectId}
+                          searchKeyword={searchKeyword}
+                          onOpenStoryModal={openStoryModal}
+                          activeId={activeId}
+                        />
+                      </div>
+                    ))}
+                    {sprints.length === 0 && (
+                      <div className="inline-flex items-center gap-1 min-w-[380px] justify-center rounded-md border border-dashed bg-muted/20 p-6 text-muted-foreground">
+                        <Info size={16} /> {t('message.sprintDoesNotExists')}
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <div className="@container">
+                    <div className="grid grid-cols-1 items-start gap-3 @[35rem]:grid-cols-2">
+                      <div className="space-y-3">
+                        {sprints.length > 0 ? (
+                          sprints.map((sprint) => (
+                            <div key={sprint.id} {...sectionOf(sprint.id)}>
+                              <SprintCard
+                                sprint={{
+                                  ...sprint,
+                                  stories: localSprintsStories(sprint.id),
+                                }}
+                                projectId={projectId}
+                                searchKeyword={searchKeyword}
+                                onOpenStoryModal={openStoryModal}
+                                activeId={activeId}
+                              />
+                            </div>
+                          ))
+                        ) : (
+                          <div className="inline-flex items-center gap-1 rounded-md border border-dashed bg-muted/20 p-6 text-xs text-muted-foreground">
+                            <Info size={16} />{' '}
+                            {t('message.sprintDoesNotExists')}
+                          </div>
+                        )}
+                      </div>
+                      <div {...sectionOf(null)}>
+                        <BacklogsCard
+                          stories={localBacklogStories}
+                          projectId={projectId}
+                          searchKeyword={searchKeyword}
+                          onOpenStoryModal={openStoryModal}
+                          onNewStory={openNewStory}
+                          newStoryRow={newStoryRow}
+                          activeId={activeId}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )}
 
-          <DragOverlay dropAnimation={null}>
-            {activeStory && (
-              <div
-                style={{ width: dragWidth ?? undefined }}
-                className="flex items-center gap-2 rounded-md border-2 border-primary bg-white px-2 py-1.5 shadow-lg opacity-90 cursor-grabbing overflow-hidden"
-              >
-                <span className="shrink-0 rounded border border-border bg-background px-1 py-0.5 font-mono text-xs text-foreground">
-                  {activeStory.ticket_number_with_ticket_prefix}
-                </span>
-                <span className="font-medium text-gray-900 truncate">
-                  {activeStory.title}
-                </span>
+                <DragOverlay dropAnimation={null}>
+                  {activeStory && (
+                    <div
+                      style={{ width: dragWidth ?? undefined }}
+                      className="flex items-center gap-2 rounded-md border-2 border-primary bg-white px-2 py-1.5 shadow-lg opacity-90 cursor-grabbing overflow-hidden"
+                    >
+                      <span className="shrink-0 rounded border border-border bg-background px-1 py-0.5 font-mono text-xs text-foreground">
+                        {activeStory.ticket_number_with_ticket_prefix}
+                      </span>
+                      <span className="font-medium text-gray-900 truncate">
+                        {activeStory.title}
+                      </span>
+                    </div>
+                  )}
+                </DragOverlay>
               </div>
+            </DndContext>
+            {narrow && (
+              <NewButtons projectId={projectId} onNewStory={openNewStory} />
             )}
-          </DragOverlay>
-        </DndContext>
-
-        <TicketModal
-          open={storyModalOpen}
-          onClose={() => {
-            setStoryModalOpen(false);
-            setSelectedStoryId(null);
-          }}
-          projectId={projectId}
-          ticketType="stories"
-          ticketId={selectedStoryId}
-          onSuccess={() =>
-            qc.invalidateQueries({ queryKey: ['sprints', projectId] })
-          }
-        />
-      </div>
-    </div>
+          </div>
+          {ticket && (
+            <TicketPanel
+              ticket={ticket}
+              onClose={closeTicket}
+              onOpenTicket={openTicket}
+              full={full}
+              onExpand={expand}
+              onShrink={shrink}
+              onBack={backToList}
+              backLabel={t('action.backToBacklog')}
+              crumbs={[projectTitle, t('title.backlog')]}
+              projectId={projectId}
+              draftRef={draftRef}
+              onSuccess={() =>
+                qc.invalidateQueries({ queryKey: ['sprints', projectId] })
+              }
+            />
+          )}
+        </div>
+      </MoveContext.Provider>
+    </SelectedTicketContext.Provider>
   );
 }

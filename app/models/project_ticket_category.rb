@@ -16,6 +16,8 @@
 #
 
 class ProjectTicketCategory < ApplicationRecord
+  include AppendedToSortOrder
+
   belongs_to :project
 
   has_many :tickets, dependent: :nullify

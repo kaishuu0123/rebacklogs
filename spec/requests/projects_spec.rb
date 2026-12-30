@@ -3,7 +3,7 @@ require 'rails_helper'
 RSpec.describe 'Projects', type: :request do
   let(:user)    { create(:user) }
   let(:group)   { create(:group).tap { |g| g.users << user } }
-  let(:project) { create(:project).tap { |p| p.groups << group } }
+  let(:project) { create(:project).tap { |p| p.group_projects.create!(group: group, role: :project_admin) } }
 
   describe 'GET /projects' do
     context 'ログイン済み' do

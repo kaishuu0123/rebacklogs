@@ -43,6 +43,8 @@ export interface History {
 
 export interface Task {
   id: number;
+  custom_values?: Record<string, string>;
+  generation_number: number;
   title: string;
   body: string | null;
   ticket_number_with_ticket_prefix: string;
@@ -65,6 +67,8 @@ export interface Task {
 
 export interface Story {
   id: number;
+  custom_values?: Record<string, string>;
+  generation_number: number;
   title: string;
   body: string | null;
   ticket_number_with_ticket_prefix: string;
@@ -100,4 +104,20 @@ export interface Sprint {
 export interface BacklogsData {
   sprints: Sprint[];
   storiesInBacklogs: Story[];
+}
+
+/** ストーリーの詳細に入るタスク。ステータスと担当者は名前だけが来る */
+export interface StoryTask {
+  id: number;
+  title: string;
+  ticket_number_with_ticket_prefix: string;
+  project_ticket_status: string | null;
+  assignee: string | null;
+}
+
+export interface CustomField {
+  id: number;
+  title: string;
+  field_type: 'text' | 'number' | 'select' | 'date';
+  options: string[];
 }

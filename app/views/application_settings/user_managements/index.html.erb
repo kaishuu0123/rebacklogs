@@ -1,36 +1,178 @@
-<div class="flex min-h-[calc(100vh-3.5rem)]">
+<div class="flex min-h-[calc(100vh-var(--header-height))] max-md:flex-col">
   <%= render 'application_settings/common/sidebar' %>
 
-  <div class="flex-1 p-6 space-y-6">
-    <h1 class="text-2xl font-bold"><%= t('.title', default: 'User Managements') %></h1>
+  <div class="min-w-0 flex-1 p-6 max-md:p-4 space-y-4 text-sm">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <h1 class="text-xl font-bold max-md:sr-only"><%= t('.title') %></h1>
+      <div class="sp-bottom-bar order-last"><button type="button" class="h-9 cursor-pointer rounded-md bg-primary px-4 font-medium text-primary-foreground hover:bg-primary/90"
+              onclick="document.getElementById('new-invitation').showModal()">＋ <%= t('.invite') %></button></div>
+      <%= form_with url: application_settings_user_managements_path, method: :get, local: true, class: 'ml-auto w-72 max-md:w-full' do %>
+        <%= hidden_field_tag :sort, @sort, id: nil %>
+        <%= hidden_field_tag :direction, @direction, id: nil %>
+        <%= hidden_field_tag :deleted, '1', id: nil if @include_deleted %>
+        <input type="search" name="q" value="<%= @query %>" aria-label="<%= t('.search') %>" placeholder="<%= t('.search') %>"
+               class="h-9 w-full rounded-md border border-input bg-background px-3" />
+      <% end %>
+      <%= link_to application_settings_user_managements_path(q: @query.presence, sort: @sort, direction: @direction, deleted: (@include_deleted ? nil : '1')),
+            class: 'inline-flex h-9 max-md:h-11 items-center gap-2 rounded-md border border-input px-4 font-medium hover:bg-accent',
+            aria: { pressed: @include_deleted } do %>
+        <%= t('.include_deleted') %> <span aria-hidden="true"><%= '✓' if @include_deleted %></span>
+      <% end %>
+    </div>
 
-    <div class="rounded-xl border bg-card shadow-sm">
-      <ul class="divide-y">
-        <% @users.each do |user| %>
-          <li class="flex items-center gap-3 px-4 py-3">
-            <img src="<%= user.user_image_url %>" width="40" height="40" class="rounded shrink-0" />
-            <div class="flex-1 min-w-0">
-              <%= link_to user.username, edit_application_settings_user_management_path(user),
-                    class: 'text-sm font-medium hover:underline' %>
-            </div>
-            <div class="flex items-center gap-3">
-              <%= link_to edit_application_settings_user_management_path(user),
-                    class: 'text-muted-foreground hover:text-foreground' do %>
-                <i data-lucide="pencil" class="size-4"></i>
+<% if @new_invitation_url %>
+      <div class="space-y-2 rounded-md border border-primary bg-card p-4 shadow-card">
+        <label for="invitation-url" class="block font-medium"><%= t('.new_invitation') %></label>
+        <div class="flex gap-2">
+          <input id="invitation-url" type="text" readonly value="<%= @new_invitation_url %>" onfocus="this.select()"
+                 class="h-9 min-w-0 flex-1 rounded-md border border-input bg-muted px-3 font-mono text-xs" />
+          <button type="button" class="h-9 cursor-pointer rounded-md border border-input px-4 font-medium hover:bg-accent"
+                  onclick="navigator.clipboard.writeText(document.getElementById('invitation-url').value).then(() => { this.textContent = <%= t('.copied').to_json %> })"><%= t('.copy') %></button>
+        </div>
+        <p class="text-xs text-muted-foreground"><%= t('.new_invitation_note') %></p>
+      </div>
+    <% end %>
+
+    <div class="overflow-x-auto rounded-md border bg-card shadow-card">
+      <table class="table-stack w-full">
+
+        <thead class="border-b bg-muted/50 text-left text-muted-foreground">
+          <tr>
+            <% { 'username' => t('.user'), 'email' => t('activerecord.attributes.user.email'), 'role' => t('.role'), 'created_at' => t('.created_at') }.each do |key, label| %>
+              <% current = @sort == key %>
+              <% if key == 'created_at' %><th class="px-4 py-2 font-medium"><%= t('.status') %></th><% end %>
+              <th class="px-4 py-2 font-medium" <%= tag.attributes(aria: { sort: (current ? "#{@direction}ending" : nil) }) %>>
+                <%= link_to application_settings_user_managements_path(q: @query.presence, sort: key, direction: (current && @direction == 'asc' ? 'desc' : 'asc'), deleted: ('1' if @include_deleted)),
+                      class: "whitespace-nowrap hover:text-foreground #{'text-foreground' if current}" do %>
+                  <%= label %> <span aria-hidden="true"><%= current ? (@direction == 'asc' ? '↑' : '↓') : '↕' %></span>
+                <% end %>
+              </th>
+            <% end %>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody class="divide-y">
+          <% @users.each do |user| %>
+            <% if user.deleted? %>
+              <tr class="text-muted-foreground">
+                <td class="px-4 py-2">
+                  <div class="flex items-center gap-2">
+                    <img src="<%= user.user_image_url %>" width="28" height="28" class="shrink-0 rounded opacity-50" alt="" />
+                    <div>
+                      <span><%= user.username %></span>
+                      <span class="block text-xs"><%= t('.original_name', name: user.deleted_username) %></span>
+                    </div>
+                  </div>
+                </td>
+                <td class="px-4 py-2 max-md:hidden">—</td>
+                <td class="px-4 py-2 max-md:hidden">—</td>
+                <td class="px-4 py-2"><span class="inline-block whitespace-nowrap rounded-full bg-red-100 px-2 py-0.5 text-xs text-red-800"><%= t('.deleted') %></span></td>
+                <td class="whitespace-nowrap px-4 py-2 tabular-nums" data-label="<%= t('.created_at') %>"><%= user.created_at.to_date.iso8601 %></td>
+                <td class="px-4 py-2"></td>
+              </tr>
+              <% next %>
+            <% end %>
+            <tr>
+              <td class="px-4 py-2">
+                <div class="flex items-center gap-2">
+                  <img src="<%= user.user_image_url %>" width="28" height="28" class="shrink-0 rounded" alt="" />
+                  <%= link_to user.username, edit_application_settings_user_management_path(user), class: 'font-medium hover:underline' %>
+                </div>
+              </td>
+              <td class="px-4 py-2 text-muted-foreground"><%= user.email %></td>
+              <td class="px-4 py-2"><%= pill(t("role.name.#{user.system_role}")) %></td>
+              <td class="px-4 py-2">
+                <% state, color = if user.pending_approval?
+                                    ['.pending', 'bg-yellow-100 text-yellow-800']
+                                  elsif user.suspended?
+                                    ['.suspended', 'bg-muted text-muted-foreground']
+                                  else
+                                    ['.active', 'bg-green-100 text-green-800']
+                                  end %>
+                <span class="inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-xs <%= color %>"><%= t(state) %></span>
+              </td>
+              <td class="whitespace-nowrap px-4 py-2 tabular-nums text-muted-foreground" data-label="<%= t('.created_at') %>"><%= user.created_at.to_date.iso8601 %></td>
+              <td class="px-4 py-2">
+                <div class="flex items-center justify-end gap-3 max-md:gap-5">
+                  <% if user.pending_approval? %>
+                    <% small = 'h-8 cursor-pointer whitespace-nowrap rounded-md border border-input px-3 hover:bg-accent' %>
+                    <%= button_to t('.approve'), application_settings_user_managements_approve_path(user), method: :patch, class: small %>
+                    <%= button_to t('.refuse'), application_settings_user_management_path(user), method: :delete,
+                          form: { onsubmit: "return confirm(#{t('.confirm_refuse', name: user.username).to_json})" }, class: small %>
+                  <% end %>
+                  <% if user.suspended? %>
+                    <%= button_to t('.resume'), application_settings_user_managements_resume_path(user), method: :patch,
+                          class: 'h-8 cursor-pointer whitespace-nowrap rounded-md border border-input px-3 hover:bg-accent' %>
+                  <% elsif !user.pending_approval? && user != current_user %>
+                    <%= button_to application_settings_user_managements_suspend_path(user), method: :patch,
+                          form: { class: 'flex', onsubmit: "return confirm(#{t('.confirm_suspend', name: user.username).to_json})" },
+                          class: 'cursor-pointer text-muted-foreground hover:text-foreground',
+                          aria: { label: t('.suspend', name: user.username) }, title: t('.suspend', name: user.username) do %>
+                      <i data-lucide="ban" class="size-4"></i>
+                    <% end %>
+                  <% end %>
+                  <%= link_to edit_application_settings_user_management_path(user), class: 'text-muted-foreground hover:text-foreground',
+                        aria: { label: t('.edit', name: user.username) } do %>
+                    <i data-lucide="pencil" class="size-4"></i>
+                  <% end %>
+                  <% unless user.pending_approval? %>
+                    <%= button_to application_settings_user_management_path(user), method: :delete,
+                          form: { class: 'flex', onsubmit: "return confirm(#{t('.confirm_delete', name: user.username).to_json})" },
+                          class: 'cursor-pointer text-destructive hover:text-destructive/80',
+                          aria: { label: t('.delete', name: user.username) } do %>
+                      <i data-lucide="trash-2" class="size-4"></i>
+                    <% end %>
+<% end %>
+                </div>
+              </td>
+            </tr>
+          <% end %>
+          <% if @users.empty? %>
+            <tr><td colspan="6" class="px-4 py-3 text-muted-foreground"><%= t('.empty') %></td></tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="text-xs text-muted-foreground"><%= t('.count', total: @users.total_count) %></p>
+    <div class="flex justify-center"><%= paginate @users %></div>
+
+    <% if @invitations.any? %>
+      <div class="rounded-md border bg-card shadow-card">
+        <h2 class="border-b px-4 py-2 font-medium"><%= t('.invitations') %></h2>
+        <ul class="divide-y">
+          <% @invitations.each do |invitation| %>
+            <li class="flex flex-wrap items-center gap-3 px-4 py-2">
+              <span class="tabular-nums"><%= t('.expires', at: invitation.expires_at.strftime('%Y-%m-%d %H:%M')) %></span>
+              <span class="text-muted-foreground"><%= t('.issued_by', name: invitation.created_by&.username || '—') %></span>
+              <%= button_to t('.revoke'), application_settings_invitation_path(invitation), method: :delete,
+                    form: { class: 'ml-auto', onsubmit: "return confirm(#{t('.confirm_revoke').to_json})" },
+                    class: 'h-8 cursor-pointer rounded-md border border-input px-3 hover:bg-accent' %>
+            </li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <dialog id="new-invitation" class="m-auto w-full max-w-md rounded-lg border bg-background p-6 text-foreground shadow-xl backdrop:bg-black/50">
+      <div class="space-y-4 text-sm">
+        <h2 class="text-lg font-semibold"><%= t('.invite') %></h2>
+        <p class="text-muted-foreground"><%= t('.invite_lead') %></p>
+        <%= form_with url: application_settings_invitations_path, method: :post, local: true, id: 'new-invitation-form' do %>
+          <label class="flex items-center gap-3">
+            <%= t('.expiry') %>
+            <select name="days" class="h-9 rounded-md border border-input bg-background px-3">
+              <% Invitation::EXPIRY_DAYS.each do |days| %>
+                <option value="<%= days %>" <%= 'selected' if days == Invitation::DEFAULT_EXPIRY_DAYS %>><%= t('.days', days: days) %></option>
               <% end %>
-              <%= link_to application_settings_user_management_path(user),
-                    class: 'text-destructive hover:text-destructive/80',
-                    data: { turbo_method: :delete, turbo_confirm: 'Are you sure?' } do %>
-                <i data-lucide="trash-2" class="size-4"></i>
-              <% end %>
-            </div>
-          </li>
+            </select>
+          </label>
         <% end %>
-      </ul>
-    </div>
-
-    <div class="flex justify-center">
-      <%= paginate @users %>
-    </div>
+        <div class="flex justify-end gap-2">
+          <form method="dialog"><button class="h-9 cursor-pointer rounded-md border border-input px-4 font-medium hover:bg-accent"><%= t('.cancel') %></button></form>
+          <button type="submit" form="new-invitation-form" class="h-9 cursor-pointer rounded-md bg-primary px-4 font-medium text-primary-foreground hover:bg-primary/90"><%= t('.create') %></button>
+        </div>
+      </div>
+    </dialog>
   </div>
 </div>

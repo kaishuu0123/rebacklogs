@@ -1,0 +1,41 @@
+<% primary = 'h-9 cursor-pointer rounded-md bg-primary px-4 font-medium text-primary-foreground hover:bg-primary/90' %>
+<div class="mx-auto max-w-[52rem] space-y-4 px-4 py-6 text-sm">
+  <div class="flex items-center justify-between gap-3">
+    <% content_for :mobile_title, t('groups.title') %>
+    <h1 class="text-xl font-bold max-md:sr-only"><%= t('groups.title') %></h1>
+    <div class="sp-bottom-bar">
+      <button type="button" class="<%= primary %>" onclick="document.getElementById('new-group').showModal()">＋ <%= t('groups.create') %></button>
+    </div>
+  </div>
+  <p class="leading-relaxed text-muted-foreground"><%= t('groups.lead') %></p>
+
+  <ul class="divide-y border-y">
+    <% @groups.each do |group| %>
+      <li class="relative flex items-center gap-3 px-1 py-3 hover:bg-accent/50">
+        <img src="<%= group.group_image_url %>" width="32" height="32" class="shrink-0 rounded" alt="" />
+        <div class="min-w-0 flex-1">
+          <%= link_to group.name, group_path(group), class: 'font-medium after:absolute after:inset-0' %>
+          <p class="text-xs text-muted-foreground">
+            <%= group.personal? ? t('groups.personal_row') : t('groups.summary', members: group.group_users.size, projects: group.group_projects.size) %>
+          </p>
+        </div>
+        <%= pill(group.personal? ? t('groups.personal') : t("role.name.#{@roles[group.id]}"), dashed: group.personal?) %>
+        <span class="w-4 text-center text-muted-foreground <%= 'invisible' if group.personal? %>" aria-hidden="true">›</span>
+      </li>
+    <% end %>
+  </ul>
+
+  <dialog id="new-group" class="m-auto w-full max-w-md rounded-lg border bg-background p-6 text-foreground shadow-xl backdrop:bg-black/50">
+    <div class="space-y-4 text-sm">
+      <h2 class="text-lg font-semibold"><%= t('groups.create') %></h2>
+      <%= form_with model: Group.new, url: groups_path, local: true, id: 'new-group-form' do |f| %>
+        <%= f.text_field :name, required: true, placeholder: t('groups.name'), 'aria-label': t('groups.name'),
+              class: 'h-9 w-full rounded-md border border-input bg-background px-3' %>
+      <% end %>
+      <div class="flex justify-end gap-2">
+        <form method="dialog"><button class="h-9 cursor-pointer rounded-md border border-input px-4 font-medium hover:bg-accent"><%= t('groups.cancel') %></button></form>
+        <button type="submit" form="new-group-form" class="<%= primary %>"><%= t('groups.create') %></button>
+      </div>
+    </div>
+  </dialog>
+</div>

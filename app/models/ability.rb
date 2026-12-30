@@ -3,82 +3,103 @@
 class Ability
   include CanCan::Ability
 
+  # プロジェクトの役割は、入っているグループとの紐付けのうち、いちばん強いものが効く
   def initialize(user)
-    # Define abilities for the passed in user here. For example:
-    #
-    #   user ||= User.new # guest user (not logged in)
-    #   if user.admin?
-    #     can :manage, :all
-    #   else
-    #     can :read, :all
-    #   end
-    #
-    # The first argument to `can` is the action you are giving the user
-    # permission to do.
-    # If you pass :manage it will apply to every action. Other common actions
-    # here are :read, :create, :update and :destroy.
-    #
-    # The second argument is the resource the user can perform the action on.
-    # If you pass :all it will apply to every resource. Otherwise pass a Ruby
-    # class of the resource.
-    #
-    # The third argument is an optional hash of conditions to further filter the
-    # objects.
-    # For example, here the user can only update published articles.
-    #
-    #   can :update, Article, :published => true
-    #
-    # See the wiki for details:
-    # https://github.com/CanCanCommunity/cancancan/wiki/Defining-Abilities
-
     # 全ての権限を剥奪
     cannot :manage, :all
 
-    if user.has_role?(:developer)
-      # Public Project (read only)
-      can [:read, :closed_sprints], Project, is_public: true
-      can [:read, :closed_sprints, :kanban, :kanban_api], Sprint, project: { is_public: true }
-      can :read, [Story, Task, Ticket] do |ticket|
-        ticket.project.is_public
-      end
-      can :read, [ProjectTicketCategory, ProjectTicketStatus] do |entry|
-        entry.project.is_public
-      end
-      can :create, Comment do |comment|
-        comment.ticket.project.is_public
-      end
-      can :destroy, Comment do |comment|
-        comment.ticket.project.is_public && comment.user.id == user.id
-      end
+    system_member_abilities(user) if user.has_role?(:system_member)
 
-      # 自身が属しているプロジェクト
-      can :manage, Project, groups: { id: user.groups.pluck(:id) }
-      can :manage, Sprint do |sprint|
-        (sprint.project.groups.pluck(:id) & user.groups.pluck(:id)).present?
-      end
-      can :manage, Story do |ticket|
-        (ticket.project.groups.pluck(:id) & user.groups.pluck(:id)).present?
-      end
-      can :manage, Task do |ticket|
-        (ticket.project.groups.pluck(:id) & user.groups.pluck(:id)).present?
-      end
-      can :manage, Ticket do |ticket|
-        (ticket.project.groups.pluck(:id) & user.groups.pluck(:id)).present?
-      end
-      can :manage, [ProjectTicketCategory, ProjectTicketStatus] do |entry|
-        (entry.project.groups.pluck(:id) & user.groups.pluck(:id)).present?
-      end
-      can :manage, Comment do |comment|
-        (comment.ticket.project.groups.pluck(:id) & user.groups.pluck(:id)).present?
-      end
-
-      can :manage, Group, id: user.groups.pluck(:id)
-      can :read, Group
-      can :manage, User, id: user.id
-    end
-
-    if user.has_role?(:admin)
+    if user.has_role?(:system_admin)
       can :manage, :all
     end
+
+    # あとに書いた決まりが勝つので、最後に置く。システム管理者にも効かせる
+    archived_abilities(user) if user.has_any_role?(:system_member, :system_admin)
+  end
+
+  private
+
+  def system_member_abilities(user)
+    links = GroupProject.joins(group: :group_users).where(group_users: { user_id: user.id })
+    readable = links.distinct.pluck(:project_id)
+    writable = links.where(role: [:project_member, :project_admin]).distinct.pluck(:project_id)
+    administrable = links.project_admin.distinct.pluck(:project_id)
+
+    public_abilities
+    reader_abilities(readable)
+    writer_abilities(user, writable)
+    admin_abilities(administrable)
+    group_abilities(user)
+
+    can :manage, User, id: user.id
+    can :manage, AccessToken, user_id: user.id
+  end
+
+  # ログインした人全員に公開されたプロジェクトは、読むだけ
+  def public_abilities
+    can [:read, :closed_sprints, :project_tags], Project, is_public: true
+    can [:read, :closed_sprints, :kanban, :kanban_api], Sprint, project: { is_public: true }
+    can :read, [Story, Task, Ticket, ProjectTicketCategory, ProjectTicketStatus, CustomField], project: { is_public: true }
+    can :read, Comment, ticket: { project: { is_public: true } }
+  end
+
+  # 閲覧者
+  def reader_abilities(ids)
+    can [:read, :closed_sprints, :users, :project_tags], Project, id: ids
+    can [:read, :closed_sprints, :kanban, :kanban_api], Sprint, project_id: ids
+    can :read, [Story, Task, Ticket, ProjectTicketCategory, ProjectTicketStatus, CustomField], project_id: ids
+    can :read, Comment, ticket: { project_id: ids }
+  end
+
+  # メンバー。コメントを直せるのは書いた本人だけ
+  def writer_abilities(user, ids)
+    can :manage, Sprint, project_id: ids
+    can :manage, [Story, Task, Ticket], project_id: ids
+    can :create, Comment, ticket: { project_id: ids }
+    can [:update, :destroy], Comment, user_id: user.id, ticket: { project_id: ids }
+  end
+
+  # プロジェクト管理者
+  def admin_abilities(ids)
+    can :manage, Project, id: ids
+    can :manage, [ProjectTicketCategory, ProjectTicketStatus, CustomField], project_id: ids
+    can :destroy, Comment, ticket: { project_id: ids }
+  end
+
+  # アーカイブしたプロジェクトは、読むだけ。
+  # プロジェクト管理者に残すのは、戻すことと消すこと、メンバーの出し入れ
+  def archived_abilities(user)
+    ids = Project.archived.pluck(:id)
+    return if ids.empty?
+
+    links = GroupProject.joins(group: :group_users).where(group_users: { user_id: user.id }, project_id: ids)
+    if user.has_role?(:system_admin)
+      readable = administrable = ids
+    else
+      readable = links.distinct.pluck(:project_id) | Project.archived.where(is_public: true).pluck(:id)
+      administrable = links.project_admin.distinct.pluck(:project_id)
+    end
+
+    cannot :manage, Project, id: ids
+    cannot :manage, [Sprint, Story, Task, Ticket, ProjectTicketCategory, ProjectTicketStatus, CustomField], project_id: ids
+    cannot :manage, Comment, ticket: { project_id: ids }
+
+    can [:read, :closed_sprints, :project_tags], Project, id: readable
+    can :users, Project, id: links.distinct.pluck(:project_id)
+    can [:read, :closed_sprints, :kanban, :kanban_api], Sprint, project_id: readable
+    can :read, [Story, Task, Ticket, ProjectTicketCategory, ProjectTicketStatus, CustomField], project_id: readable
+    can :read, Comment, ticket: { project_id: readable }
+
+    can [:users, :settings, :groups, :add_group, :update_group, :delete_group, :unarchive, :destroy], Project, id: administrable
+  end
+
+  def group_abilities(user)
+    memberships = GroupUser.where(user_id: user.id)
+
+    can :create, Group
+    can :read, Group, id: memberships.pluck(:group_id)
+    # 個人グループは、名前の変更もメンバーの出し入れもできない
+    can [:update, :destroy, :manage_members], Group, id: memberships.group_admin.pluck(:group_id), personal_user_id: nil
   end
 end

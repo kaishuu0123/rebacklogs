@@ -1,25 +1,30 @@
-<nav class="w-56 shrink-0 border-r bg-sidebar p-4">
+<% items = [
+     ['settings', t('.general_settings'), application_settings_path, controller_name == 'dashboard'],
+     ['users', t('.group_managements'), application_settings_group_managements_path, controller_name.in?(%w[group_managements groups])],
+     ['user', t('.user_managements'), application_settings_user_managements_path, controller_name == 'user_managements'],
+     ['log-in', t('.external_logins'), application_settings_external_logins_path, controller_name == 'external_logins'],
+     ['hard-drive', t('.storage'), application_settings_storage_path, controller_name == 'storages'],
+     ['key-round', t('.access_tokens'), application_settings_access_tokens_path, controller_path == 'application_settings/access_tokens']
+   ]
+   @mobile_nav = { admin: items.map { |_icon, label, path, current| { label: label, path: path, current: current } } } %>
+<% content_for :mobile_title, t('application_settings.title') %>
+<nav data-scroll-tabs class="scroll-tabs flex shrink-0 overflow-x-auto border-b px-2 md:hidden" aria-label="<%= t('application_settings.title') %>">
+  <% items.each do |_icon, label, path, current| %>
+    <%= link_to label, path, aria: { current: (current ? 'page' : nil) },
+          class: "shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm focus-visible:-outline-offset-2 #{current ? 'border-primary font-medium' : 'border-transparent text-muted-foreground'}" %>
+  <% end %>
+</nav>
+<nav class="hidden md:block w-56 shrink-0 border-r bg-sidebar p-4" aria-label="<%= t('application_settings.title') %>">
+  <p class="px-3 pb-2 text-xs text-muted-foreground"><%= t('application_settings.title') %></p>
   <ul class="space-y-1">
-    <li>
-      <%= link_to application_settings_path,
-            class: "flex items-center gap-2 rounded-md px-3 py-2 text-sm #{current_page?(application_settings_path) ? 'bg-sidebar-accent text-sidebar-accent-foreground font-medium' : 'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground'}" do %>
-        <i data-lucide="settings" class="size-4 shrink-0"></i>
-        <%= t('.general_settings', default: 'General Settings') %>
-      <% end %>
-    </li>
-    <li>
-      <%= link_to application_settings_group_managements_path,
-            class: "flex items-center gap-2 rounded-md px-3 py-2 text-sm #{current_page?(application_settings_group_managements_path) ? 'bg-sidebar-accent text-sidebar-accent-foreground font-medium' : 'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground'}" do %>
-        <i data-lucide="users" class="size-4 shrink-0"></i>
-        <%= t('.group_managements', default: 'Group Managements') %>
-      <% end %>
-    </li>
-    <li>
-      <%= link_to application_settings_user_managements_path,
-            class: "flex items-center gap-2 rounded-md px-3 py-2 text-sm #{current_page?(application_settings_user_managements_path) ? 'bg-sidebar-accent text-sidebar-accent-foreground font-medium' : 'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground'}" do %>
-        <i data-lucide="user" class="size-4 shrink-0"></i>
-        <%= t('.user_managements', default: 'User Managements') %>
-      <% end %>
-    </li>
+    <% items.each do |icon, label, path, current| %>
+      <li>
+        <%= link_to path, aria: { current: (current ? 'page' : nil) },
+              class: "flex items-center gap-2 rounded-md px-3 py-2 text-sm #{current ? 'bg-sidebar-accent text-sidebar-accent-foreground font-medium' : 'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground'}" do %>
+          <i data-lucide="<%= icon %>" class="size-4 shrink-0"></i>
+          <%= label %>
+        <% end %>
+      </li>
+    <% end %>
   </ul>
 </nav>

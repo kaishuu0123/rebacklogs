@@ -1,0 +1,129 @@
+<% input = 'h-9 w-full rounded-md border border-input bg-background px-3 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring' %>
+<% values = ->(kind) { @service.kind == kind ? @service.config : (StorageService.where(kind: kind).order(:updated_at).last&.config || {}) } %>
+<% saved_secret = ->(kind) { StorageService.where(kind: kind).any? { |row| row.secret.present? } } %>
+
+<div class="flex min-h-[calc(100vh-var(--header-height))] max-md:flex-col">
+  <%= render 'application_settings/common/sidebar' %>
+
+  <div class="min-w-0 max-w-[55.5rem] flex-1 p-6 max-md:p-4 space-y-4">
+    <div class="space-y-1">
+      <h1 class="text-xl font-bold"><%= t('.title') %></h1>
+      <p class="text-sm text-muted-foreground"><%= t('.lead') %></p>
+    </div>
+
+    <% if @service.errors.any? || StorageSwitch.error %>
+      <div role="alert" class="rounded-lg bg-destructive/10 px-3 py-2.5 text-sm text-destructive">
+        <% @service.errors.full_messages.each do |message| %>
+          <p><%= message %></p>
+        <% end %>
+        <% if StorageSwitch.error %>
+          <p><%= t('.switch_failed', reason: StorageSwitch.error) %></p>
+        <% end %>
+      </div>
+    <% end %>
+
+    <%= form_with url: application_settings_storage_path, method: :patch, id: 'storage-form', class: 'group space-y-4 text-sm' do %>
+      <fieldset class="space-y-2">
+        <legend class="sr-only"><%= t('.title') %></legend>
+        <% StorageService::KINDS.each do |kind| %>
+          <label class="flex cursor-pointer items-start gap-3 rounded-md border p-3 has-checked:border-primary has-checked:ring-1 has-checked:ring-primary">
+            <input type="radio" name="kind" value="<%= kind %>" class="mt-0.5 size-4 shrink-0 accent-primary" <%= 'checked' if @service.kind == kind %>>
+            <span>
+              <span class="block font-medium"><%= t(".kinds.#{kind}.name") %></span>
+              <span class="block text-xs text-muted-foreground"><%= t(".kinds.#{kind}.description") %></span>
+            </span>
+          </label>
+        <% end %>
+      </fieldset>
+
+      <%# 選んだ種類の欄だけを出す %>
+      <div class="hidden space-y-3.5 group-has-[input[value=s3]:checked]:block">
+        <div class="grid gap-3.5 sm:grid-cols-2">
+          <div class="space-y-1.5">
+            <label for="s3_bucket" class="block font-medium"><%= t('.bucket') %></label>
+            <input type="text" id="s3_bucket" name="s3[bucket]" value="<%= values.call('s3')['bucket'] %>" autocomplete="off" class="<%= input %>">
+          </div>
+          <div class="space-y-1.5">
+            <label for="s3_region" class="block font-medium"><%= t('.region') %></label>
+            <input type="text" id="s3_region" name="s3[region]" value="<%= values.call('s3')['region'] %>" placeholder="ap-northeast-1" autocomplete="off" class="<%= input %>">
+          </div>
+          <div class="space-y-1.5">
+            <label for="s3_access_key_id" class="block font-medium"><%= t('.access_key_id') %></label>
+            <input type="text" id="s3_access_key_id" name="s3[access_key_id]" value="<%= values.call('s3')['access_key_id'] %>" autocomplete="off" aria-describedby="s3-key-note" class="<%= input %>">
+            <p id="s3-key-note" class="text-xs text-muted-foreground"><%= t('.access_key_note') %></p>
+          </div>
+          <div class="space-y-1.5">
+            <label for="s3_secret" class="block font-medium"><%= t('.secret_access_key') %></label>
+            <input type="password" id="s3_secret" name="s3[secret]" autocomplete="new-password" aria-describedby="s3-secret-note"
+                   placeholder="<%= t('.secret_saved') if saved_secret.call('s3') %>" class="<%= input %>">
+            <p id="s3-secret-note" class="text-xs text-muted-foreground"><%= t('.secret_note') %></p>
+          </div>
+        </div>
+        <div class="space-y-1.5">
+          <label for="s3_endpoint" class="block font-medium"><%= t('.endpoint') %></label>
+          <input type="url" id="s3_endpoint" name="s3[endpoint]" value="<%= values.call('s3')['endpoint'] %>" placeholder="https://minio.example.com" aria-describedby="s3-endpoint-note" class="<%= input %>">
+          <p id="s3-endpoint-note" class="text-xs text-muted-foreground"><%= t('.endpoint_note') %></p>
+        </div>
+      </div>
+
+      <div class="hidden space-y-3.5 group-has-[input[value=gcs]:checked]:block">
+        <div class="grid gap-3.5 sm:grid-cols-2">
+          <div class="space-y-1.5">
+            <label for="gcs_bucket" class="block font-medium"><%= t('.bucket') %></label>
+            <input type="text" id="gcs_bucket" name="gcs[bucket]" value="<%= values.call('gcs')['bucket'] %>" autocomplete="off" class="<%= input %>">
+          </div>
+          <div class="space-y-1.5">
+            <label for="gcs_project" class="block font-medium"><%= t('.project') %></label>
+            <input type="text" id="gcs_project" name="gcs[project]" value="<%= values.call('gcs')['project'] %>" placeholder="<%= t('.project_from_key') %>" autocomplete="off" class="<%= input %>">
+          </div>
+        </div>
+        <div class="space-y-1.5">
+          <label for="gcs_secret" class="block font-medium"><%= t('.credentials') %></label>
+          <textarea id="gcs_secret" name="gcs[secret]" rows="4" autocomplete="off" spellcheck="false" aria-describedby="gcs-secret-note"
+                    placeholder="<%= saved_secret.call('gcs') ? t('.secret_saved') : '{ "type": "service_account", ... }' %>" class="<%= input %> h-auto py-2 font-mono text-xs"></textarea>
+          <p id="gcs-secret-note" class="text-xs text-muted-foreground"><%= t('.secret_note') %></p>
+        </div>
+      </div>
+
+      <div class="hidden flex-wrap items-center gap-3 group-has-[input[value=gcs]:checked]:flex group-has-[input[value=s3]:checked]:flex">
+        <button type="button" class="inline-flex h-9 cursor-pointer items-center rounded-md border border-input bg-background px-3.5 font-medium hover:bg-accent hover:text-accent-foreground disabled:opacity-50"
+                data-test-url="<%= application_settings_storage_test_path %>" data-test-form="storage-form" data-testing="<%= t('.testing') %>" data-failed="<%= t('.test_failed') %>"><%= t('.test') %></button>
+        <p role="status" data-test-status class="text-xs text-muted-foreground data-[result=error]:text-destructive data-[result=ok]:text-green-700 dark:data-[result=ok]:text-green-400"></p>
+      </div>
+
+      <div class="space-y-1.5 pt-2">
+        <label for="max_megabytes" class="block font-medium"><%= t('.max_size') %></label>
+        <div class="flex items-center gap-2">
+          <input type="number" id="max_megabytes" name="max_megabytes" min="1" max="<%= ApplicationSettings::StoragesController::MAX_MEGABYTES %>" required
+                 value="<%= params[:max_megabytes].presence || Setting.attachment_max_megabytes %>" aria-describedby="max-size-note" class="<%= input %> !w-28">
+          <span>MB</span>
+        </div>
+        <p id="max-size-note" class="text-xs text-muted-foreground"><%= t('.max_size_note') %></p>
+      </div>
+
+      <div class="rounded-lg border bg-muted/40 px-3 py-2.5 text-muted-foreground">
+        <p><%= t('.old_files') %></p>
+        <p><%= t('.keep_old') %></p>
+      </div>
+
+      <div class="flex justify-end pt-2">
+        <%= submit_tag t('.save'), class: 'h-9 cursor-pointer rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90' %>
+      </div>
+    <% end %>
+
+    <section class="space-y-2 border-t pt-5 text-sm" aria-labelledby="unused-title">
+      <h2 id="unused-title" class="text-base font-bold"><%= t('.unused.title') %></h2>
+      <p class="text-muted-foreground"><%= t('.unused.lead') %></p>
+      <% if @unused[:count].zero? %>
+        <p><%= t('.unused.none') %></p>
+      <% else %>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <p><%= t('.unused.summary', count: @unused[:count], size: number_to_human_size(@unused[:bytes])) %></p>
+          <%= button_to t('.unused.delete'), application_settings_storage_unattached_path, method: :delete,
+                form: { onsubmit: "return confirm(#{t('.unused.confirm', count: @unused[:count]).to_json})" },
+                class: 'h-9 cursor-pointer rounded-md border border-input bg-background px-3.5 font-medium text-destructive hover:bg-destructive/10' %>
+        </div>
+      <% end %>
+    </section>
+  </div>
+</div>

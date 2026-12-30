@@ -3,11 +3,15 @@
 # Table name: users
 #
 #  id                     :bigint           not null, primary key
+#  deleted_at             :datetime
+#  deleted_username       :string
 #  email                  :string           default(""), not null
 #  encrypted_password     :string           default(""), not null
+#  pending_approval       :boolean          default(FALSE), not null
 #  remember_created_at    :datetime
 #  reset_password_sent_at :datetime
 #  reset_password_token   :string
+#  suspended_at           :datetime
 #  username               :string
 #  created_at             :datetime         not null
 #  updated_at             :datetime         not null
@@ -33,6 +37,7 @@ class User < ApplicationRecord
     skip_create_default_group == false
   }
   after_create_commit :assign_default_role
+  after_update_commit -> { personal_group&.update!(name: username) }, if: :saved_change_to_username?
 
   attr_writer :login
 
@@ -48,19 +53,110 @@ class User < ApplicationRecord
   validates_format_of :username, with: /^[a-zA-Z0-9_-]*$/, multiline: true
   validate :validate_username
 
+  # 消せないときに他の関連を先に消さないよう、最初に確かめる
+  before_destroy :ensure_deletable
+  has_many :comments, dependent: :restrict_with_error
+  has_one :personal_group, class_name: 'Group', foreign_key: :personal_user_id, inverse_of: :personal_user,
+                           dependent: :destroy
   has_many :group_users, dependent: :destroy
   has_many :groups, through: :group_users
   has_many :tickets, foreign_key: :assignee_id, dependent: :nullify
   has_one_attached :image, dependent: :purge
   has_many :social_profiles, dependent: :destroy
+  has_many :access_tokens, dependent: :delete_all
 
   # emailの登録状況を判定するカスタムvalidatorを使用するためのおまじない。
   validates :email, presence: true, email: true
+
+  # 行ごと消すのは、承認を断るときのように何も残していない人だけ
+  def ensure_deletable
+    reason = comments.exists? ? I18n.t('message.cannot_delete_user_with_comments') : deletion_blocker
+    return unless reason
+
+    errors.add(:base, reason)
+    throw :abort
+  end
 
   def validate_username
     return unless User.where(email: username).exists?
 
     errors.add(:username, :invalid)
+  end
+
+  # 削除していない人
+  scope :kept, -> { where(deleted_at: nil) }
+  # いまログインできる人
+  scope :active, -> { kept.where(suspended_at: nil, pending_approval: false) }
+
+  def suspended?
+    suspended_at.present?
+  end
+
+  def deleted?
+    deleted_at.present?
+  end
+
+  # 削除した人は、どの画面でも同じ名前で出す
+  def username
+    deleted? ? I18n.t('user.deleted_name') : super
+  end
+
+  # 承認待ち、停止中、削除済みの人はログインできない
+  def active_for_authentication?
+    super && !pending_approval? && !suspended? && !deleted?
+  end
+
+  def inactive_message
+    return :pending_approval if pending_approval?
+    return :suspended if suspended?
+
+    super
+  end
+
+  # ログインできなくする。名前やコメントは残る。止められないときは false
+  def suspend!
+    if last_system_admin?
+      errors.add(:base, I18n.t('message.last_system_admin'))
+      return false
+    end
+
+    update_column(:suspended_at, Time.current)
+  end
+
+  def resume!
+    update_column(:suspended_at, nil)
+  end
+
+  # 行は残して中身を消す(コメントや担当の記録が残るように)。ユーザー名とメールは空ける
+  # 消せないときは false
+  def anonymize!
+    reason = deletion_blocker
+    if reason
+      errors.add(:base, reason)
+      return false
+    end
+
+    original = username
+    transaction do
+      image.purge_later if image.attached?
+      social_profiles.delete_all
+      access_tokens.delete_all
+      roles.to_a.each { |role| remove_role(role.name) }
+      group = personal_group
+      GroupUser.where(user_id: id).delete_all
+      if group
+        GroupProject.where(group_id: group.id).delete_all
+        group.delete
+      end
+      update_columns(
+        deleted_at: Time.current, deleted_username: original, suspended_at: nil, pending_approval: false,
+        username: "deleted-#{id}-#{SecureRandom.hex(4)}", email: "deleted-#{id}-#{SecureRandom.hex(4)}@invalid",
+        encrypted_password: '', reset_password_token: nil, reset_password_sent_at: nil, remember_created_at: nil,
+        updated_at: Time.current
+      )
+    end
+    reload
+    true
   end
 
   def login
@@ -78,7 +174,54 @@ class User < ApplicationRecord
   end
 
   def create_default_group
-    groups.create(name: username)
+    personal_group!
+  end
+
+  # 個人グループ。なければ作る
+  def personal_group!
+    personal_group || transaction do
+      group = create_personal_group!(name: username)
+      group.group_users.create!(user: self, role: :group_admin)
+      groups.reset
+      group
+    end
+  end
+
+  # 削除できない理由。削除できるときは nil
+  def deletion_blocker
+    return I18n.t('message.last_system_admin') if last_system_admin?
+
+    names = sole_admin_projects.map(&:title) + sole_admin_groups.map(&:name)
+    I18n.t('message.cannot_delete_sole_admin', names: names.join(', ')) if names.any?
+  end
+
+  # 画面で選ぶ権限は 1 つ。管理者は system_member も一緒に持っていることがある
+  def system_role
+    has_role?(:system_admin) ? :system_admin : :system_member
+  end
+
+  def last_system_admin?
+    has_role?(:system_admin) && !User.with_role(:system_admin).merge(User.active).where.not(id: id).exists?
+  end
+
+  # 自分のほかにプロジェクト管理者がいないプロジェクト
+  def sole_admin_projects
+    links = GroupProject.project_admin.joins(group: :group_users)
+    mine = links.where(group_users: { user_id: id }).select(:project_id)
+    others = links.where.not(group_users: { user_id: id }).select(:project_id)
+    Project.where(id: mine).where.not(id: others)
+  end
+
+  # 自分のほかにグループ管理者がいないグループ(個人グループは除く)
+  def sole_admin_groups
+    mine = GroupUser.group_admin.where(user_id: id).select(:group_id)
+    others = GroupUser.group_admin.where.not(user_id: id).select(:group_id)
+    Group.where(id: mine, personal_user_id: nil).where.not(id: others)
+  end
+
+  # このグループをプロジェクトに足せるか。人(個人グループ)はだれでも、ほかは入っているグループだけ
+  def can_add_to_project?(group)
+    has_role?(:system_admin) || group.personal? || GroupUser.exists?(group_id: group.id, user_id: id)
   end
 
   # ユーザ作成時に呼び出される Gravatar アイコンを設定するフック
@@ -87,19 +230,19 @@ class User < ApplicationRecord
   # end
 
   def user_image_url
-    if image.present?
-      base64 = Base64.strict_encode64(image.download)
+    return InitialAvatar.avatar_data_uri('?', size: 64) if deleted?
+    return Rails.application.routes.url_helpers.user_icon_path(id, v: image.blob.id) if image.attached?
 
-      return "data:#{image.blob.content_type};base64,#{base64}"
-    end
+    generated_image_url
+  end
 
-    Identicon.data_url_for(email, 180)
-  rescue ActiveStorage::FileNotFoundError
+  # 画像を登録していないときの絵。data: の URL
+  def generated_image_url
     Identicon.data_url_for(email, 180)
   end
 
   def assign_default_role
-    add_role(:developer) if roles.blank?
+    add_role(:system_member) if roles.blank?
   end
 
   # 現在のアイコンを Gravatar アイコンにセットする
@@ -152,16 +295,4 @@ class User < ApplicationRecord
   # def reset_confirmation!
   #   self.update_column(:confirmed_at, nil)
   # end
-
-  # Userモデル経由でcurrent_userを参照できるようにする。
-  def self.current_user=(user)
-    # Set current user in Thread.
-    Thread.current[:current_user] = user
-  end
-
-  # Userモデル経由でcurrent_userを参照する。
-  def self.current_user
-    # Get current user from Thread.
-    Thread.current[:current_user]
-  end
 end

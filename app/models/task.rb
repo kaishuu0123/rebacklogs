@@ -4,6 +4,8 @@
 #
 #  id                         :bigint           not null, primary key
 #  body                       :text
+#  custom_values              :jsonb            not null
+#  generation_number          :integer          default(0), not null
 #  is_done                    :boolean          default(FALSE)
 #  point                      :float
 #  sort_order                 :integer

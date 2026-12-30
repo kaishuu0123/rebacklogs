@@ -2,93 +2,172 @@ import {
   QueryClient,
   QueryClientProvider,
   useQuery,
+  useQueryClient,
 } from '@tanstack/react-query';
-import { ChevronRight, LayoutGrid } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Toaster } from 'sonner';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from '~/components/ui/tooltip';
 import api from '~/lib/api';
+import { type Access, AccessContext } from '../shared/access';
 import { categoryBadgeStyle } from '../shared/colorUtils';
-import TicketModal from '../shared/TicketModal';
-import type { BacklogsData, Sprint, Story } from '../shared/types';
+import SprintHeader from '../shared/SprintHeader';
+import {
+  SelectedTicketContext,
+  selectedRing,
+  useIsSelectedTicket,
+} from '../shared/selectedTicket';
+import TicketPanel from '../shared/TicketPanel';
+import { badgeHover } from '../shared/ticketBadge';
+import type { Sprint, Story } from '../shared/types';
+import { type OpenTicket, useOpenTicket } from '../shared/useOpenTicket';
+import Pagination from './Pagination';
+import Velocity, { type VelocityData } from './Velocity';
 
 const queryClient = new QueryClient();
 
+interface Result {
+  sprints: Sprint[];
+  total: number;
+  page: number;
+  per_page: number;
+  velocity: VelocityData;
+}
+
 interface Props {
   projectId: string;
+  projectTitle: string;
+  projectPath: string;
+  initialTicket?: OpenTicket | null;
+  initialFull?: boolean;
+  listPath?: string | null;
+  access: Access;
 }
 
 export default function ClosedSprints(props: Props) {
   return (
     <QueryClientProvider client={queryClient}>
-      <Toaster position="top-right" />
-      <ClosedSprintsInner {...props} />
+      <AccessContext.Provider value={props.access}>
+        <ClosedSprintsInner {...props} />
+      </AccessContext.Provider>
     </QueryClientProvider>
   );
 }
 
-function ClosedSprintsInner({ projectId }: Props) {
+function ClosedSprintsInner({
+  projectId,
+  projectTitle,
+  projectPath,
+  initialTicket,
+  initialFull,
+  listPath,
+}: Props) {
   const { t } = useTranslation();
-  const [storyModalOpen, setStoryModalOpen] = useState(false);
-  const [selectedStoryId, setSelectedStoryId] = useState<number | null>(null);
+  const {
+    ticket,
+    full,
+    openTicket,
+    closeTicket,
+    expand,
+    shrink,
+    backToList,
+    draftRef,
+  } = useOpenTicket(initialTicket, { initialFull, listPath });
 
-  const { data } = useQuery<BacklogsData>({
-    queryKey: ['closedSprints', projectId],
+  // ページ送りはリンクで画面ごと読み直すので、URL は最初に一度だけ読む
+  const [requestedPage] = useState(
+    () => new URLSearchParams(window.location.search).get('page') ?? '1',
+  );
+  const { data } = useQuery<Result>({
+    queryKey: ['closedSprints', projectId, requestedPage],
     queryFn: () =>
       api
-        .get<BacklogsData>(`/projects/${projectId}/api/closed_sprints`)
+        .get<Result>(`/projects/${projectId}/api/closed_sprints`, {
+          params: { page: requestedPage },
+        })
         .then((r) => r.data),
   });
 
   const sprints = data?.sprints ?? [];
 
   const openStoryModal = (storyId: number) => {
-    setSelectedStoryId(storyId);
-    setStoryModalOpen(true);
-  };
-
-  const formatDate = (d: string | null) => {
-    if (!d) return '';
-    return new Date(d).toLocaleDateString('en-ZA');
+    const story = sprints
+      .flatMap((s) => s.stories)
+      .find((s) => s.id === storyId);
+    if (!story) return;
+    openTicket({
+      type: 'stories',
+      id: storyId,
+      number: story.ticket_number_with_ticket_prefix,
+    });
   };
 
   return (
-    <div className="w-full px-4 mt-3 text-sm">
-      {sprints.length === 0 ? (
-        <div className="mx-auto mt-8 flex max-w-md items-center justify-center rounded-xl border border-dashed bg-muted/20 p-8 text-muted-foreground">
-          {t('message.noClosedSprints')}
-        </div>
-      ) : (
-        <div className="grid grid-cols-2 gap-4">
-          {sprints.map((sprint) => (
-            <ClosedSprintCard
-              key={sprint.id}
-              sprint={sprint}
-              projectId={projectId}
-              onOpenStory={openStoryModal}
-              formatDate={formatDate}
-            />
-          ))}
-        </div>
-      )}
+    <SelectedTicketContext.Provider value={ticket?.id ?? null}>
+      <div className="flex items-start">
+        <div
+          className={`@container min-w-0 flex-1 px-5 mt-3.5 text-sm max-md:px-3 ${ticket && full ? 'hidden' : ''}`}
+        >
+          <div className="max-w-[55rem]">
+            {/* スマホの画面名は、アプリのヘッダーに出す */}
+            <div className="flex items-center gap-2 max-md:hidden">
+              <a
+                href={projectPath}
+                className="text-muted-foreground hover:text-foreground"
+              >
+                {projectTitle}
+              </a>
+              <span className="text-muted-foreground/40">/</span>
+              <h1 className="text-base font-semibold">
+                {t('title.closedSprints')}
+              </h1>
+            </div>
 
-      <TicketModal
-        open={storyModalOpen}
-        onClose={() => {
-          setStoryModalOpen(false);
-          setSelectedStoryId(null);
-        }}
-        projectId={projectId}
-        ticketType="stories"
-        ticketId={selectedStoryId}
-      />
-    </div>
+            {data && data.total === 0 ? (
+              <div className="mt-4 rounded-lg border border-dashed px-4 py-8 text-center text-muted-foreground">
+                <p>{t('message.noClosedSprints')}</p>
+                <p className="mt-1 text-xs">{t('message.howToCloseSprint')}</p>
+              </div>
+            ) : (
+              <div className="mt-4 space-y-4 max-md:mt-0">
+                {data && data.velocity.average !== null && (
+                  <Velocity {...data.velocity} />
+                )}
+                {sprints.map((sprint) => (
+                  <ClosedSprintCard
+                    key={sprint.id}
+                    sprint={sprint}
+                    projectId={projectId}
+                    onOpenStory={openStoryModal}
+                  />
+                ))}
+              </div>
+            )}
+
+            {data && data.total > data.per_page && (
+              <Pagination
+                page={data.page}
+                perPage={data.per_page}
+                total={data.total}
+              />
+            )}
+          </div>
+        </div>
+        {ticket && (
+          <TicketPanel
+            ticket={ticket}
+            onClose={closeTicket}
+            onOpenTicket={openTicket}
+            full={full}
+            onExpand={expand}
+            onShrink={shrink}
+            onBack={backToList}
+            backLabel={t('action.backToClosedSprints')}
+            crumbs={[t('title.closedSprints')]}
+            projectId={projectId}
+            draftRef={draftRef}
+          />
+        )}
+      </div>
+    </SelectedTicketContext.Provider>
   );
 }
 
@@ -96,51 +175,27 @@ function ClosedSprintCard({
   sprint,
   projectId,
   onOpenStory,
-  formatDate,
 }: {
   sprint: Sprint;
   projectId: string;
   onOpenStory: (id: number) => void;
-  formatDate: (d: string | null) => string;
 }) {
   const { t } = useTranslation();
-  const doneCount = sprint.stories.filter((s) => s.is_done).length;
-  const totalCount = sprint.stories.length;
-  const progressPct = totalCount > 0 ? (doneCount / totalCount) * 100 : 0;
-  const totalPoints = sprint.stories.reduce(
-    (acc, s) => acc + (s.point ?? 0),
-    0,
-  );
+  const queryClient = useQueryClient();
 
   return (
-    <div className="rounded-xl border bg-card shadow-sm">
-      <div className="flex items-center justify-between border-b px-3 py-2">
-        <div>
-          <h3 className="text-sm font-semibold">{sprint.title}</h3>
-          {sprint.start_datetime && (
-            <p className="inline-flex items-center gap-0.5 text-sm text-muted-foreground">
-              {formatDate(sprint.start_datetime)}
-              <ChevronRight size={12} />
-              {formatDate(sprint.end_datetime)}
-            </p>
-          )}
-        </div>
-        <TooltipProvider delayDuration={300}>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <a
-                href={`/projects/${projectId}/sprints/${sprint.id}/kanban`}
-                className="h-7 rounded px-2 text-sm text-foreground hover:bg-accent"
-              >
-                <LayoutGrid size={16} />
-              </a>
-            </TooltipTrigger>
-            <TooltipContent>{t('action.viewKanban')}</TooltipContent>
-          </Tooltip>
-        </TooltipProvider>
-      </div>
+    <div className="rounded-md border bg-card shadow-card">
+      <SprintHeader
+        sprint={sprint}
+        projectId={projectId}
+        onChanged={() =>
+          queryClient.invalidateQueries({
+            queryKey: ['closedSprints', projectId],
+          })
+        }
+      />
 
-      <ul className="divide-y">
+      <ul className="divide-y [&>li:last-child]:rounded-b-[3px]">
         {sprint.stories.map((story) => (
           <StoryRow key={story.id} story={story} onOpen={onOpenStory} />
         ))}
@@ -150,23 +205,6 @@ function ClosedSprintCard({
           </li>
         )}
       </ul>
-
-      {sprint.stories.length > 0 && (
-        <div className="border-t bg-muted/20 px-3 py-2 text-sm">
-          <div className="flex items-center justify-between">
-            <span className="font-medium">
-              {doneCount} / {totalCount} ({Math.round(progressPct)}%)
-            </span>
-            <span className="font-medium">{totalPoints.toFixed(1)} pts</span>
-          </div>
-          <div className="mt-1.5 h-1 w-full rounded-full bg-muted">
-            <div
-              className="h-1 rounded-full bg-green-500"
-              style={{ width: `${progressPct}%` }}
-            />
-          </div>
-        </div>
-      )}
     </div>
   );
 }
@@ -178,23 +216,26 @@ function StoryRow({
   story: Story;
   onOpen: (id: number) => void;
 }) {
+  const { t } = useTranslation();
   const catColor = story.project_ticket_category?.color ?? null;
+  const isSelected = useIsSelectedTicket(story.id);
 
   return (
     <li
-      className="flex items-center gap-2 px-3 py-2"
+      aria-current={isSelected || undefined}
+      className={`flex min-h-9 max-md:min-h-11 items-center gap-2 border-background py-1 pr-2.5 pl-3${isSelected ? ` ring-inset ${selectedRing}` : ''}`}
       style={{ backgroundColor: catColor ?? undefined }}
     >
       <button
         type="button"
         onClick={() => onOpen(story.id)}
-        className="shrink-0 rounded border border-border bg-background px-1 py-0.5 font-mono text-xs text-foreground hover:bg-muted/50"
+        className={`shrink-0 cursor-pointer rounded-md border border-border bg-background px-1.5 py-px font-mono text-xs text-foreground ${badgeHover}`}
       >
         {story.ticket_number_with_ticket_prefix}
       </button>
       {story.project_ticket_category && (
         <span
-          className="shrink-0 rounded px-1.5 py-0.5 text-sm font-medium"
+          className="shrink-0 rounded-md px-1.5 py-px text-xs font-medium max-md:hidden"
           style={categoryBadgeStyle(catColor)}
         >
           {story.project_ticket_category.title}
@@ -202,6 +243,15 @@ function StoryRow({
       )}
       <span className="flex-1 truncate text-sm font-medium">
         {story.is_done ? <s>{story.title}</s> : story.title}
+      </span>
+      <span
+        className={`shrink-0 rounded-full border px-2 py-px text-xs text-muted-foreground ${
+          story.is_done
+            ? 'border-transparent bg-background/70'
+            : 'border-dashed border-muted-foreground/40'
+        }`}
+      >
+        {story.is_done ? t('title.storyDone') : t('title.storyNotDone')}
       </span>
       <span className="shrink-0 text-sm text-muted-foreground">
         {Number(story.point ?? 0).toFixed(1)} pt

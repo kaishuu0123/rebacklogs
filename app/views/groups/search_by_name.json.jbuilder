@@ -1,4 +1,3 @@
 json.array! @groups do |group|
-  json.id group.id
-  json.name group.name
+  json.partial! 'groups/group', group: group, with_members: false
 end

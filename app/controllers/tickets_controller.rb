@@ -13,8 +13,9 @@ class TicketsController < ApplicationController
   end
 
   def create
-    @ticket = ticket_type.new(ticket_params.except(:tags))
+    @ticket = ticket_type.new(ticket_params.except(:tags, :custom_values))
     authorize! :manage, @ticket
+    @ticket.merge_custom_values(ticket_params[:custom_values]) if ticket_params[:custom_values]
 
     if @ticket.project_ticket_status.blank?
       @ticket.project_ticket_status = @ticket.project.project_ticket_statuses.order(:sort_order).first
@@ -36,18 +37,26 @@ class TicketsController < ApplicationController
     end
   end
 
+  # generation_number を送ると、その版のあとにだれかが変えていた場合は保存せず 409 を返す
   def update
     authorize! :manage, @ticket
 
-    if ticket_params[:tags].class == Array
-      @ticket.tag_tickets.destroy_all
-
-      (ticket_params[:tags] || []).each do |tag|
-        @ticket.tags << Tag.find_or_create_by!(name: tag[:name], project_id: @ticket.project_id)
+    saved = false
+    conflict = nil
+    # 版を比べてから保存するまで、ほかの保存が割り込まないように行をロックする
+    Ticket.transaction do
+      @ticket.lock!
+      if outdated?
+        conflict = conflict_payload
+      else
+        @ticket.merge_custom_values(ticket_params[:custom_values]) if ticket_params[:custom_values]
+        saved = @ticket.update(ticket_params.except(:tags, :project_id, :custom_values))
       end
     end
 
-    if @ticket.update(ticket_params.except(:tags, :project_id))
+    if conflict
+      render json: conflict, status: :conflict
+    elsif saved
       render :show, status: :ok, location: [@ticket.project, @ticket]
     else
       render json: @ticket.errors, status: :unprocessable_entity
@@ -56,10 +65,17 @@ class TicketsController < ApplicationController
 
   def destroy
     authorize! :manage, @ticket
-    @ticket.destroy
+    destroyed = @ticket.destroy
 
     respond_to do |format|
-      format.json { head :no_content }
+      format.json do
+        if destroyed
+          head :no_content
+        else
+          # 削除を断るのは、ストーリーにタスクが残っているときだけ
+          render json: { error: 'has_tasks' }, status: :unprocessable_content
+        end
+      end
     end
   end
 
@@ -69,7 +85,7 @@ class TicketsController < ApplicationController
     params.permit(
       :title, :body, :project_id, :sprint_id, :row_order_position,
       :story_id, :project_ticket_status_id, :project_ticket_category_id,
-      :assignee_id, :point, tags: [:id, :name, :project_id]
+      :assignee_id, :point, tags: [:id, :name, :project_id], custom_values: {}
     )
   end
 
@@ -79,5 +95,24 @@ class TicketsController < ApplicationController
 
   def set_ticket
     @ticket = ticket_type.find(params[:id])
+  end
+
+  def outdated?
+    params[:generation_number].present? && params[:generation_number].to_i != @ticket.generation_number
+  end
+
+  # changes は、送られてきた版のあとに変わった項目。履歴から引けなければ null
+  def conflict_payload
+    changes = @ticket.changes_since_generation(params[:generation_number].to_i)
+    last_version = @ticket.versions.where(event: 'update').reorder(id: :desc).first
+
+    {
+      error: 'conflict',
+      ticket_number: @ticket.ticket_number_with_ticket_prefix,
+      changes: changes&.flat_map { |key, (before, after)| helpers.describe_changes(key, before, after) },
+      current: @ticket.slice(:generation_number, :title, :body),
+      changed_by: User.find_by(id: last_version&.whodunnit)&.username,
+      changed_at: last_version&.created_at
+    }
   end
 end

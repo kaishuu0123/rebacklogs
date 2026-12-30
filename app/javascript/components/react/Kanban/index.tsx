@@ -3,10 +3,7 @@ import {
   type DragEndEvent,
   type DragOverEvent,
   DragOverlay,
-  PointerSensor,
   useDroppable,
-  useSensor,
-  useSensors,
 } from '@dnd-kit/core';
 import {
   arrayMove,
@@ -20,39 +17,76 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
-import { CircleUser, GripVertical, Plus } from 'lucide-react';
+import { Plus, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Toaster, toast } from 'sonner';
+import { toast } from 'sonner';
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
 } from '~/components/ui/tooltip';
+import { useIsNarrow } from '~/hooks/useMediaQuery';
 import { useProjectChannel } from '~/hooks/useProjectChannel';
 import api from '~/lib/api';
+import { type Access, AccessContext, useAccess } from '../shared/access';
 import { categoryBadgeStyle } from '../shared/colorUtils';
+import { useDragSensors } from '../shared/dragSensors';
+import { showRejected } from '../shared/RejectedNotice';
+import SprintEditDialog from '../shared/SprintEditDialog';
+import SprintMenu from '../shared/SprintMenu';
 import SyncIndicator from '../shared/SyncIndicator';
+import {
+  SelectedTicketContext,
+  selectedRing,
+  useIsSelectedTicket,
+} from '../shared/selectedTicket';
+import { formatSprintPeriod } from '../shared/sprintPeriod';
 import TicketModal from '../shared/TicketModal';
+import TicketPanel from '../shared/TicketPanel';
+import { badgeGroupHover } from '../shared/ticketBadge';
+import { ConflictError, patchTicket } from '../shared/ticketUpdate';
 import type { Story, Task, TicketStatus, User } from '../shared/types';
-import TaskCard from './TaskCard';
+import { type OpenTicket, useOpenTicket } from '../shared/useOpenTicket';
+import ViewerBanner from '../shared/ViewerBanner';
+import NewTaskBar from './NewTaskBar';
+import TaskCard, { TaskCardBody } from './TaskCard';
 
 const queryClient = new QueryClient();
+
+// ステータスの列の最小の幅(px)。列がこれより細くなるときは横に送る
+const MIN_COLUMN_WIDTH = 220;
+
+interface TaskMove {
+  taskId: number;
+  storyId: number;
+  statusId: number | null;
+  newIndex: number;
+  generation: number;
+}
 
 interface Props {
   projectId: string;
   projectTitle: string;
   sprintId: string;
   sprintTitle: string;
+  startDatetime: string | null;
+  endDatetime: string | null;
+  closed: boolean;
   isPublic: boolean;
+  initialTicket?: OpenTicket | null;
+  initialFull?: boolean;
+  listPath?: string | null;
+  access: Access;
 }
 
 export default function Kanban(props: Props) {
   return (
     <QueryClientProvider client={queryClient}>
-      <Toaster position="top-right" />
-      <KanbanInner {...props} />
+      <AccessContext.Provider value={props.access}>
+        <KanbanInner {...props} />
+      </AccessContext.Provider>
     </QueryClientProvider>
   );
 }
@@ -62,28 +96,52 @@ function KanbanInner({
   projectTitle,
   sprintId,
   sprintTitle,
+  startDatetime,
+  endDatetime,
+  closed,
   isPublic,
+  initialTicket,
+  initialFull,
+  listPath,
 }: Props) {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const { lastReceivedAt, connectionStatus } = useProjectChannel(projectId);
   const [searchKeyword, setSearchKeyword] = useState('');
-  const [taskModalOpen, setTaskModalOpen] = useState(false);
-  const [taskModalAsEdit, setTaskModalAsEdit] = useState(false);
-  const [storyModalOpen, setStoryModalOpen] = useState(false);
-  const [selectedTaskId, setSelectedTaskId] = useState<number | null>(null);
-  const [selectedStoryId, setSelectedStoryId] = useState<number | null>(null);
+  // スマホでは、「⋯」で選んだときだけ検索の欄を出す
+  const [searchOpen, setSearchOpen] = useState(false);
+  const searchRef = useRef<HTMLInputElement>(null);
+  const {
+    ticket,
+    full,
+    openTicket,
+    closeTicket,
+    expand,
+    shrink,
+    backToList,
+    draftRef,
+  } = useOpenTicket(initialTicket, { initialFull, listPath });
+  const [editRequest, setEditRequest] = useState({ id: 0, count: 0 });
   const [newTaskStoryId, setNewTaskStoryId] = useState<number | null>(null);
   const [activeTaskId, setActiveTaskId] = useState<number | null>(null);
   const [localStories, setLocalStories] = useState<Story[]>([]);
   const mutatingCount = useRef(0);
   const [isMutating, setIsMutating] = useState(false);
+  const [sprint, setSprint] = useState({
+    id: Number(sprintId),
+    title: sprintTitle,
+    start_datetime: startDatetime,
+    end_datetime: endDatetime,
+    closed,
+  });
+  const [sprintEditOpen, setSprintEditOpen] = useState(false);
 
-  const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
-  );
+  const sensors = useDragSensors();
+  const narrow = useIsNarrow();
+  // スマホで、いま左端に見えている列
+  const [column, setColumn] = useState(0);
 
-  const { data: stories = [] } = useQuery<Story[]>({
+  const { data: stories = [], isSuccess: storiesLoaded } = useQuery<Story[]>({
     queryKey: ['kanban', projectId, sprintId],
     queryFn: () =>
       api
@@ -105,18 +163,27 @@ function KanbanInner({
       api.get<User[]>(`/projects/${projectId}/users`).then((r) => r.data),
   });
 
+  const describeMove = (move: TaskMove) =>
+    t('conflict.moveTask', {
+      story: stories.find((s) => s.id === move.storyId)
+        ?.ticket_number_with_ticket_prefix,
+      status: statuses.find((s) => s.id === move.statusId)?.title ?? '-',
+      position: move.newIndex + 1,
+    });
+
   const updateTaskMutation = useMutation({
-    mutationFn: (data: {
-      taskId: number;
-      storyId: number;
-      statusId: number | null;
-      newIndex: number;
-    }) =>
-      api.patch(`/projects/${projectId}/tasks/${data.taskId}`, {
-        story_id: data.storyId,
-        project_ticket_status_id: data.statusId,
-        row_order_position: data.newIndex,
-      }),
+    mutationFn: (data: TaskMove) =>
+      patchTicket<Task>(
+        projectId,
+        'tasks',
+        data.taskId,
+        {
+          story_id: data.storyId,
+          project_ticket_status_id: data.statusId,
+          row_order_position: data.newIndex,
+        },
+        data.generation,
+      ),
     onMutate: () => {
       mutatingCount.current += 1;
       setIsMutating(true);
@@ -131,10 +198,20 @@ function KanbanInner({
         if (mutatingCount.current === 0) setIsMutating(false);
       }
     },
-    onError: () => {
+    onError: async (error, move) => {
+      if (error instanceof ConflictError) {
+        showRejected(error.conflict, describeMove(move), (generation) =>
+          updateTaskMutation.mutate({ ...move, generation }),
+        );
+        // 読み直してから戻さないと、古い並びが一瞬出る
+        await qc.invalidateQueries({
+          queryKey: ['kanban', projectId, sprintId],
+        });
+      } else {
+        toast.error(t('message.failedToMoveTask'));
+      }
       mutatingCount.current -= 1;
       if (mutatingCount.current === 0) setIsMutating(false);
-      toast.error(t('message.failedToMoveTask'));
     },
   });
 
@@ -297,7 +374,15 @@ function KanbanInner({
           (t) => t.project_ticket_status_id === task.project_ticket_status_id,
         );
         const newIndex = tasksInCell.findIndex((t) => t.id === activeId);
+        // 元の場所に戻しただけなら、何も送らない
+        const original = stories
+          .find((s) => s.id === story.id)
+          ?.tasks?.filter(
+            (t) => t.project_ticket_status_id === task.project_ticket_status_id,
+          );
+        if (original?.[newIndex]?.id === activeId) return;
         updateTaskMutation.mutate({
+          generation: task.generation_number,
           taskId: activeId,
           storyId: story.id,
           statusId: task.project_ticket_status_id,
@@ -314,184 +399,302 @@ function KanbanInner({
     ? allTasks.find((t) => t.id === activeTaskId)
     : undefined;
 
+  const openById = (type: OpenTicket['type'], id: number) => {
+    const found = (
+      type === 'stories' ? stories : stories.flatMap((s) => s.tasks ?? [])
+    ).find((t) => t.id === id);
+    if (!found) return Promise.resolve(false);
+    return openTicket({
+      type,
+      id,
+      number: found.ticket_number_with_ticket_prefix,
+    });
+  };
+
+  const hiddenWhenNarrow = ticket ? 'max-xl:hidden' : '';
+
+  const handleBoardScroll = (board: HTMLElement) => {
+    const cell = board.querySelector<HTMLElement>('[data-cell]');
+    if (!cell) return;
+    // 8 は列のあいだの幅(gap-2)
+    setColumn(Math.round(board.scrollLeft / (cell.offsetWidth + 8)));
+  };
+
+  const storyRows = filteredStories.map((story) => (
+    <StoryRows
+      key={story.id}
+      narrow={narrow}
+      story={story}
+      statuses={statuses}
+      projectId={projectId}
+      assignees={assignees}
+      onOpenTaskModal={(taskId) => {
+        setEditRequest({ id: 0, count: 0 });
+        openById('tasks', taskId);
+      }}
+      onOpenTaskModalAsEdit={(taskId) => {
+        openById('tasks', taskId).then((opened) => {
+          if (!opened) return;
+          setEditRequest((prev) => ({
+            id: taskId,
+            count: prev.count + 1,
+          }));
+        });
+      }}
+      onNewTask={setNewTaskStoryId}
+      onOpenStoryModal={(storyId) => openById('stories', storyId)}
+    />
+  ));
+
   return (
-    <div className="w-full text-sm">
-      {/* Top bar */}
-      <div className="sticky top-0 z-10 flex items-center gap-3 bg-background px-4 py-3">
-        <div className="flex min-w-0 items-center gap-1.5 text-sm">
-          <a
-            href={`/projects/${projectId}`}
-            className="shrink-0 text-foreground hover:text-foreground"
-          >
-            {projectTitle}
-          </a>
-          <span className="text-muted-foreground/40">/</span>
-          <h1 className="truncate font-semibold">{sprintTitle}</h1>
-          {isPublic && (
-            <span className="ml-1 shrink-0 rounded-full bg-blue-100 px-1.5 py-0.5 text-sm text-blue-800">
-              {t('title.is_public')}
-            </span>
-          )}
-        </div>
-        <div className="ml-auto flex shrink-0 items-center gap-3">
-          <SyncIndicator
-            lastReceivedAt={lastReceivedAt}
-            connectionStatus={connectionStatus}
-          />
-          <input
-            type="text"
-            value={searchKeyword}
-            onChange={(e) => setSearchKeyword(e.target.value)}
-            placeholder={t('title.search')}
-            className="h-8 rounded-md border border-border bg-background px-3 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-          />
-        </div>
-      </div>
-
-      {/* Kanban table */}
-      <DndContext
-        sensors={sensors}
-        onDragStart={(e) => setActiveTaskId(Number(e.active.id))}
-        onDragOver={handleDragOver}
-        onDragEnd={handleDragEnd}
-      >
-        <div className="overflow-x-auto px-4">
-          <div className="overflow-hidden rounded-md border">
-            <table
-              className="w-full border-collapse text-sm"
-              style={{ tableLayout: 'fixed' }}
-            >
-              <thead>
-                <tr className="bg-muted/30">
-                  {statuses.map((status) => (
-                    <th
-                      key={status.id}
-                      className="border-b border-r px-3 py-2 text-left text-sm font-medium text-muted-foreground last:border-r-0"
-                    >
-                      {status.title}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              {filteredStories.map((story) => (
-                <StoryRows
-                  key={story.id}
-                  story={story}
-                  statuses={statuses}
-                  projectId={projectId}
-                  assignees={assignees}
-                  onOpenTaskModal={(taskId) => {
-                    setSelectedTaskId(taskId);
-                    setNewTaskStoryId(null);
-                    setTaskModalAsEdit(false);
-                    setTaskModalOpen(true);
-                  }}
-                  onOpenTaskModalAsEdit={(taskId) => {
-                    setSelectedTaskId(taskId);
-                    setNewTaskStoryId(null);
-                    setTaskModalAsEdit(true);
-                    setTaskModalOpen(true);
-                  }}
-                  onNewTask={(storyId) => {
-                    setSelectedTaskId(null);
-                    setNewTaskStoryId(storyId);
-                    setTaskModalOpen(true);
-                  }}
-                  onOpenStoryModal={(storyId) => {
-                    setSelectedStoryId(storyId);
-                    setStoryModalOpen(true);
-                  }}
-                />
-              ))}
-            </table>
-          </div>
-        </div>
-
-        <DragOverlay dropAnimation={null}>
-          {activeTask && (
-            <div className="mb-2 cursor-grabbing rounded border bg-card shadow-xl overflow-hidden opacity-95">
-              <div className="px-2.5 py-2 space-y-1.5">
-                {/* Row 1: handle + ticket number */}
-                <div className="flex items-center gap-1">
-                  <GripVertical
-                    size={12}
-                    className="text-muted-foreground/30"
-                  />
-                  <span className="rounded border border-border bg-background px-1 py-0.5 font-mono text-sm text-foreground">
-                    {activeTask.ticket_number_with_ticket_prefix}
+    <SelectedTicketContext.Provider value={ticket?.id ?? null}>
+      <div className="flex items-start">
+        <div
+          className={`min-w-0 flex-1 text-sm max-md:flex max-md:min-h-[calc(100dvh-var(--header-height))] max-md:flex-col ${ticket && full ? 'hidden' : ''}`}
+        >
+          {/* Top bar */}
+          <div className="sticky top-0 z-10 bg-background">
+            <div className="flex items-center gap-2 px-5 py-3.5 max-md:px-4 max-md:py-2">
+              <div
+                className={`flex min-w-0 items-center gap-1.5 text-sm ${ticket ? 'max-xl:shrink-0' : ''}`}
+              >
+                {/* パネルを開いて狭いときは、サイドバーにもある情報を隠して 1 行に収める */}
+                <a
+                  href={`/projects/${projectId}`}
+                  className={`shrink-0 text-foreground hover:text-foreground max-md:hidden ${hiddenWhenNarrow}`}
+                >
+                  {projectTitle}
+                </a>
+                <span
+                  className={`text-muted-foreground/40 max-md:hidden ${hiddenWhenNarrow}`}
+                >
+                  /
+                </span>
+                <h1
+                  className={`truncate text-[15px] font-semibold max-md:text-[17px] ${ticket ? 'max-xl:max-w-32' : ''}`}
+                >
+                  {sprint.title}
+                </h1>
+                <span
+                  className={`ml-1 shrink-0 text-[13px] text-muted-foreground max-md:hidden ${hiddenWhenNarrow}`}
+                >
+                  {formatSprintPeriod(
+                    t,
+                    sprint.start_datetime,
+                    sprint.end_datetime,
+                  )}
+                </span>
+                {isPublic && (
+                  <span className="ml-1 shrink-0 rounded-full bg-blue-100 px-1.5 py-0.5 text-sm text-blue-800 max-md:hidden">
+                    {t('title.is_public')}
                   </span>
-                </div>
-                {/* Row 2: title */}
-                <div className="text-sm leading-snug break-words">
-                  {activeTask.is_done ? (
-                    <s>{activeTask.title}</s>
-                  ) : (
-                    activeTask.title
-                  )}
-                </div>
-                {/* Row 3: assignee */}
-                <div className="flex justify-end">
-                  {activeTask.assignee ? (
-                    <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
-                      {activeTask.assignee.image && (
-                        <img
-                          src={activeTask.assignee.image}
-                          alt={activeTask.assignee.username}
-                          width={24}
-                          height={24}
-                          className="rounded"
-                        />
-                      )}
-                      {activeTask.assignee.username}
-                    </span>
-                  ) : (
-                    <span className="flex items-center gap-1.5 text-sm text-muted-foreground/50">
-                      <CircleUser size={16} className="opacity-40" />
-                      {t('title.unassigned')}
-                    </span>
-                  )}
-                </div>
+                )}
+              </div>
+              <div className="ml-auto flex min-w-0 items-center gap-3">
+                <SyncIndicator
+                  lastReceivedAt={lastReceivedAt}
+                  connectionStatus={connectionStatus}
+                />
+                <input
+                  type="text"
+                  value={searchKeyword}
+                  onChange={(e) => setSearchKeyword(e.target.value)}
+                  placeholder={t('title.search')}
+                  className="h-8 w-52 min-w-24 max-md:hidden shrink rounded-md border border-border bg-background px-3 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                />
+                {/* 集計がそろう前に開けないように、ストーリーを読み込んでから出す */}
+                {storiesLoaded && (
+                  <SprintMenu
+                    sprint={{ ...sprint, stories }}
+                    projectId={projectId}
+                    period={
+                      narrow
+                        ? formatSprintPeriod(
+                            t,
+                            sprint.start_datetime,
+                            sprint.end_datetime,
+                          )
+                        : undefined
+                    }
+                    onSearch={
+                      narrow
+                        ? () => {
+                            setSearchOpen(true);
+                            setTimeout(() => searchRef.current?.focus(), 0);
+                          }
+                        : undefined
+                    }
+                    onEdit={() => setSprintEditOpen(true)}
+                    onChanged={(nowClosed) => {
+                      if (nowClosed) {
+                        window.location.assign(`/projects/${projectId}`);
+                      } else {
+                        // 再開したときは、サイドバーにも出るように読み込み直す
+                        window.location.reload();
+                      }
+                    }}
+                  />
+                )}
               </div>
             </div>
+            {narrow && (searchOpen || searchKeyword !== '') && (
+              <div className="flex items-center gap-1 px-4 pb-2">
+                <input
+                  ref={searchRef}
+                  type="text"
+                  value={searchKeyword}
+                  onChange={(e) => setSearchKeyword(e.target.value)}
+                  aria-label={t('title.search')}
+                  placeholder={t('title.search')}
+                  className="h-9 min-w-0 flex-1 rounded-md border border-border bg-background px-3 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                />
+                <button
+                  type="button"
+                  aria-label={t('action.close')}
+                  onClick={() => {
+                    setSearchKeyword('');
+                    setSearchOpen(false);
+                  }}
+                  className="flex size-9 shrink-0 cursor-pointer items-center justify-center text-muted-foreground"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+            )}
+            {narrow && (
+              <div aria-hidden="true" className="flex gap-1 px-4 pt-0.5 pb-2">
+                {statuses.map((status, i) => (
+                  <span
+                    key={status.id}
+                    className={`h-[3px] flex-1 rounded-sm ${i === column ? 'bg-foreground' : 'bg-border'}`}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+
+          <ViewerBanner />
+
+          {/* Kanban table */}
+          <DndContext
+            sensors={sensors}
+            // 既定の速さだと一瞬で端の列まで送られて、途中の列で止められない
+            autoScroll={narrow ? { acceleration: 2.5 } : true}
+            onDragStart={(e) => setActiveTaskId(Number(e.active.id))}
+            onDragOver={handleDragOver}
+            onDragEnd={handleDragEnd}
+          >
+            {narrow ? (
+              // ます目だけを横に送り、1 列ずつ止める。
+              // 運んでいる間は止める位置をなくさないと、端まで運んでも送れない
+              <div
+                className={`overflow-x-auto px-4 pt-1 pb-4 [scrollbar-width:none] [scroll-padding-inline:1rem] ${activeTaskId === null ? 'snap-x snap-mandatory' : ''}`}
+                onScroll={(e) => handleBoardScroll(e.currentTarget)}
+              >
+                <div className="flex w-max flex-col gap-4">{storyRows}</div>
+              </div>
+            ) : (
+              <div className="px-5 pb-3">
+                {/* 盤面の中で縦横に送る。横のスクロールバーと見出しの行が、いつも画面内にある。
+              7.75rem はアプリのヘッダー、上のバー、下の余白の合計 */}
+                <div className="kanban-scroll max-h-[calc(100vh-7.75rem)] overflow-auto rounded-lg border">
+                  <table
+                    className="w-full border-collapse text-sm"
+                    style={{
+                      tableLayout: 'fixed',
+                      minWidth: statuses.length * MIN_COLUMN_WIDTH,
+                    }}
+                  >
+                    <thead>
+                      <tr>
+                        {statuses.map((status) => (
+                          <th
+                            key={status.id}
+                            className="sticky top-0 z-10 bg-[color-mix(in_oklab,var(--muted)_30%,var(--background))] px-3 py-[9px] text-left text-[13px] font-medium text-muted-foreground shadow-[inset_-1px_-1px_0_var(--border)] last:shadow-[inset_0_-1px_0_var(--border)]"
+                          >
+                            {status.title}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    {storyRows}
+                  </table>
+                </div>
+              </div>
+            )}
+
+            <DragOverlay dropAnimation={null}>
+              {activeTask && (
+                <div className="cursor-grabbing rounded-md border bg-card shadow-xl opacity-95">
+                  <TaskCardBody
+                    task={activeTask}
+                    number={
+                      <span className="shrink-0 rounded-md border border-border bg-background px-1.5 py-px font-mono text-xs text-muted-foreground">
+                        {activeTask.ticket_number_with_ticket_prefix}
+                      </span>
+                    }
+                  />
+                </div>
+              )}
+            </DragOverlay>
+          </DndContext>
+
+          {narrow && (
+            <NewTaskBar stories={stories} onNewTask={setNewTaskStoryId} />
           )}
-        </DragOverlay>
-      </DndContext>
 
-      <TicketModal
-        open={taskModalOpen}
-        onClose={() => {
-          setTaskModalOpen(false);
-          setSelectedTaskId(null);
-          setNewTaskStoryId(null);
-        }}
-        projectId={projectId}
-        ticketType="tasks"
-        ticketId={selectedTaskId}
-        storyId={newTaskStoryId}
-        initialEdit={taskModalAsEdit}
-        onSuccess={() =>
-          qc.invalidateQueries({ queryKey: ['kanban', projectId, sprintId] })
-        }
-      />
+          <SprintEditDialog
+            open={sprintEditOpen}
+            onOpenChange={setSprintEditOpen}
+            sprint={sprint}
+            projectId={projectId}
+            onSaved={(saved) => setSprint((prev) => ({ ...prev, ...saved }))}
+          />
 
-      <TicketModal
-        open={storyModalOpen}
-        onClose={() => {
-          setStoryModalOpen(false);
-          setSelectedStoryId(null);
-        }}
-        projectId={projectId}
-        ticketType="stories"
-        ticketId={selectedStoryId}
-        onSuccess={() =>
-          qc.invalidateQueries({ queryKey: ['kanban', projectId, sprintId] })
-        }
-      />
-    </div>
+          <TicketModal
+            open={newTaskStoryId !== null}
+            onClose={() => setNewTaskStoryId(null)}
+            projectId={projectId}
+            ticketType="tasks"
+            storyId={newTaskStoryId}
+            onSuccess={() =>
+              qc.invalidateQueries({
+                queryKey: ['kanban', projectId, sprintId],
+              })
+            }
+          />
+        </div>
+        {ticket && (
+          <TicketPanel
+            ticket={ticket}
+            onClose={() => {
+              setEditRequest({ id: 0, count: 0 });
+              closeTicket();
+            }}
+            onOpenTicket={openTicket}
+            full={full}
+            onExpand={expand}
+            onShrink={shrink}
+            onBack={backToList}
+            backLabel={t('action.backToSprint', { name: sprint.title })}
+            crumbs={[projectTitle, sprint.title]}
+            projectId={projectId}
+            draftRef={draftRef}
+            editRequest={editRequest.id === ticket.id ? editRequest.count : 0}
+            onSuccess={() =>
+              qc.invalidateQueries({
+                queryKey: ['kanban', projectId, sprintId],
+              })
+            }
+          />
+        )}
+      </div>
+    </SelectedTicketContext.Provider>
   );
 }
 
 function StoryRows({
+  narrow,
   story,
   statuses,
   projectId,
@@ -501,6 +704,7 @@ function StoryRows({
   onNewTask,
   onOpenStoryModal,
 }: {
+  narrow: boolean;
   story: Story;
   statuses: TicketStatus[];
   projectId: string;
@@ -511,8 +715,74 @@ function StoryRows({
   onOpenStoryModal: (storyId: number) => void;
 }) {
   const { t } = useTranslation();
+  const { canWrite } = useAccess();
+  const isSelected = useIsSelectedTicket(story.id);
   const catColor = story.project_ticket_category?.color ?? null;
   const catBadgeStyle = catColor ? categoryBadgeStyle(catColor) : {};
+
+  const cells = statuses.map((status) => (
+    <DroppableCell
+      key={status.id}
+      narrow={narrow}
+      storyId={story.id}
+      status={status}
+      tasks={(story.tasks ?? []).filter(
+        (t) => t.project_ticket_status_id === status.id,
+      )}
+      projectId={projectId}
+      assignees={assignees}
+      onOpenTaskModal={onOpenTaskModal}
+      onOpenTaskModalAsEdit={onOpenTaskModalAsEdit}
+    />
+  ));
+
+  if (narrow) {
+    return (
+      <div className="flex flex-col gap-1.5">
+        {/* 見出しの行は、横に送っても動かない */}
+        <div
+          className="sticky left-0 flex min-h-11 w-[calc(100vw-2rem)] items-center gap-1.5 rounded-lg border bg-background px-2.5"
+          style={{ boxShadow: `inset 3px 0 0 ${catColor ?? 'transparent'}` }}
+        >
+          <button
+            type="button"
+            onClick={() => onOpenStoryModal(story.id)}
+            className="group/ticket flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-1.5 text-left"
+          >
+            <span
+              className={`shrink-0 rounded-md border border-border bg-background px-1.5 py-px font-mono text-xs text-foreground ${badgeGroupHover}`}
+            >
+              {story.ticket_number_with_ticket_prefix}
+            </span>
+            {story.project_ticket_category && (
+              <span
+                className="shrink-0 rounded-md px-1.5 py-px text-xs"
+                style={catBadgeStyle}
+              >
+                {story.project_ticket_category.title}
+              </span>
+            )}
+            <span className="truncate text-sm font-medium">
+              {story.is_done ? <s>{story.title}</s> : story.title}
+            </span>
+          </button>
+          {canWrite && (
+            <button
+              type="button"
+              aria-label={t('action.addTaskTo', {
+                number: story.ticket_number_with_ticket_prefix,
+              })}
+              onClick={() => onNewTask(story.id)}
+              className="-mr-1.5 flex size-9 shrink-0 cursor-pointer items-center justify-center text-muted-foreground"
+            >
+              <Plus size={18} />
+            </button>
+          )}
+        </div>
+        <div className="flex gap-2">{cells}</div>
+      </div>
+    );
+  }
 
   return (
     <tbody>
@@ -520,39 +790,41 @@ function StoryRows({
       <tr>
         <td
           colSpan={statuses.length || 1}
-          className="border-b px-3 py-2"
-          style={
-            catColor
-              ? { borderLeft: `3px solid ${catColor}` }
-              : { borderLeft: '3px solid transparent' }
-          }
+          className="h-10 border-b py-1 pr-3 pl-3"
+          // カテゴリ色の帯。border だと、固定した見出しの行の上に重なって描かれる
+          style={{ boxShadow: `inset 3px 0 0 ${catColor ?? 'transparent'}` }}
         >
-          <div className="flex items-center gap-2">
-            <TooltipProvider delayDuration={300}>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <button
-                    type="button"
-                    onClick={() => onNewTask(story.id)}
-                    className="flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded border border-primary text-primary hover:bg-primary/10"
-                  >
-                    <Plus size={12} />
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent>{t('action.addTask')}</TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
+          <div className="flex items-center gap-1.5">
+            {canWrite && (
+              <TooltipProvider delayDuration={300}>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <button
+                      type="button"
+                      onClick={() => onNewTask(story.id)}
+                      className="flex h-[26px] w-[26px] shrink-0 cursor-pointer items-center justify-center rounded-lg border border-border hover:bg-accent"
+                    >
+                      <Plus size={12} />
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent>{t('action.addTask')}</TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+            )}
             <button
               type="button"
               onClick={() => onOpenStoryModal(story.id)}
-              className="flex cursor-pointer items-center gap-1 text-left"
+              className={`group/ticket flex cursor-pointer items-center gap-1.5 rounded text-left${isSelected ? ` ${selectedRing} ring-offset-2` : ''}`}
+              aria-current={isSelected || undefined}
             >
-              <span className="rounded border border-border bg-background px-1 py-0.5 font-mono text-sm text-foreground">
+              <span
+                className={`shrink-0 rounded-md border border-border bg-background px-1.5 py-px font-mono text-xs text-foreground ${badgeGroupHover}`}
+              >
                 {story.ticket_number_with_ticket_prefix}
               </span>
               {story.project_ticket_category && (
                 <span
-                  className="rounded px-1.5 py-0.5 text-sm font-medium"
+                  className="rounded-md px-1.5 py-px text-xs"
                   style={catBadgeStyle}
                 >
                   {story.project_ticket_category.title}
@@ -576,71 +848,81 @@ function StoryRows({
         </td>
       </tr>
       {/* Tasks row */}
-      <tr className="border-b">
-        {statuses.map((status) => (
-          <DroppableCell
-            key={status.id}
-            storyId={story.id}
-            statusId={status.id}
-            tasks={(story.tasks ?? []).filter(
-              (t) => t.project_ticket_status_id === status.id,
-            )}
-            projectId={projectId}
-            assignees={assignees}
-            onOpenTaskModal={onOpenTaskModal}
-            onOpenTaskModalAsEdit={onOpenTaskModalAsEdit}
-          />
-        ))}
-      </tr>
+      <tr className="border-b">{cells}</tr>
     </tbody>
   );
 }
 
 function DroppableCell({
+  narrow,
   storyId,
-  statusId,
+  status,
   tasks,
   projectId,
   assignees,
   onOpenTaskModal,
   onOpenTaskModalAsEdit,
 }: {
+  narrow: boolean;
   storyId: number;
-  statusId: number;
+  status: TicketStatus;
   tasks: Task[];
   projectId: string;
   assignees: User[];
   onOpenTaskModal: (taskId: number) => void;
   onOpenTaskModalAsEdit: (taskId: number) => void;
 }) {
+  const { t } = useTranslation();
   const { setNodeRef, isOver } = useDroppable({
-    id: `droppable-${storyId}-${statusId}`,
+    id: `droppable-${storyId}-${status.id}`,
   });
+
+  const cards = (
+    <SortableContext
+      items={tasks.map((t) => t.id)}
+      strategy={verticalListSortingStrategy}
+    >
+      {tasks.map((task) => (
+        <TaskCard
+          key={task.id}
+          task={task}
+          projectId={projectId}
+          assignees={assignees}
+          onOpenModal={(_, taskId) => onOpenTaskModal(taskId)}
+          onOpenModalAsEdit={(_, taskId) => onOpenTaskModalAsEdit(taskId)}
+        />
+      ))}
+    </SortableContext>
+  );
+
+  if (narrow) {
+    return (
+      <div
+        ref={setNodeRef}
+        data-cell
+        className={`flex min-h-28 w-[min(300px,calc(100vw-5.625rem))] shrink-0 snap-start flex-col rounded-lg border px-2.5 pt-2 ${isOver ? 'bg-primary/5' : 'bg-background'}`}
+      >
+        <span className="mb-2 text-xs font-semibold text-muted-foreground">
+          {status.title}
+        </span>
+        {cards}
+        {tasks.length === 0 && (
+          <span className="m-auto pb-2 text-xs text-muted-foreground">
+            {t('title.noTasks')}
+          </span>
+        )}
+      </div>
+    );
+  }
 
   return (
     <td
       ref={setNodeRef}
-      className={`border-r px-1.5 py-2 align-top last:border-r-0 ${
+      className={`border-r px-2 pt-2 align-top last:border-r-0 ${
         isOver ? 'bg-primary/5' : 'bg-background'
       }`}
     >
-      <div className="min-h-[100px]">
-        <SortableContext
-          items={tasks.map((t) => t.id)}
-          strategy={verticalListSortingStrategy}
-        >
-          {tasks.map((task) => (
-            <TaskCard
-              key={task.id}
-              task={task}
-              projectId={projectId}
-              assignees={assignees}
-              onOpenModal={(_, taskId) => onOpenTaskModal(taskId)}
-              onOpenModalAsEdit={(_, taskId) => onOpenTaskModalAsEdit(taskId)}
-            />
-          ))}
-        </SortableContext>
-      </div>
+      <div className="min-h-[134px]">{cards}</div>
     </td>
   );
 }

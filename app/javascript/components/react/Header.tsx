@@ -1,9 +1,10 @@
 import {
-  LayoutListIcon,
+  KeyRoundIcon,
   LogOutIcon,
   PaletteIcon,
   SettingsIcon,
   UserIcon,
+  Users,
 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -23,22 +24,19 @@ import {
 import { THEME_PREVIEWS } from '~/lib/theme-previews';
 import { getDemoTheme, setDemoTheme } from '~/lib/theme-utils';
 import { cn } from '~/lib/utils';
-
-type CurrentUser = {
-  username: string;
-  imageUrl: string;
-  isAdmin: boolean;
-  settingsPath: string;
-  profilePath: string;
-  signOutPath: string;
-};
+import MobileMenu, { type CurrentUser, type MobileNav } from './MobileMenu';
+import AppIcon from './shared/AppIcon';
 
 type Props = {
   currentUser?: CurrentUser;
   signInPath: string;
   rootPath: string;
   demoMode?: boolean;
+  siteName: string;
   hideSignIn?: boolean;
+  nav?: MobileNav | null;
+  // 幅の狭い画面で、製品名の代わりに出す画面名
+  title?: string | null;
 };
 
 function DemoThemePicker() {
@@ -159,18 +157,40 @@ export default function Header({
   rootPath,
   demoMode,
   hideSignIn,
+  siteName,
+  nav,
+  title,
 }: Props) {
   const { t } = useTranslation();
   return (
-    <header className="border-b">
-      <nav className="flex items-center justify-between px-4 py-1">
-        <a
-          href={rootPath}
-          className="flex items-center gap-2 font-bold tracking-tight"
-        >
-          <LayoutListIcon size={18} />
-          Re:Backlogs
-        </a>
+    <header className="h-(--header-height) border-b">
+      <nav className="flex h-full items-center justify-between px-4">
+        <div className="flex min-h-11 min-w-0 items-center gap-1 md:min-h-0">
+          {currentUser && (
+            <MobileMenu
+              currentUser={currentUser}
+              rootPath={rootPath}
+              nav={nav}
+              onSignOut={() => signOut(currentUser.signOutPath)}
+            />
+          )}
+          {title && (
+            <span className="truncate font-semibold md:hidden">{title}</span>
+          )}
+          <a
+            href={rootPath}
+            className={`flex items-center gap-2 font-bold tracking-tight ${title ? 'max-md:hidden' : ''}`}
+          >
+            <AppIcon />
+            {siteName}
+          </a>
+        </div>
+
+        {!currentUser && !hideSignIn && (
+          <Button variant="ghost" size="sm" className="md:hidden" asChild>
+            <a href={signInPath}>{t('action.signIn')}</a>
+          </Button>
+        )}
 
         <ul className="hidden md:flex items-center gap-1">
           {demoMode && (
@@ -204,11 +224,38 @@ export default function Header({
                     <span>{currentUser.username}</span>
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
+                <DropdownMenuContent align="end" className="min-w-60">
+                  <div className="flex items-center gap-2 px-2 py-1.5">
+                    <img
+                      src={currentUser.imageUrl}
+                      width={32}
+                      className="rounded"
+                      alt=""
+                    />
+                    <div className="min-w-0 text-sm">
+                      <p className="truncate">{currentUser.username}</p>
+                      <p className="truncate text-xs text-muted-foreground">
+                        {currentUser.email}
+                      </p>
+                    </div>
+                  </div>
+                  <DropdownMenuSeparator />
                   <DropdownMenuItem asChild>
                     <a href={currentUser.profilePath}>
                       <UserIcon size={14} />
-                      {t('settings.userSettings')}
+                      {t('settings.profile')}
+                    </a>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <a href={currentUser.accessTokensPath}>
+                      <KeyRoundIcon size={14} />
+                      {t('settings.accessTokens')}
+                    </a>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <a href={currentUser.groupsPath}>
+                      <Users size={14} />
+                      {t('settings.groups')}
                     </a>
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />

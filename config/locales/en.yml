@@ -31,54 +31,491 @@
 
 en:
   hello: "Hello world"
+  mobile_title:
+    settings: Settings
+    ticket_list: Tickets
+    closed_sprints: Closed sprints
   actions:
     sign_in: Sign in
     sign_out: Sign out
     create_project: Create project
-    edit_project: Edit project
     back: Back
     upload: Upload
     user_settings: User settings
     remove: Remove
     settings: Settings
+  access_tokens:
+    title: "Access tokens"
+    name: "Name"
+    owner: "Owner"
+    abilities: "Abilities"
+    projects: "Projects"
+    expires: "Expires"
+    last_used: "Last used"
+    revoke: "Revoke"
+    cancel: "Cancel"
+    all_projects: "All"
+    never: "Never"
+    expired: "Expired"
+    never_used: "Never used"
+    ago: "%{time} ago"
+    empty: "No tokens."
+    confirm_revoke: "Revoke \"%{name}\"?"
+    revoke_note: "Tools and scripts that use this token stop working right away. This cannot be undone."
+    days_left:
+      one: "%{count} day left"
+      other: "%{count} days left"
+    ability_descriptions:
+      projects_read: "Read projects, sprints and the values you can choose (statuses, categories, members)"
+      tickets_read: "Read tickets, comments and change history"
+      tickets_write: "Create, change and move tickets"
+      comments_write: "Write comments"
+    index:
+      lead: "Keys for using Re:Backlogs as yourself through the API or MCP. A token can never do more than you can."
+      create: "Create a token"
+      note: "A token is shown only right after it is created. This list shows only its name and how it is used."
+    new:
+      title: "Create a token"
+      name_note: "A name to recognize it later."
+      expiry: "%{days} days (until %{date})"
+      abilities: "What it can do (abilities)"
+      implied_note: "Choosing a write ability also chooses the matching read ability."
+      projects: "Projects it can use"
+      scope_all: "All projects (everything you can get into)"
+      scope_selected: "Only the chosen projects"
+      no_projects: "There is no project to choose."
+      role_note: "What it can actually do is the weaker of your role and the abilities chosen here. In a project where you are a viewer, it cannot write even with tickets:write."
+      submit: "Create"
+      kinds:
+        read: "Read"
+        write: "Write"
+    created:
+      usage: "How to use it"
+      token: "token"
+      basic_auth_html: "Behind Basic authentication, send %{header} instead of Authorization."
+      title: "Created \"%{name}\""
+      copy_now: "Copy it now. Once you leave this page, the token is never shown again."
+      copy: "Copy"
+      copied: "Copied."
+      back: "Back to the list"
+  auth_connections:
+    local: Local account
+    certificate_regenerated: "Regenerated the signing key and certificate. Register the new certificate in the provider."
+    certificate_expires: "Certificate expires: %{date}"
+    metadata:
+      ok: "Loaded the metadata."
+      failed: "Could not load the metadata: %{reason}"
+    saved: "Saved the settings for %{name}."
+    site_url_saved: Saved the URL of this site.
+    test:
+      ok: Read the issuer configuration.
+      failed: "Could not read the issuer configuration: %{reason}"
+    errors:
+      sso_url: "Enter the sign-in URL of the provider starting with https://."
+      certificate: "Cannot read the certificate of the provider. Enter it in PEM form."
+      issuer: Enter the issuer URL starting with https://.
+      claim: Enter both the claim name and the value.
+      secret_missing: Enter the client secret.
+      id_missing: Enter the client ID.
+      site_url: Enter the URL of this site like https://example.com.
+  storage_services:
+    saved: "File storage saved"
+    purged: "Deleted unused files: %{count}"
+    purge_failed: "Could not delete some files (%{count}). Check the server log."
+    test:
+      ok: "Connected (wrote and read a test file)"
+      failed: "Could not connect: %{reason}"
+    errors:
+      bucket: "Enter the bucket name"
+      secret: "Enter the secret access key"
+      endpoint: "The endpoint must start with http:// or https://"
+      credentials: "Enter a service account key (JSON)"
+      size: "The limit must be a whole number from 1 to %{max}"
   application_settings:
+    storages:
+      show:
+        title: "File storage"
+        lead: "Where attachments and icons are kept. Changes apply as soon as you save, without restarting the server."
+        kinds:
+          disk:
+            name: "This server’s disk"
+            description: "Nothing to set up. When running more than one server, make sure they all use the same storage."
+          s3:
+            name: "S3 (and compatible storage)"
+            description: "Amazon S3, MinIO, Cloudflare R2 and others."
+          gcs:
+            name: "Google Cloud Storage"
+            description: "Connects with a service account key."
+        bucket: "Bucket"
+        region: "Region"
+        access_key_id: "Access key ID"
+        access_key_note: "Leave empty to use the role assigned to the server (IAM)."
+        secret_access_key: "Secret access key"
+        secret_saved: "Saved. Type only to change it"
+        secret_note: "Stored encrypted. Never shown."
+        endpoint: "Endpoint (optional)"
+        endpoint_note: "For compatible storage such as MinIO or R2."
+        project: "Project ID"
+        project_from_key: "Read from the key if empty"
+        credentials: "Service account key (JSON)"
+        test: "Test connection"
+        testing: "Testing…"
+        test_failed: "Could not run the test"
+        max_size: "Size limit per file"
+        max_size_note: "Applies to attachments. If there is a proxy in front, check its limit too."
+        old_files: "Existing files are still read from where they are. They are not moved."
+        keep_old: "Storage that has been used cannot be removed."
+        unused:
+          title: "Unused files"
+          lead: "Files that are not attached to any ticket and are not used as an icon. Only files uploaded more than 2 days ago are included."
+          none: "There are none."
+          summary: "Files: %{count} (%{size})"
+          delete: "Delete"
+          confirm: "Delete these files (%{count})? This cannot be undone."
+        switch_failed: "Could not switch storage, still using the previous one: %{reason}"
+        save: "Save"
+    access_tokens:
+      index:
+        lead: "Everyone's tokens. Revoke one that has leaked or is no longer used by anyone. The tokens themselves are not stored, so they cannot be shown."
+    title: Application settings
     common:
       sidebar:
+        storage: "File storage"
         general_settings: General Settings
         group_managements: Group Managements
         user_managements: User Managements
+        external_logins: External login
+        access_tokens: "Token management"
     dashboard:
       index:
-        title: General Settings
-        site_settings: Site Settings
-        theme_settings: Theme
-        theme_description: Choose a color theme for the entire application.
+        title: "General Settings"
+        site: "Site"
+        site_name: "Site name"
+        site_name_note: "Shown at the top left of the screen and in the browser tab."
+        advanced_scripts: "Advanced: custom scripts"
+        scripts_set: "Scripts inserted into <head> and <body>. Set"
+        scripts_unset: "Scripts inserted into <head> and <body>. Not set"
+        unsaved_note: "Changes apply after you save"
+        save: "Save"
+    external_logins:
+      saml:
+        sign_requests: "Sign the requests to the provider"
+        sign_requests_note: "Keycloak requires signatures by default. Entra ID and Okta usually do not."
+        our_certificate: "Certificate of Re:Backlogs"
+        certificate_dates: "Created: %{created}  Expires: %{expires}"
+        copy_certificate: "Copy certificate"
+        download_certificate: "Download certificate"
+        private_key: "Private key"
+        private_key_note: "Stored encrypted. Never shown."
+        validity: "Validity"
+        regenerate: "Regenerate"
+        certificate_note: "Re:Backlogs creates the key and certificate when you save with signing on. The certificate is also part of the metadata. When moving to another server, move SECRET_KEY_BASE too, or regenerate there."
+        years:
+          one: "%{count} year"
+          other: "%{count} years"
+        from_idp: "Values from the provider"
+        from_idp_lead: "With the metadata URL of the provider, the two fields below are filled in for you."
+        button_label: "Label of the sign-in button (optional)"
+        metadata_url: "Metadata URL of the provider (optional)"
+        load: "Load"
+        loading: "Reading…"
+        load_failed: "Could not load."
+        metadata_note: "Read again on every save. The list warns when the certificate is about to expire."
+        sso_url: "Sign-in URL of the provider (SSO URL)"
+        certificate: "Certificate of the provider"
+        expires_unknown: "Expiry: shown after loading."
+        to_idp: "Values for the provider"
+        to_idp_lead: "Register these in the provider."
+        entity_id: "Entity ID"
+        acs_url: "Assertion consumer service (ACS) URL"
+        copy: "Copy the %{name}"
+        attributes: "Attributes"
+        attributes_lead: "Which attributes to use for the email address, the name and the username. When empty, common names are tried."
+        email_attribute: "Attribute for the email address"
+        name_attribute: "Attribute for the name"
+        username_attribute: "Attribute for the username (optional)"
+        username_attribute_note: "When empty, username, uid and similar names are tried. For an email-like value, the part before @ is used. Applies to new accounts only."
+      index:
+        idp_examples: Entra ID, Okta, Keycloak and others
+        new_user_policy: New people
+        link: Linking to existing users
+        title: External login
+        local_note: Username and password
+        fixed_by_environment: Fixed by an environment variable
+        lead: Choose how people sign in and what happens to new people. You can set up one connection of each external kind. Changes take effect on save, without restarting the server.
+        method: Method
+        status: Status
+        statuses:
+          active: Enabled
+          disabled: Disabled
+          unset: Not set up
+        from_environment: From environment
+        set_up: Set up
+        settings: Settings
+        settings_of: "Settings for %{name}"
+        environment_note_html: '“From environment” means nothing is saved here and the server''s environment variables (%{key} and so on) are used. Values saved here take precedence.'
+        unset_note: Methods that are not set up have no button on the sign-in page.
+        site_url: URL of this site
+        site_url_note: Used to build the callback URL given to the provider. When empty, the URL you are visiting is used.
+        save: Save
+      edit_local:
+        descriptions:
+          create: Anyone can sign up and start right away. Suited to a trial server.
+          approval: People can sign up, but cannot sign in until an administrator approves them. No email is sent.
+          none: People can sign up only through an invitation link made by an administrator. No email is sent.
+      edit:
+        confirm_regenerate: "After regenerating, nobody can sign in until the new certificate is registered in the provider. Regenerate?"
+        claim_lead_saml: "Only people whose response has this attribute and value get in. Groups are not synced."
+        trust_saml_email: "Treat email addresses from this provider as verified"
+        trust_saml_email_note: "SAML has no way to say whether an email address was verified."
+        button_label: Label of the sign-in button (optional)
+        issuer: Issuer URL
+        test: Test connection
+        testing: Reading…
+        test_failed: Could not run the test.
+        scope: Scope
+        username_attribute: "Claim for the username (optional)"
+        username_attribute_note: "When empty, preferred_username is used. For an email-like value, the part before @ is used. Applies to new accounts only."
+        redirect_uri: Redirect URI
+        redirect_note: Register this value in the client settings of your provider.
+        claim: Limit who can sign in (optional)
+        claim_lead: Only people whose ID token has this claim and value get in. Groups are not synced.
+        claim_name: Claim name
+        claim_value: Value
+        trust_unverified_email: Treat the email as verified even if the provider does not say so
+        trust_unverified_email_note: For providers that do not return email_verified, such as Entra ID.
+        new_user_policy: New people
+        new_user_policy_lead: What happens to someone who signs in this way for the first time.
+        new_user_policies:
+          create:
+            name: Create automatically
+          approval:
+            name: Hold for approval
+          none:
+            name: Do not create
+        external_descriptions:
+          create: An account is created and can be used right away. Suited to a company IdP.
+          approval: An account is created, but it cannot be used until an administrator approves it.
+          none: Only people who were invited, or found by the linking below, can get in.
+        fixed_by_environment_html: "Fixed by an environment variable (%{key})."
+        link: Linking to existing users
+        link_lead: What happens when someone who already has an account signs in this way.
+        link_off:
+          name: Do not link
+          description: Treated as a separate account.
+        link_on:
+          name: Link when the email matches
+          description: Signs in to the account with the same email address.
+        link_warning: Choose “Link when the email matches” only if the provider controls the email addresses. With a provider where people can claim any address, they could get into someone else's account.
+        link_warning_open: Registration is currently open. This site does not verify email addresses at sign-up, so the link could reach an account someone else created first with that address.
+        breadcrumb: Breadcrumb
+        enabled: Enable this method
+        environment_notice_html: The server's environment variables (%{id_key}, %{secret_key}) are in use. Values saved here take precedence. Clear them to go back to the environment variables.
+        client_id: Client ID
+        client_secret: Client secret
+        from_environment: Using the environment variable
+        secret_saved: Saved. Type only to change it
+        secret_note: Stored encrypted. Never shown again.
+        callback_url: Callback URL
+        copy_callback_url: Copy the callback URL
+        copied: Copied.
+        callback_note: "Register this value in your %{name} OAuth app."
+        cancel: Cancel
+        save: Save
     group_managements:
       index:
         title: Group Managements
-        create_group: Create Group
-      new:
-        create: Create Group
-      show:
-        title: Group Managements
-        add_users_to_group: Add user(s) to the group
-        select_user: Select User...
-        add_user: Add
-        users: Users
+        show_personal: Show personal groups
+        group: Group
+        kind: Kind
+        members: Members
+        admins: Group administrators
+        projects: Projects
+        created_at: Created
+        people: "%{total}"
+        count: 'Groups: %{total}'
+        empty: No groups.
+        note: System administrators see every group. Everyone else sees only the groups they belong to (header menu → “Groups”).
     user_managements:
       index:
+        suspended: "Suspended"
+        deleted: "Deleted"
+        include_deleted: "Show deleted"
+        original_name: "Was: %{name}"
+        resume: "Resume"
+        suspend: "Suspend %{name}"
+        confirm_suspend: "Suspend %{name}? They will not be able to sign in. Their name and comments stay."
         title: User Managements
+        search: Search by name or email
+        user: User
+        role: Role
+        created_at: Registered
+        edit: Edit %{name}
+        delete: Delete %{name}
+        confirm_delete: "Delete %{name}? Their email, password and icon are erased and they are shown as \"Deleted user\". This cannot be undone."
+        empty: No users found.
+        count: 'Users: %{total}'
+        status: Status
+        active: Active
+        pending: Pending
+        approve: Approve
+        refuse: Refuse
+        confirm_refuse: Refuse %{name}? The account will be deleted.
+        invite: Create invitation link
+        invite_lead: One link signs up one person, once. Give it to the person you are inviting.
+        expiry: Expires in
+        days: 'Days: %{days}'
+        create: Create
+        cancel: Cancel
+        new_invitation: Invitation link
+        new_invitation_note: This link is shown only now. Copy it and give it to the person you are inviting.
+        copy: Copy
+        copied: Copied
+        invitations: Unused invitation links
+        expires: Expires %{at}
+        issued_by: Created by %{name}
+        revoke: Revoke
+        confirm_revoke: Revoke this invitation link?
       edit:
         title: User Managements
-        current_image: Current Image
+        choose_image: Choose image
+        remove_image: Remove image
         role: Role
+        cancel: Cancel
+        save: Save
+  projects:
+    index:
+      title: Projects
+      filter_by_name: Filter by name
+      create_short: New
+      sort: Sort
+      sorts:
+        updated: Recently updated
+        title: Name
+        created: Recently created
+      opening_sprints:
+        one: "%{count} open sprint"
+        other: "%{count} open sprints"
+      count:
+        one: "%{count} project"
+        other: "%{count} projects"
+      project_does_not_exists: "Project doesn't exist. Create one with the \"Create Project\" button."
+      project_does_not_exists_when_keywords: "No project was found."
+      is_public: Public
+      archived: Archived
+      include_archived: Show archived
+      is_not_exists_own_project: "Can't find your own project. Create your project with the \"Create Project\" button."
+    form:
+      required: Required
+      optional: Optional
+      title_example: "e.g. Website renewal"
+      body_example: One or two lines about what this project is for
+      numbers_become: Ticket numbers look like
+      numbers_become_suffix: ""
+      prefix_help: A few capital letters.
+      public: Visible to everyone who is signed in
+      public_help: Anyone signed in to this server can read it (read only). If off, only the people in the project can see it.
+      cancel: Cancel
+      submit: Create
+  profiles:
+    index:
+      user_settings: "User settings"
+      profile: "Profile"
+      profile_image: "Profile image"
+      choose_image: "Choose image"
+      remove_image: "Remove image"
+      readonly_note: "The username and email address cannot be changed here."
+      change_password: "Change password"
+      new_password: "New password"
+      new_password_confirmation: "Confirm new password"
+      submit_password: "Change password"
+  omniauth_finished:
+    finish_signup:
+      title: "Almost there"
+      lead: "Your external account has been verified. Choose the name and email address to use on %{app_name}."
+      sign_up: "Register"
+  commons:
+    archive_banner:
+      message: "This project is archived. You can only read it."
+      restore: "Restore"
+  user:
+    deleted_name: "Deleted user"
+  message:
+    cannot_suspend_yourself: "You cannot suspend yourself."
+    user_suspended: "%{name} was suspended."
+    user_resumed: "%{name} was resumed."
+    project_archived: "The project was archived."
+    project_unarchived: "The project was restored."
+    project_archived: "The project was archived."
+    project_unarchived: "The project was restored."
+    access_token_revoked: "Revoked \"%{name}\"."
+    invitation_revoked: "The invitation link was revoked."
+    invitation_required: "You need an invitation link to sign up. Ask an administrator."
+    invitation_invalid: "This invitation link cannot be used. It has expired or has already been used."
+    settings_saved: "Saved the settings."
+    external_login_refused: You cannot sign in with this account. Ask an administrator.
+    user_approved: "%{name} was approved."
+    project_title_mismatch: The project name does not match.
+    user_updated: "The user was updated."
+    user_destroyed: "The user was deleted."
+    unknown_role: "Unknown role."
+    last_system_admin: "The last system administrator cannot be deleted or demoted."
+    cannot_delete_sole_admin: "Cannot delete the only administrator. Appoint another or delete these first: %{names}"
+    last_group_admin: The last group administrator cannot be removed or demoted.
+    last_project_admin: The last project administrator cannot be removed or demoted.
+    cannot_delete_personal_group: A personal group cannot be deleted.
+    cannot_delete_user_with_comments: Cannot delete a user who has comments.
   role:
+    name:
+      group_admin: Group administrator
+      group_member: Group member
+      project_admin: Project administrator
+      project_member: Project member
+      project_viewer: Project viewer
+      system_admin: System administrator
+      system_member: System member
     description:
-      admin: Authority that allows all operations
-      developer: Permission to create projects and operate only the projects to which they belong
+      system_admin: Can manage every project, group, user and setting.
+      system_member: Can create projects and groups. Sees the projects they belong to and the ones open to everyone signed in.
   activerecord:
     attributes:
       project:
         is_public: Public Project?
       group:
         name: Group name
+      user:
+        username: Username
+  groups:
+    personal_note_other: "A group for this user alone. Nobody else can be added."
+    personal_row: "Personal group, for you alone. Nobody else can be added."
+    title: "Groups"
+    create: "Create group"
+    name: "Group name"
+    lead: "A group is a set of people you can add to a project together, from the project’s “Members” settings. Only the groups you belong to are listed."
+    personal: "Personal group"
+    personal_note: "A group for you alone. Nobody else can be added."
+    summary: "People: %{members}, projects: %{projects}"
+    rename: "Rename"
+    delete: "Delete group"
+    add_member: "Add a member"
+    username: "Username"
+    add: "Add"
+    member: "Member"
+    role_in_group: "Role in the group"
+    you: "You"
+    remove: "Remove"
+    leave: "Leave group"
+    projects: "Projects this group belongs to"
+    no_projects: "This group does not belong to any project."
+    note: "Only group administrators can add or remove members, change roles, rename and delete. New members get access to the projects above."
+    delete_title: "Delete “%{name}”?"
+    delete_body: "People: %{members} will lose the access they have through this group to projects: %{projects}. This cannot be undone."
+    delete_note: "People who also join a project on their own or through another group keep that access. They keep that role."
+    cancel: "Cancel"
+    confirm: "Are you sure?"
+    created: "The group was created."
+    updated: "Saved."
+    destroyed: "The group was deleted."
+    left: "You left the group."
+    user_not_found: "No user has that username."
+    personal_fixed: "A personal group cannot be changed."

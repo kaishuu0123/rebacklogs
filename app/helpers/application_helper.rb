@@ -1,4 +1,14 @@
 module ApplicationHelper
+  # 画面の左上とタブに出す名前。一般設定の「サイト名」で変えられる
+  def app_name
+    Setting.site_title.presence || 'Re:Backlogs'
+  end
+
+  # 種類や役割の丸いラベル。個人グループは点線にする
+  def pill(text, dashed: false)
+    tag.span(text, class: "inline-block whitespace-nowrap rounded-full border px-2 py-0.5 text-xs #{'border-dashed' if dashed}")
+  end
+
   def nav_link(*args, &block)
     name = block_given? ? capture(&block) : args.shift
     options = args.shift || {}
@@ -17,45 +27,37 @@ module ApplicationHelper
     return [] if version.object_changes.blank?
 
     changes = YAML.unsafe_load(version.object_changes)
-    change_keys = changes.keys.reject { |key| key == :updated_at.to_s }
+    changes.except('updated_at', 'generation_number')
+           .reject { |_, (before, after)| before == after }
+           .flat_map { |key, (before, after)| describe_changes(key, before, after) }
+  end
 
-    change_keys.map do |key|
-      change_value = changes[key]
-      before = change_value[0]
-      after = change_value[1]
+  # カスタムフィールドは、項目ごとの変更に分ける。消した項目のぶんは出さない
+  def describe_changes(key, before, after)
+    return [describe_change(key, before, after)] unless key == 'custom_values'
 
-      case key.to_sym
-      when :assignee_id
-        {
-          attribute: 'assignee',
-          before: User.find_by(id: before)&.username || 'None',
-          after: User.find_by(id: after)&.username || 'None'
-        }
-      when :sprint_id
-        {
-          attribute: 'sprint',
-          before: Sprint.find_by(id: before)&.title || 'None',
-          after: Sprint.find_by(id: after)&.title || 'None'
-        }
-      when :project_ticket_category_id
-        {
-          attribute: 'category',
-          before: ProjectTicketCategory.find_by(id: before)&.title || 'None',
-          after: ProjectTicketCategory.find_by(id: after)&.title || 'None'
-        }
-      when :project_ticket_status_id
-        {
-          attribute: 'status',
-          before: ProjectTicketStatus.find_by(id: before)&.title || 'None',
-          after: ProjectTicketStatus.find_by(id: after)&.title || 'None'
-        }
-      else
-        {
-          attribute: key,
-          before: before,
-          after: after
-        }
-      end
+    before = Ticket.custom_values_from_history(before)
+    after = Ticket.custom_values_from_history(after)
+    changed = (before.keys | after.keys).reject { |id| before[id] == after[id] }
+    CustomField.where(id: changed).order(:sort_order, :id).map do |field|
+      { attribute: field.title, before: before[field.id.to_s] || 'None', after: after[field.id.to_s] || 'None' }
     end
+  end
+
+  # ID で持つ項目は、名前にして返す
+  def describe_change(key, before, after)
+    model, attribute, label = {
+      'assignee_id' => [User, 'assignee', :username],
+      'sprint_id' => [Sprint, 'sprint', :title],
+      'project_ticket_category_id' => [ProjectTicketCategory, 'category', :title],
+      'project_ticket_status_id' => [ProjectTicketStatus, 'status', :title]
+    }[key]
+    return { attribute: key, before: before, after: after } unless model
+
+    {
+      attribute: attribute,
+      before: model.find_by(id: before)&.public_send(label) || 'None',
+      after: model.find_by(id: after)&.public_send(label) || 'None'
+    }
   end
 end

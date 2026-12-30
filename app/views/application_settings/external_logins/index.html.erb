@@ -1,0 +1,88 @@
+<div class="flex min-h-[calc(100vh-var(--header-height))] max-md:flex-col">
+  <%= render 'application_settings/common/sidebar' %>
+
+  <div class="min-w-0 max-w-[55.5rem] flex-1 p-6 max-md:p-4 space-y-4">
+    <h1 class="text-xl font-bold max-md:sr-only"><%= t('.title') %></h1>
+    <p class="text-sm text-muted-foreground"><%= t('.lead') %></p>
+
+    <div class="overflow-x-auto rounded-lg border">
+      <table class="table-stack w-full text-sm">
+        <thead class="bg-muted/50 text-muted-foreground">
+          <tr class="border-b text-left">
+            <th scope="col" class="h-9 px-3 font-medium"><%= t('.method') %></th>
+            <th scope="col" class="h-9 px-3 font-medium"><%= t('.status') %></th>
+            <th scope="col" class="h-9 px-3 font-medium"><%= t('.new_user_policy') %></th>
+            <th scope="col" class="h-9 px-3 font-medium"><%= t('.link') %></th>
+            <th scope="col" class="h-9 px-3"><span class="sr-only"><%= t('.settings') %></span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="border-b">
+            <th scope="row" class="h-15 px-3 text-left font-medium"><%= t('auth_connections.local') %><span class="block text-xs font-normal text-muted-foreground"><%= t('.local_note') %></span></th>
+            <td class="px-3 whitespace-nowrap">
+              <span class="inline-flex items-center gap-1.5 text-green-800 dark:text-green-400">
+                <span class="size-2 rounded-full bg-green-600" aria-hidden="true"></span>
+                <%= t('.statuses.active') %>
+              </span>
+            </td>
+            <td class="px-3" data-label="<%= t('.new_user_policy') %>">
+              <%= t("application_settings.external_logins.edit.new_user_policies.#{NewUserPolicy.local}.name") %>
+              <% if NewUserPolicy.fixed('local') %><span class="block text-xs text-muted-foreground"><%= t('.fixed_by_environment') %></span><% end %>
+            </td>
+            <td class="px-3 text-muted-foreground" data-label="<%= t('.link') %>">—</td>
+            <td class="px-3 text-right">
+              <%= link_to t('.settings'), application_settings_local_login_path,
+                    aria: { label: t('.settings_of', name: t('auth_connections.local')) }, class: 'inline-flex h-8 cursor-pointer items-center rounded-md border border-input bg-background px-3.5 text-sm font-medium hover:bg-accent hover:text-accent-foreground' %>
+            </td>
+          </tr>
+          <% @connections.each do |connection| %>
+            <tr class="border-b last:border-b-0">
+              <th scope="row" class="h-15 px-3 text-left font-medium"><%= connection.name %><% if connection.idp? %><span class="block text-xs font-normal text-muted-foreground"><%= t('.idp_examples') %></span><% end %></th>
+              <td class="px-3 whitespace-nowrap">
+                <% status = connection.status %>
+                <span class="inline-flex items-center gap-1.5 <%= status == :active ? 'text-green-800 dark:text-green-400' : 'text-muted-foreground' %>">
+                  <span class="size-2 rounded-full <%= status == :active ? 'bg-green-600' : 'bg-muted-foreground/60' %>" aria-hidden="true"></span>
+                  <%= t(".statuses.#{status}") %>
+                </span>
+                <% if connection.saml? && (expires_at = connection.idp_cert_expires_at) && expires_at < 30.days.from_now %>
+                  <span class="block text-xs text-destructive"><%= t('auth_connections.certificate_expires', date: l(expires_at.to_date)) %></span>
+                <% end %>
+                <% if status != :unset && connection.source == :environment %>
+                  <span class="ml-2 rounded-full border px-2 py-0.5 text-xs text-muted-foreground"><%= t('.from_environment') %></span>
+                <% end %>
+              </td>
+              <% if status == :unset %>
+                <td class="px-3 text-muted-foreground stack-hide">—</td>
+                <td class="px-3 text-muted-foreground stack-hide">—</td>
+              <% else %>
+                <td class="px-3" data-label="<%= t('.new_user_policy') %>">
+                  <%= t("application_settings.external_logins.edit.new_user_policies.#{connection.policy}.name") %>
+                  <% if connection.fixed_policy %><span class="block text-xs text-muted-foreground"><%= t('.fixed_by_environment') %></span><% end %>
+                </td>
+                <td class="px-3" data-label="<%= t('.link') %>"><%= t("application_settings.external_logins.edit.link_#{connection.link_by_email? ? 'on' : 'off'}.name") %></td>
+              <% end %>
+              <td class="px-3 text-right">
+                <%= link_to (status == :unset ? t('.set_up') : t('.settings')), edit_application_settings_external_login_path(connection),
+                      aria: { label: t('.settings_of', name: connection.name) }, class: 'inline-flex h-8 cursor-pointer items-center rounded-md border border-input bg-background px-3.5 text-sm font-medium hover:bg-accent hover:text-accent-foreground' %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="rounded-lg bg-muted px-3 py-2.5 text-sm text-muted-foreground">
+      <p><%= t('.environment_note_html', key: tag.code('GITHUB_OAUTH_KEY')) %></p>
+      <p><%= t('.unset_note') %></p>
+    </div>
+
+    <%= form_with url: application_settings_site_url_path, method: :patch, class: 'space-y-1.5 pt-4' do %>
+      <label for="site_url" class="block text-sm font-medium"><%= t('.site_url') %></label>
+      <div class="flex gap-2">
+        <%= url_field_tag 'site_url', Setting.site_url, placeholder: request.base_url, class: 'h-9 w-full rounded-md border border-input bg-background px-3 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring' %>
+        <%= submit_tag t('.save'), class: 'inline-flex h-9 cursor-pointer items-center rounded-md border border-input bg-background px-3.5 text-sm font-medium hover:bg-accent hover:text-accent-foreground shrink-0' %>
+      </div>
+      <p class="text-xs text-muted-foreground"><%= t('.site_url_note') %></p>
+    <% end %>
+  </div>
+</div>

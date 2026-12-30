@@ -3,7 +3,7 @@ require 'rails_helper'
 RSpec.describe 'ProjectTicketStatuses', type: :request do
   let(:user)    { create(:user) }
   let(:group)   { create(:group).tap { |g| g.users << user } }
-  let(:project) { create(:project).tap { |p| p.groups << group } }
+  let(:project) { create(:project).tap { |p| p.group_projects.create!(group: group, role: :project_admin) } }
   let(:status)  { create(:project_ticket_status, project: project) }
 
   describe 'GET /projects/:project_id/project_ticket_statuses' do

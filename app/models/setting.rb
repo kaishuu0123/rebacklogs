@@ -27,10 +27,23 @@ class Setting < RailsSettings::Base
 
   field :installed, type: :boolean, default: false
 
+  # ローカル認証で新しい人が来たときの扱い。空なら、だれでも登録できる(NewUserPolicy)
+  field :local_new_user_policy, type: :string, default: ''
+
   field :site_title, type: :string, default: ''
 
   field :head_custom_script, type: :string, default: ''
   field :body_custom_script, type: :string, default: ''
 
   field :theme_name, type: :string, default: ''
+
+  # このサイトの URL。コールバック URL を作るのに使う。空なら、要求の URL を使う
+  field :site_url, type: :string, default: ''
+
+  # 添付ファイル 1 つの大きさの上限(MB)
+  field :attachment_max_megabytes, type: :integer, default: 20
+
+  def self.attachment_max_bytes
+    attachment_max_megabytes.megabytes
+  end
 end

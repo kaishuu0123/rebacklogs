@@ -1,3 +1,15 @@
+json.total @total
+json.page @page
+json.per_page @per_page
+# グラフに出すのは直近のぶんだけ。古いものから並べる
+json.velocity do
+  json.average @velocity[:average]
+  json.sprints @velocity[:sprints].first(Sprint::VELOCITY_SPRINTS).reverse do |sprint, points|
+    json.id sprint.id
+    json.title sprint.title
+    json.points points
+  end
+end
 json.sprints do
   json.array! @sprints do |sprint|
     json.extract! sprint, *Sprint.attribute_names

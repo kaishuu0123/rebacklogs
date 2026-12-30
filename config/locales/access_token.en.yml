@@ -1,0 +1,9 @@
+en:
+  activerecord:
+    models:
+      access_token: "Access token"
+    attributes:
+      access_token:
+        name: "Name"
+        abilities: "Abilities"
+        project_ids: "Projects"

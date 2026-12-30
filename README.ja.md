@@ -1,3 +1,7 @@
+<p align="center">
+  <img width="128" height="128" src="public/icon.png" alt="Re:Backlogs">
+</p>
+
 # Re:Backlogs
 
 Re:Backlogs は、Open Source なプロジェクト管理ツールです。
@@ -37,19 +41,19 @@ Re:Backlogs はプリセットテーマに対応しています。Application Se
 Backlogs にはいくつかの用語があります。
 
 * Backlogs
-    * Story を溜めて置く場所です
-    * 既存の Sprint に縛られず、Story を追加していきます。
-* Sprints
-    * 定められた期間内に Story を消化する基本単位です。大体は 2週間で区切られます。
-    * Backlogs から Story を Sprint に追加して、計画を立てます
-* Story
+    * ストーリーを溜めて置く場所です
+    * 既存のスプリントに縛られず、ストーリーを追加していきます。
+* スプリント
+    * 定められた期間内にストーリーを消化する基本単位です。大体は 2週間で区切られます。
+    * Backlogs からストーリーをスプリントに追加して、計画を立てます
+* ストーリー
     * 何かを成し遂げるための具体的な粒度を表します
     * ソフトウェア開発に利用するときには「〜できる」という形式で書くのが基本です
     * 例えば、Web アプリケーションにログイン機能を追加し、コメントを追加できる機能を実装する場合、下記のようなストーリーを作成します
         * アプリケーションにログインできる
         * ログインしたユーザでコメントが追加できる
-* Task
-    * 1 Story 内に複数作成します。
+* タスク
+    * 1 ストーリー内に複数作成します。
     * ここではストーリーを完了するための具体的なタスクを表します
     * 例えば、上記の「アプリケーションにログインできる」というストーリーを完遂するには以下のようなタスクが考えられます
         * 実装
@@ -105,7 +109,98 @@ server {
 
 この設定がないと WebSocket への接続アップグレードが失敗し、リアルタイム同期が動作しません。
 
+## API と MCP
+
+スクリプトや AI ツールから、**アクセストークン**で Re:Backlogs を使えます。トークンは、ユーザーメニューの「アクセストークン」で作ります。できることは自分の権限を超えません。アビリティ、使えるプロジェクト、期限を選べます。
+
+### REST API
+
+```bash
+curl -H "Authorization: Bearer <トークン>" https://rebacklogs.example.com/api/v1/projects
+```
+
+| メソッドとパス | すること | アビリティ |
+|---|---|---|
+| `GET /api/v1/projects` | プロジェクトの一覧 | `projects:read` |
+| `GET /api/v1/projects/:prefix` | ステータス、カテゴリ、メンバー、進行中のスプリント | `projects:read` |
+| `GET /api/v1/projects/:prefix/sprints` | スプリントの一覧、新しい順（`?closed=false` で進行中、`?closed=true` でクローズしたものだけ） | `projects:read` |
+| `GET /api/v1/sprints/:id` | スプリントのストーリーと進み具合 | `projects:read` `tickets:read` |
+| `GET /api/v1/projects/:prefix/velocity` | クローズしたスプリントの完了ポイントと、直近 5 本の平均 | `projects:read` `tickets:read` |
+| `GET /api/v1/tickets` | チケットを探す | `tickets:read` |
+| `GET /api/v1/tickets/:number` | 説明、コメント、タスク | `tickets:read` |
+| `GET /api/v1/tickets/:number/history` | 変更履歴 | `tickets:read` |
+| `POST /api/v1/tickets` | ストーリー（タスクも一緒に）またはタスクを作る | `tickets:write` |
+| `PATCH /api/v1/tickets/:number` | 変更する、スプリントに移動する、並べ替える | `tickets:write` |
+| `POST /api/v1/tickets/:number/comments` | コメントする | `comments:write` |
+
+- 検索結果は新しい順です
+- 探すときの条件: `project` `type` `state`（指定がなければ `all`。ほかに `open` `done`） `status` `category` `assignee`（`me`、`none`、ユーザー名） `sprint`（どれにも入っていないものは `backlog`） `tag` `q` `page`
+- `PATCH` には、チケットを読んだときの `generation_number` を付けてください。そのあとに別の人が変更していた場合は、保存せず、変更された内容と一緒に `409` を返します
+- エラーには、次に何をすればよいか（選択肢など）が入ります
+
+### MCP
+
+```bash
+claude mcp add --transport http rebacklogs https://rebacklogs.example.com/mcp \
+  --header "Authorization: Bearer <トークン>"
+```
+
+読み取りのツールは `list_projects` `get_project` `search_tickets` `get_ticket` `get_sprint` `get_ticket_history` `get_velocity`、書き込みのツールは `create_ticket` `update_ticket` `add_comment` です。消す、まとめて変更する、スプリントをクローズする、ユーザーや設定を管理するツールはありません。
+
+カスタムフィールドは、`custom_fields` に `{"名前": "値"}` の形で読み書きします（`null` で消します）。チケットの検索では `?custom_fields[名前]=値` で絞れます。
+
+### Basic 認証の裏で使う
+
+前段のプロキシで Basic 認証をかけていると、`Authorization` ヘッダーはそちらで使われます。トークンは `X-Rebacklogs-Token` で送ってください。
+
+```bash
+claude mcp add --transport http rebacklogs https://rebacklogs.example.com/mcp \
+  --header "Authorization: Basic $(printf '%s' 'ユーザー:パスワード' | base64)" \
+  --header "X-Rebacklogs-Token: <トークン>"
+
+curl -u ユーザー:パスワード -H "X-Rebacklogs-Token: <トークン>" https://rebacklogs.example.com/api/v1/projects
+```
+
+## 添付ファイル
+
+ファイルは、はじめはサーバーのディスクに置きます。管理者は、アプリケーション設定の「ファイルの保存先」で S3（互換ストレージを含む）か Google Cloud Storage に切り替えられます。
+
+サーバーの再起動などで、ファイルが消し残ることがあります。どこにも付いていない、2 日以上前のファイルは、次のコマンドで消せます。
+
+```bash
+docker compose exec app bundle exec rails attachments:purge_unattached
+```
+
 ## アップグレード
+
+### 4.x から 5.0 へ
+
+1. **データベースのバックアップを取ります。** 5.0 はデータベースの構造が変わります。4.x に戻すときは、バックアップから復元してください。
+   ```sh
+   docker compose exec db pg_dump -U postgres rebacklogs > backup.sql
+   ```
+2. `docker-compose.yml` に、**アップロードしたファイルのボリュームがなければ追加します。** ないと、コンテナを作り直したときに、添付ファイルとアイコンが消えます。
+   ```yaml
+   services:
+     app:
+       volumes:
+         - app-storage:/opt/rebacklogs/storage
+
+   volumes:
+     app-storage:
+   ```
+3. 新しいイメージを取得して起動します。データベースは起動時に移行されます。
+   ```sh
+   docker compose pull && docker compose up -d
+   ```
+
+利用者から見て変わること:
+
+- グループとプロジェクトに役割が付きます。上げた直後に権限が減らないように、**いまのグループのメンバーは全員グループの管理者に、プロジェクトに付いているグループはすべてプロジェクトの管理者になります。** この役割が効くのは、そのグループとプロジェクトの中だけです。システム管理者は増えません。必要に応じて役割を下げてください。
+- 公開プロジェクトは、メンバー以外は読むだけになります。コメントはできなくなります。
+- グループは、メンバーだけに表示されます。個人グループは編集できません。
+
+`SECRET_KEY_BASE` は変えないでください。アプリケーション設定に入力した秘密の値（外部ログイン、ファイルの保存先）は、この値から作った鍵で暗号化しています。
 
 ### PostgreSQL メジャーバージョンアップ
 

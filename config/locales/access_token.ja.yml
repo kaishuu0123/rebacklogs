@@ -1,0 +1,9 @@
+ja:
+  activerecord:
+    models:
+      access_token: "アクセストークン"
+    attributes:
+      access_token:
+        name: "名前"
+        abilities: "アビリティ"
+        project_ids: "プロジェクト"

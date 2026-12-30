@@ -37,6 +37,8 @@ async function capture(page, filename) {
   await capture(page, 'backlogs.png');
 
   // Kanban
+  // 6 つのステータスの列がすべて入る幅にする
+  await page.setViewportSize({ width: 1600, height: 1000 });
   await page.goto(`${BASE_URL}${urls.kanban_url}`);
   await capture(page, 'kanban.png');
 

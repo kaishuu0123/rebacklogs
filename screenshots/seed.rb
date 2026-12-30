@@ -21,8 +21,8 @@ if admin.new_record?
   admin.password_confirmation = "password"
   admin.skip_create_default_group = true
   admin.save!
-  admin.add_role(:admin)
-  admin.add_role(:developer)
+  admin.add_role(:system_admin)
+  admin.add_role(:system_member)
   puts "  Created user: admin"
 else
   puts "  User already exists: admin"
@@ -36,11 +36,14 @@ if kaishuu.new_record?
   kaishuu.password_confirmation = "password"
   kaishuu.skip_create_default_group = true
   kaishuu.save!
-  kaishuu.add_role(:developer)
+  kaishuu.add_role(:system_member)
   puts "  Created user: kaishuu0123"
 else
   puts "  User already exists: kaishuu0123"
 end
+
+admin.personal_group!
+kaishuu.personal_group!
 
 # --- Group ---
 
@@ -55,7 +58,7 @@ if project.new_record?
   project.title = "Re:Backlogs"
   project.body  = "Open Source project management tool."
   project.save!
-  project.groups << group
+  project.group_projects.create!(group: group, role: :project_admin)
 
   MasterTicketStatus.all.each do |master|
     ProjectTicketStatus.create!(
@@ -85,8 +88,15 @@ status_map = ProjectTicketStatus.where(project: project).index_by(&:title)
 
 # --- Sprints ---
 
-sprint1 = Sprint.find_or_create_by!(project: project, title: "Sprint-1")
-sprint2 = Sprint.find_or_create_by!(project: project, title: "Sprint-2")
+# 期間は撮る日に合わせる(Sprint-1 が進行中、Sprint-2 がその次)
+def find_or_create_sprint(project:, title:, from:)
+  sprint = Sprint.find_or_initialize_by(project: project, title: title)
+  sprint.update!(start_datetime: from, end_datetime: from + 13.days)
+  sprint
+end
+
+sprint1 = find_or_create_sprint(project: project, title: "Sprint-1", from: Date.current - 4)
+sprint2 = find_or_create_sprint(project: project, title: "Sprint-2", from: Date.current + 10)
 
 cat_map = ProjectTicketCategory.where(project: project).index_by(&:title)
 cat_feature     = cat_map["Feature"]      # 青
@@ -95,7 +105,7 @@ cat_support     = cat_map["Support"]      # 黄
 
 # --- Stories ---
 
-def find_or_create_story(project:, sprint:, title:, status:, category: nil)
+def find_or_create_story(project:, sprint:, title:, status:, category: nil, point: nil)
   story = Story.find_or_initialize_by(project: project, title: title)
   if story.new_record?
     story.sprint = sprint
@@ -103,33 +113,36 @@ def find_or_create_story(project:, sprint:, title:, status:, category: nil)
     story.sort_order = Story.where(project: project).count
   end
   story.project_ticket_category = category
+  story.point = point
   story.save!
   story
 end
 
 new_status         = status_map["New"]
 in_progress_status = status_map["In Progress"]
+resolved_status    = status_map["Resolved"]
+done_status        = status_map["Done"]
 
 # Sprint-1
-story1 = find_or_create_story(project: project, sprint: sprint1, title: "Can Create Public Project in Create Project Page", status: new_status, category: cat_feature)
-story2 = find_or_create_story(project: project, sprint: sprint1, title: "Deploy to Demo site",                                status: new_status, category: cat_support)
+story1 = find_or_create_story(project: project, sprint: sprint1, title: "Can Create Public Project in Create Project Page", status: new_status, category: cat_feature, point: 5)
+story2 = find_or_create_story(project: project, sprint: sprint1, title: "Deploy to Demo site",                                status: new_status, category: cat_support, point: 3)
 
 # Sprint-2
-story3 = find_or_create_story(project: project, sprint: sprint2, title: "Add Link to Docs pages from Re:Backlogs", status: new_status, category: cat_support)
-story4 = find_or_create_story(project: project, sprint: sprint2, title: "Can Add Tags to Ticket",                  status: new_status, category: cat_feature)
+story3 = find_or_create_story(project: project, sprint: sprint2, title: "Add Link to Docs pages from Re:Backlogs", status: new_status, category: cat_support, point: 2)
+story4 = find_or_create_story(project: project, sprint: sprint2, title: "Can Add Tags to Ticket",                  status: new_status, category: cat_feature, point: 8)
 
 # Backlogs (sprint なし)
 [
-  ["Can View Ticket History",               cat_feature],
-  ["Can File upload for Tickets",           cat_feature],
-  ["Can direct access to ticket URL",       cat_improvement],
-  ["Can copy Ticket Title to clipboard",    cat_improvement],
-  ["Can OAuth Login & Registration",        cat_feature],
-  ["[NEED SPEC] Can Ticket multiselect",    cat_feature],
-  ["[NEED SPEC] Bulk Operation for Ticket", cat_feature],
-  ["Can support pagination for Project index", cat_improvement],
-].each do |title, category|
-  find_or_create_story(project: project, sprint: nil, title: title, status: new_status, category: category)
+  ["Can View Ticket History",               cat_feature, 5],
+  ["Can File upload for Tickets",           cat_feature, 8],
+  ["Can direct access to ticket URL",       cat_improvement, 2],
+  ["Can copy Ticket Title to clipboard",    cat_improvement, 1],
+  ["Can OAuth Login & Registration",        cat_feature, 5],
+  ["[NEED SPEC] Can Ticket multiselect",    cat_feature, nil],
+  ["[NEED SPEC] Bulk Operation for Ticket", cat_feature, nil],
+  ["Can support pagination for Project index", cat_improvement, 3],
+].each do |title, category, point|
+  find_or_create_story(project: project, sprint: nil, title: title, status: new_status, category: category, point: point)
 end
 
 # --- Tasks ---
@@ -145,8 +158,9 @@ end
 
 # story1: Can Create Public Project in Create Project Page
 find_or_create_task(story: story1, title: "Review & Merge",  status: new_status)
-find_or_create_task(story: story1, title: "Implementation",  status: in_progress_status)
-find_or_create_task(story: story1, title: "Testing",         status: new_status)
+find_or_create_task(story: story1, title: "Implementation",  status: in_progress_status, assignee: kaishuu)
+find_or_create_task(story: story1, title: "Testing",         status: resolved_status,    assignee: admin)
+find_or_create_task(story: story1, title: "Design",          status: done_status,        assignee: kaishuu)
 
 # story2: Deploy to Demo site
 find_or_create_task(story: story2, title: "Deploy",               status: new_status,         assignee: admin)

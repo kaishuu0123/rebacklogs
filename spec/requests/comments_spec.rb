@@ -54,15 +54,15 @@ RSpec.describe 'Comments', type: :request do
       end
     end
 
-    context 'ログイン済み・同プロジェクトの他人のコメント（manage 権限あり）' do
+    context 'ログイン済み・同プロジェクトの他人のコメント' do
       let(:other_user)    { create(:user) }
       let(:other_comment) { create(:comment, ticket: story, user: other_user) }
       before { sign_in user }
 
-      it '更新できる（プロジェクトメンバーは全コメントを manage できる）' do
+      it '直せるのは書いた本人だけなので 403' do
         patch project_story_comment_path(project, story, other_comment),
               params: { body: 'Updated by member' }, as: :json
-        expect(response).to have_http_status(:ok)
+        expect(response).to have_http_status(:forbidden)
       end
     end
 
