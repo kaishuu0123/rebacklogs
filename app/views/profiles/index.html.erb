@@ -4,7 +4,7 @@
 
   <%= render 'shared/form_errors', record: current_user %>
 
-  <section class="rounded-xl border bg-card shadow-sm p-5 space-y-4">
+  <section class="sp-flat rounded-xl border bg-card shadow-sm p-5 space-y-4">
     <h2 class="font-semibold"><%= t('.profile') %></h2>
 
     <div class="flex items-center gap-3.5">
@@ -38,7 +38,7 @@
     </div>
   </section>
 
-  <section class="rounded-xl border bg-card shadow-sm p-5">
+  <section class="sp-flat rounded-xl border bg-card shadow-sm p-5">
     <h2 class="font-semibold mb-4"><%= t('.change_password') %></h2>
     <%= form_for current_user, url: { controller: 'profiles', action: 'update_password' }, method: :patch, html: { id: 'edit_password', class: 'space-y-4' } do |f| %>
       <%= render 'shared/password_field', f: f, name: :current_password, label: t('activerecord.attributes.user.current_password'), autocomplete: 'current-password' %>

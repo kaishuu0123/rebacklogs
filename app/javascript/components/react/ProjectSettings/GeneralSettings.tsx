@@ -94,7 +94,7 @@ export default function GeneralSettings({ projectId }: Props) {
           e.preventDefault();
           updateMutation.mutate(form);
         }}
-        className="space-y-4 rounded-md border bg-card p-5 shadow-card"
+        className="sp-flat space-y-4 rounded-md border bg-card p-5 shadow-card"
       >
         <div className="flex items-center gap-3.5">
           {image && (
