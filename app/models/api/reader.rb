@@ -109,7 +109,7 @@ class Api::Reader
       created_by: ticket.created_user_by&.username,
       created_at: ticket.created_at,
       updated_at: ticket.updated_at,
-      url: "#{session.base_url}/#{Api::Presenter.number(ticket)}"
+      url: "#{session.base_url}/tickets/#{Api::Presenter.number(ticket)}"
     )
   end
 

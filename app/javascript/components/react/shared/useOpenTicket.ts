@@ -18,7 +18,7 @@ interface HistoryState {
 // パネルは一覧の URL に ?ticket=、全画面はチケットの URL
 const urlFor = (ticket: OpenTicket | null, full: boolean, listPath: string) => {
   const url = new URL(window.location.href);
-  url.pathname = ticket && full ? `/${ticket.number}` : listPath;
+  url.pathname = ticket && full ? `/tickets/${ticket.number}` : listPath;
   if (ticket && !full) url.searchParams.set('ticket', ticket.number);
   else url.searchParams.delete('ticket');
   return url;
@@ -37,7 +37,7 @@ export function useOpenTicket(
   ticketRef.current = ticket;
   const fullRef = useRef(full);
   fullRef.current = full;
-  // /PRJ-2 を直接開いたときは、一覧の URL をサーバーから受け取る
+  // /tickets/PRJ-2 を直接開いたときは、一覧の URL をサーバーから受け取る
   const [listPath] = useState(
     () => options.listPath ?? window.location.pathname,
   );

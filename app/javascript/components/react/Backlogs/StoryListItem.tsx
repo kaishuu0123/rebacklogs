@@ -223,7 +223,7 @@ export default function StoryListItem({
             </span>
           )}
           <a
-            href={`/${story.ticket_number_with_ticket_prefix}`}
+            href={`/tickets/${story.ticket_number_with_ticket_prefix}`}
             className="shrink-0 rounded-md border border-border bg-background px-1.5 py-px font-mono text-xs text-foreground"
             data-no-drag
             onClick={(e) => {

@@ -12,7 +12,11 @@ Rails.application.routes.draw do
                                     constraints: { filename: %r{[^/]+} }, format: false
   get '/icons/users/:id', to: 'icons#user', as: 'user_icon'
   get '/icons/projects/:id', to: 'icons#project', as: 'project_icon'
-  get '/:ticket_number', to: 'projects#show_with_ticket_number', ticket_number: /[A-Za-z]+-[0-9]+/
+  # チケットの全画面
+  get '/tickets/:ticket_number', to: 'projects#show_with_ticket_number', as: 'ticket',
+                                 ticket_number: /[A-Za-z]+-[0-9]+/
+  # 以前の URL。貼ってあるリンクが切れないように転送する
+  get '/:ticket_number', to: redirect('/tickets/%{ticket_number}'), ticket_number: /[A-Za-z]+-[0-9]+/
 
   # MCP (Streamable HTTP)。認証はアクセストークンだけ
   match '/mcp', to: 'mcp#handle', via: %i[get post delete]
