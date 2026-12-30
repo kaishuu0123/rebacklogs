@@ -44,7 +44,8 @@
     "copyDraft": "Copy what I wrote",
     "backToEdit": "Keep editing",
     "discard": "Discard",
-    "retry": "Try again"
+    "retry": "Try again",
+    "backToTicketList": "Back to tickets"
   },
   "title": {
     "relatedTasks": "Related Tasks",
@@ -68,7 +69,8 @@
     "openingSprints": "Opening Sprints",
     "closedSprints": "Closed Sprints",
     "backlog": "Backlog",
-    "description": "Description"
+    "description": "Description",
+    "ticketList": "Tickets"
   },
   "ticket": {
     "title": "Title",
@@ -290,5 +292,46 @@
     "noGroupYet": "If the group you need does not exist yet, you can create it there.",
     "manageGroups": "Manage groups",
     "limits": "You can only add groups you belong to. The last project administrator cannot be removed or demoted."
+  },
+  "ticketList": {
+    "heading": "Conditions (all must match)",
+    "addCondition": "Add condition",
+    "remove": "Remove the {{field}} condition",
+    "fields": {
+      "title": "Title",
+      "body": "Description",
+      "type": "Type",
+      "category": "Category",
+      "status": "Status",
+      "assignee": "Assignee",
+      "sprint": "Sprint",
+      "tag": "Tag"
+    },
+    "fieldLabel": "Field",
+    "opLabel": "Operator",
+    "valueLabel": "Value of {{field}}",
+    "ops": {
+      "contains": "contains",
+      "in": "is any of",
+      "not_in": "is none of",
+      "blank": "is not set"
+    },
+    "choose": "Choose values",
+    "noChoices": "Nothing to choose",
+    "textPlaceholder": "2 characters or more",
+    "noValue": "No value needed",
+    "number": "Number",
+    "empty": "No tickets match these conditions. Try removing one.",
+    "count": "{{count}} tickets",
+    "range": "{{from}}–{{to}}",
+    "previous": "Previous",
+    "next": "Next",
+    "loading": "Loading…",
+    "failed": "Could not load.",
+    "timeout": "The search took too long. Add a condition to narrow it.",
+    "rateLimited": "Too many searches. Wait a moment and try again.",
+    "retry": "Try again",
+    "addValue": "Filter by {{value}}",
+    "separator": ", "
   }
 }

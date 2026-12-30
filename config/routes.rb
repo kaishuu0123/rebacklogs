@@ -13,6 +13,8 @@ Rails.application.routes.draw do
 
   resources :projects do
     resources :sprints, constraints: { format: :json }
+    # チケット一覧(HTML)と、その検索(JSON)
+    get 'tickets', to: 'ticket_lists#show'
     get '/api/closed_sprints', to: 'sprints#closed_sprints', as: 'closed_sprints_api'
     get '/sprints/:id/kanban', to: 'sprints#kanban', as: 'sprint_kanban'
     get '/sprints/:id/kanban/api', to: 'sprints#kanban_api'

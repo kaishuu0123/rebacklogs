@@ -27,6 +27,7 @@ import Kanban from '~/components/react/Kanban/index';
 import ProjectSettings from '~/components/react/ProjectSettings/index';
 import ProjectSidebar from '~/components/react/ProjectSidebar';
 import ThemePicker from '~/components/react/ThemePicker';
+import TicketList from '~/components/react/TicketList/index';
 import { applyDemoTheme, getDemoTheme } from '~/lib/theme-utils';
 
 Turbo.start();
@@ -211,6 +212,7 @@ const reg = (name: string, c: ComponentType<any>) =>
 reg('FlashToaster', FlashToaster);
 reg('Header', Header);
 reg('ProjectSidebar', ProjectSidebar);
+reg('TicketList', TicketList);
 reg('ProjectSettings', ProjectSettings);
 reg('Backlogs', Backlogs);
 reg('ClosedSprints', ClosedSprints);

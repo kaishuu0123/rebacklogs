@@ -65,6 +65,9 @@ export function useProjectChannel(projectId: string) {
           setLastReceivedAt(new Date());
           // 開いているパネルにも、一覧の側の変更を反映する
           if (data.event !== 'comment_updated') {
+            debounceInvalidate(`ticketList-${projectId}`, () =>
+              qc.invalidateQueries({ queryKey: ['ticketList', projectId] }),
+            );
             debounceInvalidate(`tickets-${projectId}`, () =>
               qc.invalidateQueries({
                 predicate: ({ queryKey }) =>

@@ -1,0 +1,12 @@
+<div class="flex min-h-[calc(100vh-3.5rem)]">
+  <%= render 'commons/sidebar', { project: @project } %>
+  <div class="flex-1 min-w-0">
+    <%= turbo_mount "TicketList", props: {
+      projectId: @project.id.to_s,
+      projectTitle: @project.title,
+      options: ticket_filter_options(@project),
+      initialTicket: initial_ticket(@project),
+      access: project_access(@project)
+    } %>
+  </div>
+</div>

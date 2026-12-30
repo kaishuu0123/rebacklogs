@@ -13,6 +13,7 @@
     imageUrl: project.project_image_url,
     projectPath: project_path(project),
     closedSprintsPath: closed_sprints_project_path(project),
+    ticketsPath: project_tickets_path(project),
     settingsPath: can?(:settings, project) ? settings_project_path(project) : nil
   }
 %>
