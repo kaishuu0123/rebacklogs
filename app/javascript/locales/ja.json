@@ -389,7 +389,7 @@
     "choose": "値を選ぶ",
     "noChoices": "選択肢がありません",
     "textPlaceholder": "2 文字以上",
-    "number": "番号",
+    "number": "チケット番号",
     "empty": "条件に合うチケットはありません。条件を変えて試してください。",
     "count": "{{count}} 件",
     "range": "{{from}}〜{{to}} 件目",
