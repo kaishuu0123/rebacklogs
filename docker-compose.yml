@@ -2,15 +2,16 @@ services:
   app:
     image: ghcr.io/kaishuu0123/rebacklogs:latest
     restart: always
-    command: dockerize -wait tcp://db:5432 bash -c "rm -f /opt/rebacklogs/tmp/pids/server.pid; bundle exec rails db:prepare; bundle exec rails s -p 3000"
+    command: dockerize -wait tcp://db:5432 bash -c "true $${SECRET_KEY_BASE:?Set it in .env or docker-compose.override.yml, for example with openssl rand -hex 64}; rm -f /opt/rebacklogs/tmp/pids/server.pid; bundle exec rails db:prepare; bundle exec rails s -p 3000"
     environment:
       - DB_HOST=db
       - DB_USER=postgres
       - DB_NAME=rebacklogs
       - DB_PASS=postgres
       - DB_PORT=5432
-      # Required. Put it in a .env file next to this one (see README), and never change it
-      - "SECRET_KEY_BASE=${SECRET_KEY_BASE:?Set SECRET_KEY_BASE in .env, for example with openssl rand -hex 64}"
+      # Required. Put it in a .env file next to this one, or set it in docker-compose.override.yml
+      # (see README), and never change it
+      - SECRET_KEY_BASE=${SECRET_KEY_BASE:-}
       # - GOOGLE_OAUTH_KEY=google_oauth_key
       # - GOOGLE_OAUTH_SECRET=google_oauth_secret
       # - GITHUB_OAUTH_KEY=github_oauth_key
