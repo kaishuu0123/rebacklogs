@@ -1,23 +1,60 @@
 name: Release PR
 
+# main が進むたびに、stable の次のバージョンを main に書いてから、リリース PR を作成・更新する。
+# 既定はパッチ。マイナーやメジャーにするときは、リリース PR に release:minor / release:major のラベルを付ける
 on:
-  pull_request:
-    types: [closed]
+  push:
     branches: [main]
+  pull_request:
+    types: [labeled, unlabeled]
+    branches: [stable]
   workflow_dispatch:
 
+concurrency:
+  group: release-pr
+
 permissions:
-  contents: read
+  contents: write
   pull-requests: write
 
 jobs:
   release-pr:
-    if: github.event.pull_request.merged == true || github.event_name == 'workflow_dispatch'
+    if: github.event_name != 'pull_request' || startsWith(github.event.label.name, 'release:')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
         with:
+          ref: main
           fetch-depth: 0
+
+      # GITHUB_TOKEN の push は、ほかの workflow を起動しない
+      - name: Bump the version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet origin/stable HEAD; then
+            echo "Nothing to release"
+            exit 0
+          fi
+
+          labels=$(gh pr list --base stable --head main --state open --json labels --jq '.[].labels[].name')
+          level=patch
+          if grep -qx 'release:minor' <<<"$labels"; then level=minor; fi
+          if grep -qx 'release:major' <<<"$labels"; then level=major; fi
+
+          # main ではなく stable を基準にする。何度実行しても、進むのは 1 つだけ
+          released=$(git show origin/stable:config/initializers/version.rb | grep -oP '(?<=REBACKLOGS_VERSION = ")[^"]+')
+          version=$(bin/next_version "$released" "$level")
+          bin/bump_version "$version"
+
+          if git diff --quiet; then
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -am "chore: bump version to $version"
+          git push origin HEAD:main
+
       - uses: bakunyo/git-pr-release-action@master
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

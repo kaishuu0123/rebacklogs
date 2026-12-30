@@ -1,0 +1,35 @@
+name: Tag Release
+
+# リリース PR が stable にマージされたら、タグを打ってイメージを公開する
+on:
+  push:
+    branches: [stable]
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Tag and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(grep -oP '(?<=REBACKLOGS_VERSION = ")[^"]+' config/initializers/version.rb)
+          tag="v$version"
+          tagged=$(git ls-remote origin "refs/tags/$tag" | cut -f1)
+
+          if [ -z "$tagged" ]; then
+            git tag "$tag"
+            git push origin "$tag"
+          elif [ "$tagged" != "$GITHUB_SHA" ]; then
+            echo "::warning::$tag already points to another commit. Nothing published."
+            exit 0
+          fi
+
+          # GITHUB_TOKEN で打ったタグは workflow を起動しないので、ここから起動する
+          gh workflow run docker.yml --ref "$tag"
