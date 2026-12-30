@@ -4,6 +4,7 @@
 #
 #  id                         :bigint           not null, primary key
 #  body                       :text
+#  custom_values              :jsonb            not null
 #  generation_number          :integer          default(0), not null
 #  is_done                    :boolean          default(FALSE)
 #  point                      :float
@@ -60,6 +61,19 @@ class Ticket < ApplicationRecord
   # 関連先は同じプロジェクトのものに限る(既存データを壊さないよう、変更時のみ検証する)
   validate :project_ticket_status_in_same_project, if: :will_save_change_to_project_ticket_status_id?
 
+  validate :custom_values_match_their_fields, if: :will_save_change_to_custom_values?
+
+  # PaperTrail の記録には、JSON の文字列で残る。列がなかった頃の記録は nil
+  def self.custom_values_from_history(value)
+    value.is_a?(String) ? JSON.parse(value) : value.to_h
+  end
+
+  # 送られた項目だけを入れ替える。空は「消す」
+  def merge_custom_values(values)
+    values = values.to_h.stringify_keys.transform_values { |value| value.to_s.strip }
+    self.custom_values = custom_values.merge(values).reject { |_, value| value.blank? }
+  end
+
   def ticket_number_with_ticket_prefix
     "#{project.ticket_prefix}-#{ticket_number}"
   end
@@ -81,6 +95,21 @@ class Ticket < ApplicationRecord
   # 履歴がない、またはユーザーが記録されていない場合は nil
   def user_of_version(version)
     User.find_by(id: version.whodunnit) if version&.whodunnit
+  end
+
+  # 変わった項目だけ確かめる(選べる値を減らしても、前からの値はそのまま残せる)
+  def custom_values_match_their_fields
+    changed = custom_values.reject { |key, value| custom_values_in_database&.dig(key) == value }
+    return if changed.empty?
+
+    fields = CustomField.where(project_id: project_id, id: changed.keys).index_by { |field| field.id.to_s }
+    changed.each do |key, value|
+      field = fields[key]
+      cast = field&.cast(value)
+      next errors.add(:custom_values, :invalid) unless cast
+
+      custom_values[key] = cast
+    end
   end
 
   def validate_same_project(attribute, record)

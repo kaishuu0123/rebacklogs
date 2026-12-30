@@ -29,7 +29,19 @@ module ApplicationHelper
     changes = YAML.unsafe_load(version.object_changes)
     changes.except('updated_at', 'generation_number')
            .reject { |_, (before, after)| before == after }
-           .map { |key, (before, after)| describe_change(key, before, after) }
+           .flat_map { |key, (before, after)| describe_changes(key, before, after) }
+  end
+
+  # カスタムフィールドは、項目ごとの変更に分ける。消した項目のぶんは出さない
+  def describe_changes(key, before, after)
+    return [describe_change(key, before, after)] unless key == 'custom_values'
+
+    before = Ticket.custom_values_from_history(before)
+    after = Ticket.custom_values_from_history(after)
+    changed = (before.keys | after.keys).reject { |id| before[id] == after[id] }
+    CustomField.where(id: changed).order(:sort_order, :id).map do |field|
+      { attribute: field.title, before: before[field.id.to_s] || 'None', after: after[field.id.to_s] || 'None' }
+    end
   end
 
   # ID で持つ項目は、名前にして返す

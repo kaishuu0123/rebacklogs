@@ -13,8 +13,9 @@ class TicketsController < ApplicationController
   end
 
   def create
-    @ticket = ticket_type.new(ticket_params.except(:tags))
+    @ticket = ticket_type.new(ticket_params.except(:tags, :custom_values))
     authorize! :manage, @ticket
+    @ticket.merge_custom_values(ticket_params[:custom_values]) if ticket_params[:custom_values]
 
     if @ticket.project_ticket_status.blank?
       @ticket.project_ticket_status = @ticket.project.project_ticket_statuses.order(:sort_order).first
@@ -48,7 +49,8 @@ class TicketsController < ApplicationController
       if outdated?
         conflict = conflict_payload
       else
-        saved = @ticket.update(ticket_params.except(:tags, :project_id))
+        @ticket.merge_custom_values(ticket_params[:custom_values]) if ticket_params[:custom_values]
+        saved = @ticket.update(ticket_params.except(:tags, :project_id, :custom_values))
       end
     end
 
@@ -83,7 +85,7 @@ class TicketsController < ApplicationController
     params.permit(
       :title, :body, :project_id, :sprint_id, :row_order_position,
       :story_id, :project_ticket_status_id, :project_ticket_category_id,
-      :assignee_id, :point, tags: [:id, :name, :project_id]
+      :assignee_id, :point, tags: [:id, :name, :project_id], custom_values: {}
     )
   end
 
@@ -107,7 +109,7 @@ class TicketsController < ApplicationController
     {
       error: 'conflict',
       ticket_number: @ticket.ticket_number_with_ticket_prefix,
-      changes: changes&.map { |key, (before, after)| helpers.describe_change(key, before, after) },
+      changes: changes&.flat_map { |key, (before, after)| helpers.describe_changes(key, before, after) },
       current: @ticket.slice(:generation_number, :title, :body),
       changed_by: User.find_by(id: last_version&.whodunnit)&.username,
       changed_at: last_version&.created_at

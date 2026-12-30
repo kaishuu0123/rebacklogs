@@ -16,6 +16,9 @@ module GenerationNumbered
     base = state_at_generation(generation)
     return unless base
 
+    # 履歴では、JSON の列は文字列で残っている
+    base = base.merge('custom_values' => Ticket.custom_values_from_history(base['custom_values'])) if has_attribute?(:custom_values)
+
     (attributes.keys - IGNORED_ATTRIBUTES).each_with_object({}) do |key, result|
       result[key] = [base[key], self[key]] if base[key] != self[key]
     end

@@ -159,7 +159,8 @@
       "label": "Settings sections",
       "general": "General",
       "categories": "Categories",
-      "statuses": "Statuses"
+      "statuses": "Statuses",
+      "fields": "Custom fields"
     },
     "profile": "Profile",
     "categoryLead": "Categories for stories. The color is used for backlog rows and badges. Drag to change the order.",
@@ -170,6 +171,25 @@
       "archiveLead": "Removes it from the project list. Its contents stay readable but cannot be changed. You can restore it at any time.",
       "unarchive": "Restore",
       "unarchiveLead": "Stop archiving and allow changes again."
+    },
+    "fields": {
+      "lead": "Add fields of your own to the stories and tasks of this project.",
+      "add": "Add field",
+      "empty": "No fields yet.",
+      "name": "Name",
+      "type": "Type",
+      "options": "Choices",
+      "optionPlaceholder": "Type a value and press Enter",
+      "types": {
+        "text": "Text",
+        "number": "Number",
+        "select": "Choice",
+        "date": "Date"
+      },
+      "confirmDelete": "Delete \"{{name}}\"?",
+      "confirmDeleteUsed": "{{count}} tickets have a value in \"{{name}}\". The values are deleted too. Delete it?",
+      "failedToSave": "Could not save. Check that no other field has the same name.",
+      "failedToDelete": "Could not delete."
     }
   },
   "message": {

@@ -1,11 +1,12 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import CustomFields from './CustomFields';
 import GeneralSettings from './GeneralSettings';
 import Members from './Members';
 import TicketCategories from './TicketCategories';
 import TicketStatuses from './TicketStatuses';
 
-type Tab = 'general' | 'groups' | 'categories' | 'statuses';
+type Tab = 'general' | 'groups' | 'categories' | 'statuses' | 'fields';
 
 interface Props {
   projectId: string;
@@ -42,6 +43,7 @@ function ProjectSettingsInner({
     { id: 'groups', label: t('settings.members') },
     { id: 'categories', label: t('settings.tabs.categories') },
     { id: 'statuses', label: t('settings.tabs.statuses') },
+    { id: 'fields', label: t('settings.tabs.fields') },
   ];
 
   const tabUrl = (id: Tab) => `${window.location.pathname}?tab=${id}`;
@@ -91,6 +93,7 @@ function ProjectSettingsInner({
             <TicketCategories projectId={projectId} />
           )}
           {activeTab === 'statuses' && <TicketStatuses projectId={projectId} />}
+          {activeTab === 'fields' && <CustomFields projectId={projectId} />}
         </fieldset>
       </div>
     </div>
