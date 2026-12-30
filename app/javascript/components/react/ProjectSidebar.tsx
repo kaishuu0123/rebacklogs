@@ -2,6 +2,7 @@ import {
   ChevronRightIcon,
   Columns2Icon,
   LayoutTemplateIcon,
+  ListIcon,
   PanelLeftIcon,
   WrenchIcon,
 } from 'lucide-react';
@@ -34,6 +35,7 @@ type Project = {
   imageUrl: string;
   projectPath: string;
   closedSprintsPath: string;
+  ticketsPath: string;
   // 管理できないときは null
   settingsPath: string | null;
 };
@@ -189,6 +191,25 @@ export default function ProjectSidebar({
               </TooltipContent>
             </Tooltip>
 
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <a
+                  href={project.ticketsPath}
+                  aria-label={t('title.ticketList')}
+                  className={`flex h-9 w-9 items-center justify-center rounded-md ${
+                    isActive(project.ticketsPath)
+                      ? 'bg-secondary text-secondary-foreground'
+                      : 'text-muted-foreground hover:bg-accent hover:text-foreground'
+                  }`}
+                >
+                  <ListIcon size={18} />
+                </a>
+              </TooltipTrigger>
+              <TooltipContent side="right">
+                {t('title.ticketList')}
+              </TooltipContent>
+            </Tooltip>
+
             {project.settingsPath && (
               <Tooltip>
                 <TooltipTrigger asChild>
@@ -306,6 +327,18 @@ export default function ProjectSidebar({
             <a href={project.closedSprintsPath}>
               <LayoutTemplateIcon size={16} />
               {t('title.closedSprints')}
+            </a>
+          </Button>
+
+          <Button
+            variant={isActive(project.ticketsPath) ? 'secondary' : 'ghost'}
+            size="sm"
+            className="justify-start"
+            asChild
+          >
+            <a href={project.ticketsPath}>
+              <ListIcon size={16} />
+              {t('title.ticketList')}
             </a>
           </Button>
 

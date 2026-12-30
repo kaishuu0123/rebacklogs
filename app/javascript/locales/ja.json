@@ -43,7 +43,8 @@
     "copyDraft": "編集中の文章をコピー",
     "backToEdit": "編集に戻る",
     "discard": "破棄する",
-    "retry": "もう一度やる"
+    "retry": "もう一度やる",
+    "backToTicketList": "チケット一覧に戻る"
   },
   "title": {
     "relatedTasks": "関連するタスク",
@@ -67,7 +68,8 @@
     "openingSprints": "進行中の Sprint",
     "closedSprints": "クローズされた Sprint",
     "backlog": "バックログ",
-    "description": "説明"
+    "description": "説明",
+    "ticketList": "チケット一覧"
   },
   "ticket": {
     "title": "タイトル",
@@ -288,5 +290,46 @@
     "noGroupYet": "入れたいグループがまだ無いときは、ここから作れます。",
     "manageGroups": "グループを管理する",
     "limits": "足せるグループは、あなたが入っているものだけです。最後のプロジェクト管理者は、外すことも役割を下げることもできません。"
+  },
+  "ticketList": {
+    "heading": "条件（すべてに合うもの）",
+    "addCondition": "条件を足す",
+    "remove": "「{{field}}」の条件を外す",
+    "fields": {
+      "title": "タイトル",
+      "body": "説明",
+      "type": "種別",
+      "category": "カテゴリ",
+      "status": "ステータス",
+      "assignee": "担当者",
+      "sprint": "Sprint",
+      "tag": "タグ"
+    },
+    "fieldLabel": "項目",
+    "opLabel": "比べ方",
+    "valueLabel": "{{field}}の値",
+    "ops": {
+      "contains": "次の文字を含む",
+      "in": "次のいずれか",
+      "not_in": "次のどれでもない",
+      "blank": "設定なし"
+    },
+    "choose": "値を選ぶ",
+    "noChoices": "選べる値がありません",
+    "textPlaceholder": "2 文字以上",
+    "noValue": "値は選びません",
+    "number": "番号",
+    "empty": "条件に合うチケットはありません。条件を 1 つ外してみてください。",
+    "count": "{{count}} 件",
+    "range": "{{from}}〜{{to}} 件目",
+    "previous": "前へ",
+    "next": "次へ",
+    "loading": "読み込み中…",
+    "failed": "読み込めませんでした。",
+    "timeout": "時間がかかりすぎました。条件を足して絞ってください。",
+    "rateLimited": "問い合わせが多すぎます。少し待ってからやり直してください。",
+    "retry": "やり直す",
+    "addValue": "「{{value}}」で絞る",
+    "separator": "、"
   }
 }
