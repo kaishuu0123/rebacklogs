@@ -45,8 +45,9 @@ function ProjectSettingsInner({
   const tabUrl = (id: Tab) => `${window.location.pathname}?tab=${id}`;
 
   return (
-    <div className="px-6 py-4">
-      <div className="flex items-center gap-2">
+    <div className="px-6 py-4 max-md:px-4 max-md:pt-0">
+      {/* スマホの画面名は、アプリのヘッダーに出す */}
+      <div className="flex items-center gap-2 max-md:hidden">
         <a
           href={projectPath}
           className="text-sm text-muted-foreground hover:text-foreground"
@@ -59,14 +60,14 @@ function ProjectSettingsInner({
 
       <nav
         aria-label={t('settings.tabs.label')}
-        className="mt-4 flex gap-1 border-b"
+        className="mt-4 flex gap-1 overflow-x-auto border-b max-md:mt-0"
       >
         {tabs.map((tab) => (
           <a
             key={tab.id}
             href={tabUrl(tab.id)}
             aria-current={activeTab === tab.id ? 'page' : undefined}
-            className={`-mb-px border-b-2 px-3 py-2 text-sm transition-colors ${
+            className={`-mb-px shrink-0 whitespace-nowrap border-b-2 px-3 py-2 text-sm transition-colors ${
               activeTab === tab.id
                 ? 'border-primary text-foreground font-medium'
                 : 'border-transparent text-muted-foreground hover:text-foreground'

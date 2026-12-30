@@ -1,8 +1,8 @@
-<div class="flex min-h-[calc(100vh-3.5rem)]">
+<div class="flex min-h-[calc(100vh-3.5rem)] max-md:flex-col">
   <%= render 'application_settings/common/sidebar' %>
 
   <div class="min-w-0 flex-1 space-y-4 p-6 text-sm">
-    <h1 class="text-xl font-bold"><%= t('access_tokens.title') %></h1>
+    <h1 class="text-xl font-bold max-md:sr-only"><%= t('access_tokens.title') %></h1>
     <p class="text-muted-foreground"><%= t('.lead') %></p>
 
     <%= render 'access_tokens/table', access_tokens: @access_tokens, owner: true,

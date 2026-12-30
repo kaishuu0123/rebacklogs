@@ -1,8 +1,8 @@
 <% fixed = NewUserPolicy.fixed('local') %>
-<div class="flex min-h-[calc(100vh-3.5rem)]">
+<div class="flex min-h-[calc(100vh-3.5rem)] max-md:flex-col">
   <%= render 'application_settings/common/sidebar' %>
 
-  <div class="min-w-0 max-w-[55.5rem] flex-1 p-6 space-y-4">
+  <div class="min-w-0 max-w-[55.5rem] flex-1 p-6 max-md:p-4 space-y-4">
     <nav aria-label="<%= t('application_settings.external_logins.edit.breadcrumb') %>" class="text-sm">
       <%= link_to t('application_settings.external_logins.index.title'), application_settings_external_logins_path, class: 'text-muted-foreground hover:text-foreground' %>
       <span class="mx-1.5 text-muted-foreground">/</span>

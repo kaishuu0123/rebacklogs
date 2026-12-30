@@ -1,5 +1,6 @@
 <div class="mx-auto max-w-xl px-4 py-8 space-y-4">
-  <h1 class="text-xl font-bold"><%= t('.user_settings') %></h1>
+  <% content_for :mobile_title, t('.user_settings') %>
+  <h1 class="text-xl font-bold max-md:sr-only"><%= t('.user_settings') %></h1>
 
   <%= render 'shared/form_errors', record: current_user %>
 
@@ -44,7 +45,7 @@
       <%= render 'shared/password_field', f: f, name: :password, label: t('.new_password'), autocomplete: 'new-password',
             hint: t('devise.shared.password_hint', count: User.password_length.min) %>
       <%= render 'shared/password_field', f: f, name: :password_confirmation, label: t('.new_password_confirmation'), autocomplete: 'new-password' %>
-      <div class="flex justify-end">
+      <div class="sp-bottom-bar flex justify-end">
         <%= f.submit t('.submit_password'), class: 'h-9 cursor-pointer rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90' %>
       </div>
     <% end %>

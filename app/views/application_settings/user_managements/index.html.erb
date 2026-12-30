@@ -1,12 +1,12 @@
-<div class="flex min-h-[calc(100vh-3.5rem)]">
+<div class="flex min-h-[calc(100vh-3.5rem)] max-md:flex-col">
   <%= render 'application_settings/common/sidebar' %>
 
-  <div class="min-w-0 flex-1 p-6 space-y-4 text-sm">
+  <div class="min-w-0 flex-1 p-6 max-md:p-4 space-y-4 text-sm">
     <div class="flex flex-wrap items-center justify-between gap-3">
-      <h1 class="text-xl font-bold"><%= t('.title') %></h1>
-      <button type="button" class="order-last h-9 cursor-pointer rounded-md bg-primary px-4 font-medium text-primary-foreground hover:bg-primary/90"
-              onclick="document.getElementById('new-invitation').showModal()">＋ <%= t('.invite') %></button>
-      <%= form_with url: application_settings_user_managements_path, method: :get, local: true, class: 'ml-auto w-72' do %>
+      <h1 class="text-xl font-bold max-md:sr-only"><%= t('.title') %></h1>
+      <div class="sp-bottom-bar order-last"><button type="button" class="h-9 cursor-pointer rounded-md bg-primary px-4 font-medium text-primary-foreground hover:bg-primary/90"
+              onclick="document.getElementById('new-invitation').showModal()">＋ <%= t('.invite') %></button></div>
+      <%= form_with url: application_settings_user_managements_path, method: :get, local: true, class: 'ml-auto w-72 max-md:w-full' do %>
         <%= hidden_field_tag :sort, @sort, id: nil %>
         <%= hidden_field_tag :direction, @direction, id: nil %>
         <input type="search" name="q" value="<%= @query %>" aria-label="<%= t('.search') %>" placeholder="<%= t('.search') %>"
@@ -28,7 +28,7 @@
     <% end %>
 
     <div class="overflow-x-auto rounded-md border bg-card shadow-card">
-      <table class="w-full">
+      <table class="table-stack w-full">
 
         <thead class="border-b bg-muted/50 text-left text-muted-foreground">
           <tr>
@@ -61,9 +61,9 @@
                   <%= user.pending_approval? ? t('.pending') : t('.active') %>
                 </span>
               </td>
-              <td class="whitespace-nowrap px-4 py-2 tabular-nums text-muted-foreground"><%= user.created_at.to_date.iso8601 %></td>
+              <td class="whitespace-nowrap px-4 py-2 tabular-nums text-muted-foreground" data-label="<%= t('.created_at') %>"><%= user.created_at.to_date.iso8601 %></td>
               <td class="px-4 py-2">
-                <div class="flex items-center justify-end gap-3">
+                <div class="flex items-center justify-end gap-3 max-md:gap-5">
                   <% if user.pending_approval? %>
                     <% small = 'h-8 cursor-pointer whitespace-nowrap rounded-md border border-input px-3 hover:bg-accent' %>
                     <%= button_to t('.approve'), application_settings_user_managements_approve_path(user), method: :patch, class: small %>

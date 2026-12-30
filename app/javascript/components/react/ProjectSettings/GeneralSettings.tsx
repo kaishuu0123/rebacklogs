@@ -207,7 +207,7 @@ export default function GeneralSettings({ projectId }: Props) {
           </div>
         </div>
 
-        <div className="flex justify-end">
+        <div className="sp-bottom-bar flex justify-end">
           <button
             type="submit"
             disabled={updateMutation.isPending}

@@ -1,9 +1,9 @@
-<div class="flex min-h-[calc(100vh-3.5rem)]">
+<div class="flex min-h-[calc(100vh-3.5rem)] max-md:flex-col">
   <%= render 'application_settings/common/sidebar' %>
 
-  <div class="min-w-0 flex-1 p-6 space-y-4 text-sm">
+  <div class="min-w-0 flex-1 p-6 max-md:p-4 space-y-4 text-sm">
     <div class="flex flex-wrap items-center justify-between gap-3">
-      <h1 class="text-xl font-bold"><%= t('.title') %></h1>
+      <h1 class="text-xl font-bold max-md:sr-only"><%= t('.title') %></h1>
       <%= form_with url: application_settings_group_managements_path, method: :get, local: true do %>
         <label class="inline-flex cursor-pointer items-center gap-2">
           <input type="checkbox" name="personal" value="1" class="size-4" <%= 'checked' if @show_personal %> onchange="this.form.requestSubmit()">
@@ -13,7 +13,7 @@
     </div>
 
     <div class="overflow-x-auto rounded-md border bg-card shadow-card">
-      <table class="w-full">
+      <table class="table-stack w-full">
         <thead class="border-b bg-muted/50 text-left text-muted-foreground">
           <tr>
             <% %w[group kind members admins projects created_at].each do |column| %>
@@ -28,10 +28,10 @@
                 <%= link_to group.name, application_settings_group_management_path(group), class: 'font-medium hover:underline' %>
               </td>
               <td class="px-4 py-2"><%= pill(group.personal? ? t('groups.personal') : t('groups.title'), dashed: group.personal?) %></td>
-              <td class="whitespace-nowrap px-4 py-2 tabular-nums"><%= t('.people', total: group.group_users.size) %></td>
-              <td class="px-4 py-2"><%= group.group_users.select(&:group_admin?).map { |link| link.user.username }.join(', ') %></td>
-              <td class="px-4 py-2 tabular-nums"><%= group.group_projects.size %></td>
-              <td class="whitespace-nowrap px-4 py-2 tabular-nums text-muted-foreground"><%= group.created_at.to_date.iso8601 %></td>
+              <td class="whitespace-nowrap px-4 py-2 tabular-nums" data-label="<%= t('.members') %>"><%= t('.people', total: group.group_users.size) %></td>
+              <td class="px-4 py-2" data-label="<%= t('.admins') %>"><%= group.group_users.select(&:group_admin?).map { |link| link.user.username }.join(', ') %></td>
+              <td class="px-4 py-2 tabular-nums" data-label="<%= t('.projects') %>"><%= group.group_projects.size %></td>
+              <td class="whitespace-nowrap px-4 py-2 tabular-nums text-muted-foreground" data-label="<%= t('.created_at') %>"><%= group.created_at.to_date.iso8601 %></td>
             </tr>
           <% end %>
           <% if @groups.empty? %>

@@ -1,8 +1,8 @@
-<div class="flex min-h-[calc(100vh-3.5rem)]">
+<div class="flex min-h-[calc(100vh-3.5rem)] max-md:flex-col">
   <%= render 'application_settings/common/sidebar' %>
 
   <div class="flex-1 min-w-0 p-6">
-    <h1 class="text-xl font-bold mb-4"><%= t('.title') %></h1>
+    <h1 class="text-xl font-bold mb-4 max-md:sr-only"><%= t('.title') %></h1>
 
     <%= form_with url: application_settings_path, local: true, class: 'max-w-4xl space-y-4' do |f| %>
       <section class="rounded-xl border bg-card shadow-sm p-5 space-y-3">
@@ -41,7 +41,7 @@
         </div>
       </details>
 
-      <div class="flex items-center justify-between gap-3">
+      <div class="sp-bottom-bar flex items-center justify-between gap-3">
         <p class="text-xs text-muted-foreground"><%= t('.unsaved_note') %></p>
         <%= f.submit t('.save'), class: 'h-9 cursor-pointer rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90' %>
       </div>
