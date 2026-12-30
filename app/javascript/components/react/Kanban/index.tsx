@@ -58,6 +58,10 @@ const queryClient = new QueryClient();
 // ステータスの列の最小の幅(px)。列がこれより細くなるときは横に送る
 const MIN_COLUMN_WIDTH = 220;
 
+// データが届くまでの空の値は、同じものを使う。描くたびに作ると、
+// これを見ている useEffect が毎回動いて、描き直しが止まらなくなる
+const NO_STORIES: Story[] = [];
+
 interface TaskMove {
   taskId: number;
   storyId: number;
@@ -141,7 +145,9 @@ function KanbanInner({
   // スマホで、いま左端に見えている列
   const [column, setColumn] = useState(0);
 
-  const { data: stories = [], isSuccess: storiesLoaded } = useQuery<Story[]>({
+  const { data: stories = NO_STORIES, isSuccess: storiesLoaded } = useQuery<
+    Story[]
+  >({
     queryKey: ['kanban', projectId, sprintId],
     queryFn: () =>
       api

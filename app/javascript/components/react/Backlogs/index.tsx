@@ -41,6 +41,11 @@ import SprintCard from './SprintCard';
 
 const queryClient = new QueryClient();
 
+// データが届くまでの空の値は、同じものを使う。描くたびに作ると、
+// これを見ている useEffect が毎回動いて、描き直しが止まらなくなる
+const NO_SPRINTS: BacklogsData['sprints'] = [];
+const NO_BACKLOG_STORIES: BacklogsData['storiesInBacklogs'] = [];
+
 interface Props {
   projectId: string;
   projectTitle: string;
@@ -128,8 +133,8 @@ function BacklogsInner({
         .then((r) => r.data),
   });
 
-  const sprints = data?.sprints ?? [];
-  const storiesInBacklogs = data?.storiesInBacklogs ?? [];
+  const sprints = data?.sprints ?? NO_SPRINTS;
+  const storiesInBacklogs = data?.storiesInBacklogs ?? NO_BACKLOG_STORIES;
 
   // Sync local state from server (skip during active drag or pending mutation)
   // biome-ignore lint/correctness/useExhaustiveDependencies: resync はサーバーの並びに戻すための合図
