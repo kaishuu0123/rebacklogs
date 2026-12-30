@@ -56,10 +56,12 @@ RUN apt-get update -qq && \
     ln -sf /usr/share/zoneinfo/UTC /etc/localtime
 
 # for docker-compose
-ENV DOCKERIZE_VERSION=v0.6.1
-RUN wget -q https://github.com/jwilder/dockerize/releases/download/$DOCKERIZE_VERSION/dockerize-linux-amd64-$DOCKERIZE_VERSION.tar.gz \
-    && tar -C /usr/local/bin -xzf dockerize-linux-amd64-$DOCKERIZE_VERSION.tar.gz \
-    && rm dockerize-linux-amd64-$DOCKERIZE_VERSION.tar.gz
+# イメージの CPU に合ったものを入れる
+ENV DOCKERIZE_VERSION=v0.17.1
+RUN file=dockerize-linux-$(dpkg --print-architecture)-$DOCKERIZE_VERSION.tar.gz \
+    && wget -q https://github.com/jwilder/dockerize/releases/download/$DOCKERIZE_VERSION/$file \
+    && tar -C /usr/local/bin -xzf $file dockerize \
+    && rm $file
 
 # Create the rebacklogs user
 ARG UID=991
