@@ -27,7 +27,6 @@ import { useDragSensors } from '../shared/dragSensors';
 import { showRejected } from '../shared/RejectedNotice';
 import SyncIndicator from '../shared/SyncIndicator';
 import { SelectedTicketContext } from '../shared/selectedTicket';
-import TicketModal from '../shared/TicketModal';
 import TicketPanel from '../shared/TicketPanel';
 import { ConflictError, patchTicket } from '../shared/ticketUpdate';
 import type { BacklogsData, Story } from '../shared/types';
@@ -36,6 +35,7 @@ import ViewerBanner from '../shared/ViewerBanner';
 import BacklogsCard from './BacklogsCard';
 import MoveTargets, { CHIP_PREFIX, sectionId } from './MoveTargets';
 import NewButtons from './NewButtons';
+import NewStoryRow from './NewStoryRow';
 import { MoveContext } from './RowMenu';
 import SprintCard from './SprintCard';
 
@@ -100,7 +100,8 @@ function BacklogsInner({
     backToList,
     draftRef,
   } = useOpenTicket(initialTicket, { initialFull, listPath });
-  const [newStoryOpen, setNewStoryOpen] = useState(false);
+  // 0 は追加していない。ボタンを押すたびに増やして、入力欄へ戻す
+  const [newStory, setNewStory] = useState(0);
   const [activeId, setActiveId] = useState<number | null>(null);
   const [dragWidth, setDragWidth] = useState<number | null>(null);
   const [localStories, setLocalStories] = useState<LocalStory[]>([]);
@@ -168,9 +169,14 @@ function BacklogsInner({
     className: 'scroll-mt-28',
   });
 
-  const openNewStory = (_sprintId: number | null = null) => {
-    setNewStoryOpen(true);
-  };
+  const openNewStory = () => setNewStory((n) => n + 1);
+  const newStoryRow = newStory > 0 && (
+    <NewStoryRow
+      projectId={projectId}
+      focusSignal={newStory}
+      onClose={() => setNewStory(0)}
+    />
+  );
 
   const handleDragOver = (event: DragOverEvent) => {
     const { active, over } = event;
@@ -414,7 +420,8 @@ function BacklogsInner({
                         projectId={projectId}
                         searchKeyword={searchKeyword}
                         onOpenStoryModal={openStoryModal}
-                        onNewStory={() => openNewStory(null)}
+                        onNewStory={openNewStory}
+                        newStoryRow={newStoryRow}
                         activeId={activeId}
                       />
                     </div>
@@ -470,7 +477,8 @@ function BacklogsInner({
                           projectId={projectId}
                           searchKeyword={searchKeyword}
                           onOpenStoryModal={openStoryModal}
-                          onNewStory={() => openNewStory(null)}
+                          onNewStory={openNewStory}
+                          newStoryRow={newStoryRow}
                           activeId={activeId}
                         />
                       </div>
@@ -493,23 +501,10 @@ function BacklogsInner({
                     </div>
                   )}
                 </DragOverlay>
-
-                <TicketModal
-                  open={newStoryOpen}
-                  onClose={() => setNewStoryOpen(false)}
-                  projectId={projectId}
-                  ticketType="stories"
-                  onSuccess={() =>
-                    qc.invalidateQueries({ queryKey: ['sprints', projectId] })
-                  }
-                />
               </div>
             </DndContext>
             {narrow && (
-              <NewButtons
-                projectId={projectId}
-                onNewStory={() => openNewStory(null)}
-              />
+              <NewButtons projectId={projectId} onNewStory={openNewStory} />
             )}
           </div>
           {ticket && (

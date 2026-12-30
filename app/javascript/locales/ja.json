@@ -209,6 +209,7 @@
     "noStories": "ストーリーがありません。",
     "failedToMoveStory": "ストーリーを移動できませんでした。",
     "failedToCreateSprint": "スプリントを作成できませんでした。",
+    "failedToCreateStory": "ストーリーを作成できませんでした。",
     "failedToUpdateSprint": "スプリントを更新できませんでした。",
     "failedToCloseSprint": "スプリントをクローズできませんでした。",
     "failedToOpenSprint": "スプリントをリオープンできませんでした。",

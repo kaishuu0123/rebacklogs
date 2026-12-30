@@ -4,6 +4,7 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { Plus } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAccess } from '../shared/access';
 import type { Story } from '../shared/types';
@@ -16,6 +17,8 @@ interface Props {
   searchKeyword: string;
   onOpenStoryModal: (storyId: number) => void;
   onNewStory: () => void;
+  /** 追加中のストーリー。一覧の先頭に出す */
+  newStoryRow: ReactNode;
   activeId: number | null;
 }
 
@@ -25,6 +28,7 @@ export default function BacklogsCard({
   searchKeyword,
   onOpenStoryModal,
   onNewStory,
+  newStoryRow,
   activeId,
 }: Props) {
   const { t } = useTranslation();
@@ -72,6 +76,7 @@ export default function BacklogsCard({
       </div>
 
       <ul ref={setNodeRef} className="divide-y">
+        {newStoryRow}
         <SortableContext
           items={stories.map((s) => s.id)}
           strategy={verticalListSortingStrategy}
@@ -86,7 +91,7 @@ export default function BacklogsCard({
             />
           ))}
         </SortableContext>
-        {stories.length === 0 && (
+        {stories.length === 0 && !newStoryRow && (
           <li className="flex flex-col items-center justify-center gap-1 px-3 py-6 text-xs text-muted-foreground border-2 border-dashed border-muted m-2 rounded-md">
             <span>{t('message.storyDoesNotExists')}</span>
           </li>
