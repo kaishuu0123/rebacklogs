@@ -3,12 +3,15 @@
 # Table name: users
 #
 #  id                     :bigint           not null, primary key
+#  deleted_at             :datetime
+#  deleted_username       :string
 #  email                  :string           default(""), not null
 #  encrypted_password     :string           default(""), not null
 #  pending_approval       :boolean          default(FALSE), not null
 #  remember_created_at    :datetime
 #  reset_password_sent_at :datetime
 #  reset_password_token   :string
+#  suspended_at           :datetime
 #  username               :string
 #  created_at             :datetime         not null
 #  updated_at             :datetime         not null
@@ -65,8 +68,9 @@ class User < ApplicationRecord
   # emailの登録状況を判定するカスタムvalidatorを使用するためのおまじない。
   validates :email, presence: true, email: true
 
+  # 行ごと消すのは、承認を断るときのように何も残していない人だけ
   def ensure_deletable
-    reason = deletion_blocker
+    reason = comments.exists? ? I18n.t('message.cannot_delete_user_with_comments') : deletion_blocker
     return unless reason
 
     errors.add(:base, reason)
@@ -79,13 +83,80 @@ class User < ApplicationRecord
     errors.add(:username, :invalid)
   end
 
-  # 承認待ちの人はログインできない
+  # 削除していない人
+  scope :kept, -> { where(deleted_at: nil) }
+  # いまログインできる人
+  scope :active, -> { kept.where(suspended_at: nil, pending_approval: false) }
+
+  def suspended?
+    suspended_at.present?
+  end
+
+  def deleted?
+    deleted_at.present?
+  end
+
+  # 削除した人は、どの画面でも同じ名前で出す
+  def username
+    deleted? ? I18n.t('user.deleted_name') : super
+  end
+
+  # 承認待ち、停止中、削除済みの人はログインできない
   def active_for_authentication?
-    super && !pending_approval?
+    super && !pending_approval? && !suspended? && !deleted?
   end
 
   def inactive_message
-    pending_approval? ? :pending_approval : super
+    return :pending_approval if pending_approval?
+    return :suspended if suspended?
+
+    super
+  end
+
+  # ログインできなくする。名前やコメントは残る。止められないときは false
+  def suspend!
+    if last_system_admin?
+      errors.add(:base, I18n.t('message.last_system_admin'))
+      return false
+    end
+
+    update_column(:suspended_at, Time.current)
+  end
+
+  def resume!
+    update_column(:suspended_at, nil)
+  end
+
+  # 行は残して中身を消す(コメントや担当の記録が残るように)。ユーザー名とメールは空ける
+  # 消せないときは false
+  def anonymize!
+    reason = deletion_blocker
+    if reason
+      errors.add(:base, reason)
+      return false
+    end
+
+    original = username
+    transaction do
+      image.purge_later if image.attached?
+      social_profiles.delete_all
+      access_tokens.delete_all
+      roles.to_a.each { |role| remove_role(role.name) }
+      group = personal_group
+      GroupUser.where(user_id: id).delete_all
+      if group
+        GroupProject.where(group_id: group.id).delete_all
+        group.delete
+      end
+      update_columns(
+        deleted_at: Time.current, deleted_username: original, suspended_at: nil, pending_approval: false,
+        username: "deleted-#{id}-#{SecureRandom.hex(4)}", email: "deleted-#{id}-#{SecureRandom.hex(4)}@invalid",
+        encrypted_password: '', reset_password_token: nil, reset_password_sent_at: nil, remember_created_at: nil,
+        updated_at: Time.current
+      )
+    end
+    reload
+    true
   end
 
   def login
@@ -118,7 +189,6 @@ class User < ApplicationRecord
 
   # 削除できない理由。削除できるときは nil
   def deletion_blocker
-    return I18n.t('message.cannot_delete_user_with_comments') if comments.exists?
     return I18n.t('message.last_system_admin') if last_system_admin?
 
     names = sole_admin_projects.map(&:title) + sole_admin_groups.map(&:name)
@@ -131,7 +201,7 @@ class User < ApplicationRecord
   end
 
   def last_system_admin?
-    has_role?(:system_admin) && !User.with_role(:system_admin).where.not(id: id).exists?
+    has_role?(:system_admin) && !User.with_role(:system_admin).merge(User.active).where.not(id: id).exists?
   end
 
   # 自分のほかにプロジェクト管理者がいないプロジェクト
@@ -160,6 +230,8 @@ class User < ApplicationRecord
   # end
 
   def user_image_url
+    return InitialAvatar.avatar_data_uri('?', size: 64) if deleted?
+
     if image.present?
       base64 = Base64.strict_encode64(image.download)
 

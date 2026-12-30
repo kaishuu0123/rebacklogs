@@ -20,7 +20,7 @@ class Api::TicketHistory
 
   def entries
     versions = @ticket.versions.reorder(:id).to_a
-    users = User.where(id: versions.map(&:whodunnit)).pluck(:id, :username).to_h
+    users = User.where(id: versions.map(&:whodunnit)).to_h { |user| [user.id, user.username] }
     states = versions.map { |version| version.object.present? ? PaperTrail.serializer.load(version.object) : nil }
 
     versions.each_with_index.filter_map do |version, index|

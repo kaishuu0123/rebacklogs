@@ -7,6 +7,7 @@ en:
       send_instructions: "You will receive an email with instructions for how to confirm your email address in a few minutes."
       send_paranoid_instructions: "If your email address exists in our database, you will receive an email with instructions for how to confirm your email address in a few minutes."
     failure:
+      suspended: "This account is suspended. Ask an administrator."
       pending_approval: "Your account is waiting for an administrator to approve it."
       already_authenticated: "You are already signed in."
       inactive: "Your account is not activated yet."

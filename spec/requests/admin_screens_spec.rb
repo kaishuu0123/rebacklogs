@@ -58,7 +58,7 @@ RSpec.describe 'Admin screens', type: :request do
       expect(response.body).to include(%(action="#{application_settings_user_management_path(sato)}"))
 
       delete application_settings_user_management_path(sato)
-      expect(User.exists?(sato.id)).to be(false)
+      expect(sato.reload).to be_deleted
     end
   end
 

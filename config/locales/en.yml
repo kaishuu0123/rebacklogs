@@ -282,6 +282,13 @@ en:
         note: System administrators see every group. Everyone else sees only the groups they belong to (header menu → “Groups”).
     user_managements:
       index:
+        suspended: "Suspended"
+        deleted: "Deleted"
+        include_deleted: "Show deleted"
+        original_name: "Was: %{name}"
+        resume: "Resume"
+        suspend: "Suspend %{name}"
+        confirm_suspend: "Suspend %{name}? They will not be able to sign in. Their name and comments stay."
         title: User Managements
         search: Search by name or email
         user: User
@@ -289,7 +296,7 @@ en:
         created_at: Registered
         edit: Edit %{name}
         delete: Delete %{name}
-        confirm_delete: Delete %{name}? This cannot be undone.
+        confirm_delete: "Delete %{name}? Their email, password and icon are erased and they are shown as \"Deleted user\". This cannot be undone."
         empty: No users found.
         count: 'Users: %{total}'
         status: Status
@@ -375,7 +382,12 @@ en:
     archive_banner:
       message: "This project is archived. You can only read it."
       restore: "Restore"
+  user:
+    deleted_name: "Deleted user"
   message:
+    cannot_suspend_yourself: "You cannot suspend yourself."
+    user_suspended: "%{name} was suspended."
+    user_resumed: "%{name} was resumed."
     project_archived: "The project was archived."
     project_unarchived: "The project was restored."
     project_archived: "The project was archived."

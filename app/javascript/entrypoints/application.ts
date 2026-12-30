@@ -3,6 +3,7 @@ import '~/lib/i18n';
 import * as Turbo from '@hotwired/turbo';
 import {
   Archive,
+  Ban,
   ChevronRight,
   Copy,
   createIcons,
@@ -44,6 +45,7 @@ const drawIcons = () =>
   createIcons({
     icons: {
       Archive,
+      Ban,
       ChevronRight,
       Copy,
       Eye,
