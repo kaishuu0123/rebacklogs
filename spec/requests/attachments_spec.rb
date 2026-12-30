@@ -96,6 +96,27 @@ RSpec.describe 'Attachments', type: :request do
     expect(response).to have_http_status(:forbidden)
   end
 
+  it 'keeps who added and who removed a file' do
+    upload
+    id = response.parsed_body['id']
+    delete "/projects/#{project.id}/stories/#{story.id}/attachments/#{id}.json"
+
+    versions = PaperTrail::Version.where(item_type: 'ActiveStorage::Attachment', item_id: id).order(:id)
+    expect(versions.pluck(:event, :whodunnit)).to eq([['create', user.id.to_s], ['destroy', user.id.to_s]])
+    expect(PaperTrail.serializer.load(versions.last.object_changes)['filename']).to eq(['memo.html', nil])
+  end
+
+  it 'does not record icons' do
+    expect { user.image.attach(io: StringIO.new(png), filename: 'me.png') }
+      .not_to(change { PaperTrail::Version.where(item_type: 'ActiveStorage::Attachment').count })
+  end
+
+  it 'removes the history with the project' do
+    upload
+    expect { project.destroy_with_contents! }
+      .to change { PaperTrail::Version.where(item_type: 'ActiveStorage::Attachment').count }.to(0)
+  end
+
   it 'removes the files with the project' do
     upload
     expect { project.destroy_with_contents! }.to have_enqueued_job(ActiveStorage::PurgeJob)
