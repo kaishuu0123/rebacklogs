@@ -13,6 +13,7 @@ import { useTranslation } from 'react-i18next';
 import { useIsNarrow } from '~/hooks/useMediaQuery';
 import DiscardDialog from './DiscardDialog';
 import { askDiscard } from './discard';
+import PanelResizer, { usePanelWidth } from './PanelResizer';
 import TicketModal from './TicketModal';
 import TicketDetail from './ticket/TicketDetail';
 import type { OpenTicket } from './useOpenTicket';
@@ -54,6 +55,9 @@ export default function TicketPanel({
   // スマホは下からのシート。全画面は、画面全体を覆う
   const narrow = useIsNarrow();
   const queryClient = useQueryClient();
+  const [width, setWidth] = usePanelWidth();
+  // 幅を変えられるのは、PC で横に並んでいるときだけ
+  const resizable = !narrow && !full;
   const panelRef = useRef<HTMLElement>(null);
   const openerRef = useRef<HTMLElement | null>(null);
   const [newTaskStoryId, setNewTaskStoryId] = useState<number | null>(null);
@@ -154,7 +158,7 @@ export default function TicketPanel({
     ? `fixed inset-x-0 bottom-0 z-40 flex flex-col overflow-y-auto overscroll-contain bg-background text-sm focus:outline-none ${full ? 'top-0' : 'h-[88dvh] rounded-t-2xl border-t shadow-2xl'}`
     : full
       ? 'min-w-0 flex-1 bg-background text-sm focus:outline-none'
-      : 'sticky top-0 w-[460px] shrink-0 overflow-y-auto border-l bg-background text-sm focus:outline-none';
+      : 'sticky top-0 shrink-0 overflow-y-auto border-l bg-background text-sm focus:outline-none';
   const crumbsAndBack = narrow ? (
     <>
       <button
@@ -199,8 +203,10 @@ export default function TicketPanel({
           className="fixed inset-0 z-30 bg-black/40"
         />
       )}
+      {resizable && <PanelResizer width={width} onChange={setWidth} />}
       <aside
         ref={panelRef}
+        style={resizable ? { width } : undefined}
         tabIndex={-1}
         aria-label={`${typeLabel} ${ticket.number}`}
         className={frame}

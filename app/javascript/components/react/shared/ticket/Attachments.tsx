@@ -99,14 +99,15 @@ export default function Attachments({
     >
       <div className="flex items-center justify-between gap-2">
         <span className="font-medium text-muted-foreground">
-          {t('attachment.title')}
-          {attachments.length > 0 && ` (${attachments.length})`}
+          {attachments.length > 0
+            ? t('attachment.titleWithCount', { total: attachments.length })
+            : t('attachment.title')}
         </span>
         {canWrite && (
           <button
             type="button"
             onClick={() => input.current?.click()}
-            className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-md px-2 hover:bg-accent max-md:h-11"
+            className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-input px-3 font-medium hover:bg-accent max-md:h-11"
           >
             <Paperclip size={14} /> {t('attachment.choose')}
           </button>
@@ -162,18 +163,25 @@ export default function Attachments({
             </li>
           ))}
           {uploading.map((u) => (
-            <li key={u.key} className="space-y-1 px-2.5 py-2">
-              <div className="flex gap-2">
-                <span className="min-w-0 flex-1 break-all">{u.name}</span>
-                <span className="text-xs text-muted-foreground">
-                  {u.percent}%
-                </span>
-              </div>
+            <li
+              key={u.key}
+              className="flex min-h-10 items-center gap-2 px-2.5 max-md:min-h-12"
+            >
+              <Paperclip
+                size={14}
+                className="shrink-0 text-muted-foreground"
+                aria-hidden="true"
+              />
+              <span className="min-w-0 flex-1 break-all">{u.name}</span>
               <progress
                 max={100}
                 value={u.percent}
-                className="block h-1 w-full appearance-none overflow-hidden rounded-full [&::-moz-progress-bar]:bg-primary [&::-webkit-progress-bar]:bg-muted [&::-webkit-progress-value]:bg-primary"
+                aria-label={u.name}
+                className="block h-1.5 w-[90px] shrink-0 appearance-none overflow-hidden rounded-full [&::-moz-progress-bar]:bg-primary [&::-webkit-progress-bar]:bg-muted [&::-webkit-progress-value]:bg-primary"
               />
+              <span className="w-9 shrink-0 text-right text-xs text-muted-foreground">
+                {u.percent}%
+              </span>
             </li>
           ))}
         </ul>

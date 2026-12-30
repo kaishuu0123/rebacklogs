@@ -166,6 +166,16 @@ claude mcp add --transport http rebacklogs https://rebacklogs.example.com/mcp \
 curl -u user:password -H "X-Rebacklogs-Token: <token>" https://rebacklogs.example.com/api/v1/projects
 ```
 
+## Attachments
+
+Files are kept on the server’s disk by default. Administrators can switch to S3 (or compatible storage) or Google Cloud Storage under “File storage” in the application settings.
+
+Deleting a file can occasionally be missed, for example when the server restarts. To delete files that are no longer attached to anything and are older than 2 days, run:
+
+```bash
+docker compose exec app bundle exec rails attachments:purge_unattached
+```
+
 ## Upgrading
 
 ### PostgreSQL major version upgrade
