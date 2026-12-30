@@ -27,6 +27,10 @@ Rails.application.routes.draw do
       patch :reorder, on: :collection
     end
 
+    resources :custom_fields, only: [:index, :create, :update, :destroy], constraints: { format: :json } do
+      patch :reorder, on: :collection
+    end
+
     resources :stories, controller: :tickets, type: Story, constraints: { format: :json } do
       resources :comments
       # タグは 1 件ずつ足し引きする(一覧を丸ごと送ると、同時に足した相手のぶんが消える)

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_30_000002) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_30_000003) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -81,6 +81,17 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_30_000002) do
     t.datetime "updated_at", null: false
     t.index ["ticket_id"], name: "index_comments_on_ticket_id"
     t.index ["user_id"], name: "index_comments_on_user_id"
+  end
+
+  create_table "custom_fields", force: :cascade do |t|
+    t.bigint "project_id", null: false
+    t.string "title", null: false
+    t.string "field_type", null: false
+    t.string "options", default: [], null: false, array: true
+    t.integer "sort_order", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["project_id"], name: "index_custom_fields_on_project_id"
   end
 
   create_table "group_projects", force: :cascade do |t|
@@ -274,6 +285,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_30_000002) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "generation_number", default: 0, null: false
+    t.jsonb "custom_values", default: {}, null: false
     t.index ["assignee_id"], name: "index_tickets_on_assignee_id"
     t.index ["project_id"], name: "index_tickets_on_project_id"
     t.index ["project_ticket_category_id"], name: "index_tickets_on_project_ticket_category_id"
@@ -324,6 +336,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_30_000002) do
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "comments", "tickets"
   add_foreign_key "comments", "users"
+  add_foreign_key "custom_fields", "projects"
   add_foreign_key "group_projects", "groups"
   add_foreign_key "group_projects", "projects"
   add_foreign_key "group_users", "groups"

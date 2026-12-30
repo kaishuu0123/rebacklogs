@@ -1,7 +1,14 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAccess } from '../access';
-import type { Story, TicketCategory, TicketStatus, User } from '../types';
+import type {
+  CustomField,
+  Story,
+  TicketCategory,
+  TicketStatus,
+  User,
+} from '../types';
+import CustomFieldInput from './CustomFieldInput';
 import PointInput from './PointInput';
 import SidebarCombobox from './SidebarCombobox';
 import type { Ticket, TicketType } from './types';
@@ -26,6 +33,8 @@ export default function TicketFields({
   statuses,
   onUpdate,
   tagSection,
+  customFields,
+  onUpdateCustom,
 }: {
   // grid はパネル（2 列）、stack は全画面の右の欄、column は新規作成のモーダル
   layout: 'grid' | 'stack' | 'column';
@@ -41,6 +50,8 @@ export default function TicketFields({
   statuses: TicketStatus[];
   onUpdate: (data: Record<string, number | null>) => void;
   tagSection: ReactNode;
+  customFields: CustomField[];
+  onUpdateCustom: (field: CustomField, value: string) => void;
 }) {
   const { t } = useTranslation();
   const { canWrite } = useAccess();
@@ -158,6 +169,15 @@ export default function TicketFields({
           onSave={(point) => onUpdate({ point })}
         />
       )}
+      {!isNew &&
+        customFields.map((field) => (
+          <CustomFieldInput
+            key={`${ticketId}-${field.id}`}
+            field={field}
+            initialValue={ticket?.custom_values?.[field.id] ?? ''}
+            onSave={(value) => onUpdateCustom(field, value)}
+          />
+        ))}
       {/* Tags */}
       {!isNew && <div className="col-span-full">{tagSection}</div>}
     </fieldset>

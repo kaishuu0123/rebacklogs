@@ -40,7 +40,7 @@ class Ability
   def public_abilities
     can [:read, :closed_sprints, :project_tags], Project, is_public: true
     can [:read, :closed_sprints, :kanban, :kanban_api], Sprint, project: { is_public: true }
-    can :read, [Story, Task, Ticket, ProjectTicketCategory, ProjectTicketStatus], project: { is_public: true }
+    can :read, [Story, Task, Ticket, ProjectTicketCategory, ProjectTicketStatus, CustomField], project: { is_public: true }
     can :read, Comment, ticket: { project: { is_public: true } }
   end
 
@@ -48,7 +48,7 @@ class Ability
   def reader_abilities(ids)
     can [:read, :closed_sprints, :users, :project_tags], Project, id: ids
     can [:read, :closed_sprints, :kanban, :kanban_api], Sprint, project_id: ids
-    can :read, [Story, Task, Ticket, ProjectTicketCategory, ProjectTicketStatus], project_id: ids
+    can :read, [Story, Task, Ticket, ProjectTicketCategory, ProjectTicketStatus, CustomField], project_id: ids
     can :read, Comment, ticket: { project_id: ids }
   end
 
@@ -63,7 +63,7 @@ class Ability
   # プロジェクト管理者
   def admin_abilities(ids)
     can :manage, Project, id: ids
-    can :manage, [ProjectTicketCategory, ProjectTicketStatus], project_id: ids
+    can :manage, [ProjectTicketCategory, ProjectTicketStatus, CustomField], project_id: ids
     can :destroy, Comment, ticket: { project_id: ids }
   end
 
@@ -82,13 +82,13 @@ class Ability
     end
 
     cannot :manage, Project, id: ids
-    cannot :manage, [Sprint, Story, Task, Ticket, ProjectTicketCategory, ProjectTicketStatus], project_id: ids
+    cannot :manage, [Sprint, Story, Task, Ticket, ProjectTicketCategory, ProjectTicketStatus, CustomField], project_id: ids
     cannot :manage, Comment, ticket: { project_id: ids }
 
     can [:read, :closed_sprints, :project_tags], Project, id: readable
     can :users, Project, id: links.distinct.pluck(:project_id)
     can [:read, :closed_sprints, :kanban, :kanban_api], Sprint, project_id: readable
-    can :read, [Story, Task, Ticket, ProjectTicketCategory, ProjectTicketStatus], project_id: readable
+    can :read, [Story, Task, Ticket, ProjectTicketCategory, ProjectTicketStatus, CustomField], project_id: readable
     can :read, Comment, ticket: { project_id: readable }
 
     can [:users, :settings, :groups, :add_group, :update_group, :delete_group, :unarchive, :destroy], Project, id: administrable

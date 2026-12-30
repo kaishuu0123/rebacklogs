@@ -158,7 +158,8 @@
       "label": "設定の区分",
       "general": "一般",
       "categories": "カテゴリ",
-      "statuses": "ステータス"
+      "statuses": "ステータス",
+      "fields": "カスタムフィールド"
     },
     "profile": "プロフィール",
     "categoryLead": "ストーリーに付ける分類です。色はバックログの行とバッジに使われます。並び順はドラッグで変えます。",
@@ -169,6 +170,25 @@
       "archiveLead": "一覧から外します。中身は読めますが、変更はできなくなります。いつでも戻せます。",
       "unarchive": "元に戻す",
       "unarchiveLead": "アーカイブをやめて、また変更できるようにします。"
+    },
+    "fields": {
+      "lead": "ストーリーとタスクに、このプロジェクトだけの項目を足せます。",
+      "add": "項目を追加",
+      "empty": "項目はまだありません。",
+      "name": "名前",
+      "type": "型",
+      "options": "選べる値",
+      "optionPlaceholder": "値を入れて Enter",
+      "types": {
+        "text": "テキスト",
+        "number": "数値",
+        "select": "選択",
+        "date": "日付"
+      },
+      "confirmDelete": "「{{name}}」を削除しますか？",
+      "confirmDeleteUsed": "「{{name}}」には {{count}} 件のチケットに値があります。値も一緒に消えます。削除しますか？",
+      "failedToSave": "保存できませんでした。同じ名前の項目がないか確かめてください。",
+      "failedToDelete": "削除できませんでした。"
     }
   },
   "message": {

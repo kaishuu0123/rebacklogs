@@ -43,6 +43,7 @@ export interface History {
 
 export interface Task {
   id: number;
+  custom_values?: Record<string, string>;
   generation_number: number;
   title: string;
   body: string | null;
@@ -66,6 +67,7 @@ export interface Task {
 
 export interface Story {
   id: number;
+  custom_values?: Record<string, string>;
   generation_number: number;
   title: string;
   body: string | null;
@@ -111,4 +113,11 @@ export interface StoryTask {
   ticket_number_with_ticket_prefix: string;
   project_ticket_status: string | null;
   assignee: string | null;
+}
+
+export interface CustomField {
+  id: number;
+  title: string;
+  field_type: 'text' | 'number' | 'select' | 'date';
+  options: string[];
 }

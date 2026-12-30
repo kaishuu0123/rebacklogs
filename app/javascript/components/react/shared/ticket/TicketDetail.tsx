@@ -10,6 +10,7 @@ import { useAccess } from '../access';
 import { showRejected } from '../RejectedNotice';
 import { ConflictError, latestGeneration, patchTicket } from '../ticketUpdate';
 import type {
+  CustomField,
   Story,
   StoryTask,
   Tag,
@@ -191,6 +192,14 @@ export default function TicketDetail({
     enabled: ticketType === 'stories',
   });
 
+  const { data: customFields = [] } = useQuery<CustomField[]>({
+    queryKey: ['customFields', projectId],
+    queryFn: () =>
+      api
+        .get<CustomField[]>(`/projects/${projectId}/custom_fields`)
+        .then((r) => r.data),
+  });
+
   const { data: availableTags = [] } = useQuery<Tag[]>({
     queryKey: ['projectTags', projectId],
     queryFn: () =>
@@ -339,6 +348,18 @@ export default function TicketDetail({
     });
   };
 
+  const updateCustomField = (field: CustomField, value: string) => {
+    if (!ticket) return;
+    updateFieldMutation.mutate({
+      data: { custom_values: { [field.id]: value } },
+      generation: ticket.generation_number,
+      operation: t('conflict.setField', {
+        field: field.title,
+        value: value || '-',
+      }),
+    });
+  };
+
   const createCommentMutation = useMutation({
     mutationFn: (body: string) =>
       api.post(`/projects/${projectId}/${ticketType}/${ticketId}/comments`, {
@@ -425,6 +446,8 @@ export default function TicketDetail({
       assignees={assignees}
       statuses={statuses}
       onUpdate={updateField}
+      customFields={customFields}
+      onUpdateCustom={updateCustomField}
       tagSection={
         <TicketTags
           tags={tags}

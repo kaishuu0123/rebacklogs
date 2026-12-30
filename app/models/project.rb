@@ -24,6 +24,7 @@ class Project < ApplicationRecord
   has_many :project_ticket_statuses
   has_many :project_ticket_categories
   has_many :tags
+  has_many :custom_fields
   has_one_attached :image
 
   validates :title, presence: true
@@ -56,7 +57,7 @@ class Project < ApplicationRecord
       # タスクはストーリーを参照しているので、先に外す
       Ticket.unscoped.where(ticket_id: ticket_ids).update_all(ticket_id: nil)
       mine.delete_all
-      [Tag, Sprint, ProjectTicketStatus, ProjectTicketCategory, GroupProject].each do |model|
+      [Tag, Sprint, ProjectTicketStatus, ProjectTicketCategory, CustomField, GroupProject].each do |model|
         model.where(project_id: id).delete_all
       end
       reload.destroy!
