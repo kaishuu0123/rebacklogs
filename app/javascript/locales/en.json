@@ -186,7 +186,7 @@
       "optionPlaceholder": "Type a value and press Enter",
       "types": {
         "text": "Text",
-        "number": "Number",
+        "number": "Ticket number",
         "select": "Choice",
         "date": "Date"
       },

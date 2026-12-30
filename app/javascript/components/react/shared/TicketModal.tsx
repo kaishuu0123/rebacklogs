@@ -31,7 +31,7 @@ export default function TicketModal({ open, onClose, ...props }: Props) {
     <Dialog open={open} onOpenChange={(o) => !o && handleClose()}>
       <DialogContent
         hideCloseButton
-        className="max-w-4xl max-h-[90vh] overflow-y-auto"
+        className="max-w-4xl max-h-[90dvh] overflow-y-auto max-md:w-[calc(100vw-1rem)] max-md:rounded-lg max-md:p-4"
       >
         <DialogTitle className="text-lg font-semibold">
           {props.ticketType === 'stories'

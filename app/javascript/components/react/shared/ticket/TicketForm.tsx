@@ -1,4 +1,4 @@
-import type { FormEvent, RefObject } from 'react';
+import type { FormEvent, ReactNode, RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Input } from '~/components/ui/input';
 import { Label } from '~/components/ui/label';
@@ -12,6 +12,7 @@ export default function TicketForm({
   isCreating,
   onSubmit,
   onCancel,
+  fields,
 }: {
   form: { title: string; body: string };
   setForm: (form: { title: string; body: string }) => void;
@@ -19,6 +20,8 @@ export default function TicketForm({
   isCreating: boolean;
   onSubmit: (e: FormEvent) => void;
   onCancel: () => void;
+  /** タイトルの下に入れる項目（担当者など） */
+  fields?: ReactNode;
 }) {
   const { t } = useTranslation();
   return (
@@ -34,6 +37,7 @@ export default function TicketForm({
           required
         />
       </div>
+      {fields}
       <div className="grid w-full gap-1.5">
         <Label>{t('ticket.body')}</Label>
         <MarkdownEditor

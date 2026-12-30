@@ -440,7 +440,7 @@ export default function TicketDetail({
 
   const fields = (
     <TicketFields
-      layout={isNew ? 'column' : wide ? 'stack' : 'grid'}
+      layout={isNew && !narrow ? 'column' : wide ? 'stack' : 'grid'}
       ticketId={ticketId}
       ticketType={ticketType}
       ticket={displayTicket}
@@ -482,9 +482,11 @@ export default function TicketDetail({
             isCreating={createMutation.isPending}
             onSubmit={handleSubmit}
             onCancel={onClose}
+            // 幅が狭いと横に並ばないので、タイトルと説明の間に入れる
+            fields={narrow ? fields : null}
           />
         </div>
-        {fields}
+        {!narrow && fields}
       </div>
     );
   }
