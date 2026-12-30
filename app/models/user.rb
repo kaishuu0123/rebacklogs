@@ -233,6 +233,11 @@ class User < ApplicationRecord
     return InitialAvatar.avatar_data_uri('?', size: 64) if deleted?
     return Rails.application.routes.url_helpers.user_icon_path(id, v: image.blob.id) if image.attached?
 
+    generated_image_url
+  end
+
+  # 画像を登録していないときの絵。data: の URL
+  def generated_image_url
     Identicon.data_url_for(email, 180)
   end
 
