@@ -10,6 +10,7 @@ RSpec.describe UnattachedFiles do
     old = blob(3.days.ago)
     recent = blob(1.day.ago)
     attached = blob(3.days.ago)
+    attached.update!(content_type: 'image/png') # アイコンには画像しか付けられない
     create(:user).image.attach(attached)
 
     expect(UnattachedFiles.purge(2.days.ago)).to have_attributes(deleted: 1, failed: 0)

@@ -120,7 +120,7 @@ export default function GeneralSettings({ projectId, archived }: Props) {
                   {t('settings.general.chooseImage')}
                   <input
                     type="file"
-                    accept="image/*"
+                    accept="image/png,image/jpeg,image/gif,image/webp"
                     onChange={(e) => {
                       setFile(e.target.files?.[0] ?? null);
                       e.target.value = '';

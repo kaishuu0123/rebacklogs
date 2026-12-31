@@ -62,6 +62,7 @@ class User < ApplicationRecord
   has_many :groups, through: :group_users
   has_many :tickets, foreign_key: :assignee_id, dependent: :nullify
   has_one_attached :image, dependent: :purge
+  include IconImage
   has_many :social_profiles, dependent: :destroy
   has_many :access_tokens, dependent: :delete_all
 

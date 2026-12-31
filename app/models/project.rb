@@ -26,6 +26,7 @@ class Project < ApplicationRecord
   has_many :tags
   has_many :custom_fields
   has_one_attached :image
+  include IconImage
 
   validates :title, presence: true
   validates :ticket_prefix, presence: true, uniqueness: true, format: { with: /[a-zA-Z]/}
