@@ -112,7 +112,7 @@ export default function TaskCard({
 }
 
 const numberClass =
-  'shrink-0 rounded-md border border-border bg-background px-1.5 py-px font-mono text-xs text-muted-foreground';
+  'shrink-0 rounded-md border border-border bg-background px-1.5 py-px font-mono text-[0.75rem] max-md:text-[0.8125rem] text-muted-foreground';
 
 // カードの中身。ドラッグ中の写しでも使う
 export function TaskCardBody({
