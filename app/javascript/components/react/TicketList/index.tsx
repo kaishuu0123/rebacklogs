@@ -284,10 +284,6 @@ function TicketListContent({
       >
         {/* スマホの画面名は、アプリのヘッダーに出す */}
         <div className="sticky top-0 z-10 flex items-center gap-1.5 bg-background px-5 py-3.5 max-md:hidden">
-          <a href={`/projects/${projectId}`} className="shrink-0">
-            {projectTitle}
-          </a>
-          <span className="text-muted-foreground/40">/</span>
           <h1 className="font-medium">{t('title.ticketList')}</h1>
           <span className="ml-auto">
             <SyncIndicator
@@ -716,13 +712,15 @@ function TicketRow({
       <td className="px-3 py-2 md:py-2.5">
         {value('type', row.type === 'tasks' ? 'task' : 'story', typeName)}
       </td>
-      <td className="w-full min-w-48 px-3 py-2 md:py-2.5">
+      <td className="w-full min-w-72 px-3 py-2 md:py-2.5">
         <button
           type="button"
           onClick={onOpen}
+          title={row.title}
           className="cursor-pointer text-left hover:underline"
         >
-          {row.title}
+          {/* 長いタイトルは 2 行まで。全文は詳細で読める */}
+          <span className="line-clamp-2 wrap-anywhere">{row.title}</span>
         </button>
       </td>
       <td className="px-3 py-2 md:py-2.5">

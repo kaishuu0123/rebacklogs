@@ -21,7 +21,7 @@ async function capture(page, filename) {
 
   // --- Default context (no theme) ---
   const context = await browser.newContext({
-    viewport: { width: 1280, height: 800 },
+    viewport: { width: 1520, height: 950 },
   });
   const page = await context.newPage();
 
@@ -33,6 +33,7 @@ async function capture(page, filename) {
   await page.waitForLoadState('networkidle');
 
   // Backlogs
+  // 長いタイトルが省略されない幅にする
   await page.goto(`${BASE_URL}${urls.backlogs_url}`);
   await capture(page, 'backlogs.png');
 
@@ -52,7 +53,7 @@ async function capture(page, filename) {
 
   for (const theme of themes) {
     const themeContext = await browser.newContext({
-      viewport: { width: 1280, height: 800 },
+      viewport: { width: 1520, height: 950 },
       storageState: {
         cookies: await context.cookies().catch(() => []),
         origins: [

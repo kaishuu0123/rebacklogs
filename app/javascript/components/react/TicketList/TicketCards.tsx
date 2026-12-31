@@ -51,11 +51,11 @@ export default function TicketCards({
             onClick={() => onOpen(row)}
             className={`min-w-0 flex-1 py-3 pr-3 text-left ${selectedIds ? '' : 'pl-3'}`}
           >
-            <span className="flex items-center gap-2">
-              <span className="shrink-0 rounded-md border bg-background px-1.5 py-px font-mono text-xs">
+            <span className="flex items-start gap-2">
+              <span className="mt-0.5 shrink-0 rounded-md border bg-background px-1.5 py-px font-mono text-xs">
                 {row.number}
               </span>
-              <span className="truncate">{row.title}</span>
+              <span className="line-clamp-2 wrap-anywhere">{row.title}</span>
             </span>
             <span className="mt-1.5 flex items-center gap-1.5 overflow-hidden whitespace-nowrap text-xs text-muted-foreground">
               {row.category && (

@@ -249,7 +249,7 @@
     "chooseAFile": "ファイルを選択 ...",
     "updateProjectSettingsSuccess": "プロジェクト設定を更新しました",
     "closedSprintDoesNotExists": "クローズされたスプリントはありません",
-    "sprintDoesNotExists": "スプリントがありません。右側のプロダクトバックログにある「スプリントを追加」ボタンでスプリントを作成してみましょう。",
+    "sprintDoesNotExists": "スプリントがありません。「スプリントを追加」ボタンで作成してみましょう。",
     "storyDoesNotExists": "ストーリーがありません。「ストーリーを追加」ボタンでストーリーを作成してみましょう。",
     "storyDoesNotExistsInSprint": "ストーリーがありません。Backlogs に追加したストーリーを D&D でスプリントに追加してみましょう",
     "dropHere": "ここにドロップ",
