@@ -217,14 +217,18 @@ export default function TicketDetail({
     enabled: !isNew,
   });
 
-  const invalidate = () => {
-    queryClient.invalidateQueries({
-      queryKey: [ticketType, ticketId, projectId],
-    });
+  const invalidateLists = () => {
     queryClient.invalidateQueries({ queryKey: ['sprints', projectId] });
     queryClient.invalidateQueries({ queryKey: ['kanban', projectId] });
     queryClient.invalidateQueries({ queryKey: ['closedSprints', projectId] });
     onSuccess?.();
+  };
+
+  const invalidate = () => {
+    queryClient.invalidateQueries({
+      queryKey: [ticketType, ticketId, projectId],
+    });
+    invalidateLists();
   };
 
   const createMutation = useMutation({
@@ -271,7 +275,8 @@ export default function TicketDetail({
     mutationFn: () =>
       api.delete(`/projects/${projectId}/${ticketType}/${ticketId}`),
     onSuccess: () => {
-      invalidate();
+      // 消したチケット自身は読み直さない(404 になる)
+      invalidateLists();
       onClose();
     },
     onError: (error) => {
