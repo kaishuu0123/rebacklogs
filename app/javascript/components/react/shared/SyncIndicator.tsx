@@ -62,7 +62,7 @@ export default function SyncIndicator({
       <TooltipProvider>
         <Tooltip>
           <TooltipTrigger asChild>
-            <span className="flex cursor-default items-center gap-1 text-xs text-destructive">
+            <span className="flex shrink-0 cursor-default items-center gap-1 whitespace-nowrap text-xs text-destructive">
               <AlertTriangle size={11} />
               {t('sync.unavailable')}
             </span>
@@ -80,7 +80,7 @@ export default function SyncIndicator({
       <TooltipProvider>
         <Tooltip>
           <TooltipTrigger asChild>
-            <span className="flex cursor-default items-center gap-1 text-xs text-muted-foreground/50">
+            <span className="flex shrink-0 cursor-default items-center gap-1 whitespace-nowrap text-xs text-muted-foreground/50">
               <WifiOff size={11} />
               {t('sync.reconnecting')}
             </span>
@@ -106,7 +106,7 @@ export default function SyncIndicator({
       <Tooltip>
         <TooltipTrigger asChild>
           <span
-            className={`flex cursor-default items-center gap-1 text-xs transition-colors duration-300 ${
+            className={`flex shrink-0 cursor-default items-center gap-1 whitespace-nowrap text-xs transition-colors duration-300 ${
               fresh ? 'text-green-500' : 'text-muted-foreground/50'
             }`}
           >
