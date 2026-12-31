@@ -31,8 +31,6 @@ export default function ProjectSettings({
 
 function ProjectSettingsInner({
   projectId,
-  projectTitle,
-  projectPath,
   activeTab,
   archived = false,
 }: Omit<Props, 'activeTab'> & { activeTab: Tab }) {
@@ -52,35 +50,31 @@ function ProjectSettingsInner({
     <div className="px-6 py-4 max-md:px-4 max-md:pt-0">
       {/* スマホの画面名は、アプリのヘッダーに出す */}
       <div className="flex items-center gap-2 max-md:hidden">
-        <a
-          href={projectPath}
-          className="text-sm text-muted-foreground hover:text-foreground"
-        >
-          {projectTitle}
-        </a>
-        <span className="text-muted-foreground/40">/</span>
         <h1 className="font-semibold">{t('settings.settings')}</h1>
       </div>
 
-      <nav
-        aria-label={t('settings.tabs.label')}
-        className="mt-4 flex gap-1 overflow-x-auto border-b max-md:mt-0"
-      >
-        {tabs.map((tab) => (
-          <a
-            key={tab.id}
-            href={tabUrl(tab.id)}
-            aria-current={activeTab === tab.id ? 'page' : undefined}
-            className={`-mb-px shrink-0 whitespace-nowrap border-b-2 px-3 py-2 text-sm transition-colors ${
-              activeTab === tab.id
-                ? 'border-primary text-foreground font-medium'
-                : 'border-transparent text-muted-foreground hover:text-foreground'
-            }`}
-          >
-            {tab.label}
-          </a>
-        ))}
-      </nav>
+      <div className="mt-4 border-b max-md:mt-0">
+        {/* 選んだタブの下線を枠に重ねる。タブ側でずらすと、縦のスクロールバーが出る */}
+        <nav
+          aria-label={t('settings.tabs.label')}
+          className="-mb-px flex gap-1 overflow-x-auto"
+        >
+          {tabs.map((tab) => (
+            <a
+              key={tab.id}
+              href={tabUrl(tab.id)}
+              aria-current={activeTab === tab.id ? 'page' : undefined}
+              className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-2 text-sm transition-colors ${
+                activeTab === tab.id
+                  ? 'border-primary text-foreground font-medium'
+                  : 'border-transparent text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              {tab.label}
+            </a>
+          ))}
+        </nav>
+      </div>
 
       <div className="py-4">
         {activeTab === 'general' && (

@@ -112,7 +112,7 @@ export default function TaskCard({
 }
 
 const numberClass =
-  'shrink-0 rounded-md border border-border bg-background px-1.5 py-px font-mono text-xs text-muted-foreground';
+  'shrink-0 rounded-md border border-border bg-background px-1.5 py-px font-mono text-[0.75rem] max-md:text-[0.8125rem] text-muted-foreground';
 
 // カードの中身。ドラッグ中の写しでも使う
 export function TaskCardBody({
@@ -124,9 +124,13 @@ export function TaskCardBody({
 }) {
   const { t } = useTranslation();
   return (
-    <div className="flex flex-col items-start gap-2 p-3 md:p-3.5 text-[0.9375rem] max-md:text-sm">
+    <div className="flex flex-col items-start gap-2 p-3 md:gap-1 md:px-2.5 md:py-2 text-xs max-md:text-sm">
       {number}
-      <div className="leading-snug break-words">
+      {/* 長い件名は 3 行まで。全文は重ねると出て、開いても読める */}
+      <div
+        className="w-full line-clamp-3 leading-snug break-words"
+        title={task.title}
+      >
         {task.is_done ? <s>{task.title}</s> : task.title}
       </div>
       {task.assignee ? (

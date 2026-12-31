@@ -137,7 +137,7 @@ export default function SprintHeader({ sprint, projectId, onChanged }: Props) {
   }
 
   return (
-    <div className="flex items-center justify-between gap-2 border-b py-1.5 pr-1.5 pl-3">
+    <div className="flex items-center justify-between gap-2 border-b py-1.5 pr-1.5 pl-3 md:py-[3px]">
       <div className="flex min-w-0 items-center gap-2">
         <div className="group/title flex min-w-0 items-center gap-1">
           <h3 className="truncate font-semibold">

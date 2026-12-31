@@ -54,8 +54,6 @@ export default function ClosedSprints(props: Props) {
 
 function ClosedSprintsInner({
   projectId,
-  projectTitle,
-  projectPath,
   initialTicket,
   initialFull,
   listPath,
@@ -109,13 +107,6 @@ function ClosedSprintsInner({
           <div className="max-w-[55rem]">
             {/* スマホの画面名は、アプリのヘッダーに出す */}
             <div className="flex items-center gap-2 max-md:hidden">
-              <a
-                href={projectPath}
-                className="text-muted-foreground hover:text-foreground"
-              >
-                {projectTitle}
-              </a>
-              <span className="text-muted-foreground/40">/</span>
               <h1 className="text-base font-semibold">
                 {t('title.closedSprints')}
               </h1>
@@ -223,7 +214,7 @@ function StoryRow({
   return (
     <li
       aria-current={isSelected || undefined}
-      className={`flex min-h-9 max-md:min-h-11 items-center gap-2 border-background py-1 md:py-1.5 pr-2.5 pl-3${isSelected ? ` ring-inset ${selectedRing}` : ''}`}
+      className={`flex min-h-9 max-md:min-h-11 items-center gap-2 border-border py-1 md:py-1.5 pr-2.5 pl-3${isSelected ? ` ring-inset ${selectedRing}` : ''}`}
       style={{ backgroundColor: catColor ?? undefined }}
     >
       <button
