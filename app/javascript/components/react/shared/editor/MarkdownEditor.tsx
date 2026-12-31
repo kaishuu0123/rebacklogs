@@ -13,7 +13,7 @@ import SourceEditor from './SourceEditor';
 import { markdownFor, UploadContext } from './upload';
 
 // 見たままの編集は大きいので、使うときに読み込む
-const WysiwygEditor = lazy(() => import('./WysiwygEditor'));
+const CrepeEditor = lazy(() => import('./CrepeEditor'));
 
 type Mode = 'wysiwyg' | 'source';
 const STORAGE_KEY = 'rebacklogs.editorMode';
@@ -68,7 +68,7 @@ export default function MarkdownEditor({
     setMode(next);
   };
 
-  const Field = mode === 'source' ? SourceEditor : WysiwygEditor;
+  const Field = mode === 'source' ? SourceEditor : CrepeEditor;
 
   return (
     <div className="space-y-1">
@@ -100,12 +100,10 @@ export default function MarkdownEditor({
       <div
         onPasteCapture={(e) => takeFiles(e, e.clipboardData)}
         onDropCapture={(e) => takeFiles(e, e.dataTransfer)}
-        className="relative overflow-hidden rounded-md border border-input bg-background focus-within:ring-1 focus-within:ring-ring"
+        className={`relative ${mode === 'source' ? 'overflow-hidden' : ''} rounded-md border border-input bg-background focus-within:ring-1 focus-within:ring-ring`}
       >
-        {!value && (
-          <div
-            className={`pointer-events-none absolute left-3 z-10 text-muted-foreground ${mode === 'source' ? 'top-2' : 'top-11 max-md:top-[52px]'}`}
-          >
+        {!value && mode === 'source' && (
+          <div className="pointer-events-none absolute top-2 left-3 z-10 text-muted-foreground">
             {placeholder}
           </div>
         )}
@@ -116,6 +114,7 @@ export default function MarkdownEditor({
             autoFocus={autoFocus}
             height={height}
             insertRef={insertRef}
+            placeholder={placeholder}
           />
         </Suspense>
       </div>
