@@ -103,18 +103,15 @@ export default function TicketView({
   return (
     <div className="space-y-4 min-w-0">
       {title.value === null ? (
-        <h2 className={`flex items-center font-semibold leading-snug ${size}`}>
-          {/* 長い件名は折り返さず、横に送って読む */}
-          <span className="kanban-scroll min-w-0 overflow-x-auto whitespace-nowrap">
-            {ticket.title}
-          </span>
+        <h2 className={`font-semibold leading-snug break-words ${size}`}>
+          {ticket.title}
           {canWrite && (
             <button
               type="button"
               onClick={title.begin}
               aria-label={t('action.editTitle')}
               title={t('action.editTitle')}
-              className="-my-1.5 ml-0.5 inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-md align-middle text-muted-foreground hover:bg-accent hover:text-foreground"
+              className="-my-1.5 ml-0.5 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-md align-middle text-muted-foreground hover:bg-accent hover:text-foreground"
             >
               <Pencil size={14} />
             </button>
