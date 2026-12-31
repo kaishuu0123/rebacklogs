@@ -712,13 +712,15 @@ function TicketRow({
       <td className="px-3 py-2 md:py-2.5">
         {value('type', row.type === 'tasks' ? 'task' : 'story', typeName)}
       </td>
-      <td className="w-full min-w-48 px-3 py-2 md:py-2.5">
+      <td className="w-full min-w-72 px-3 py-2 md:py-2.5">
         <button
           type="button"
           onClick={onOpen}
+          title={row.title}
           className="cursor-pointer text-left hover:underline"
         >
-          {row.title}
+          {/* 長いタイトルは 2 行まで。全文は詳細で読める */}
+          <span className="line-clamp-2 wrap-anywhere">{row.title}</span>
         </button>
       </td>
       <td className="px-3 py-2 md:py-2.5">
