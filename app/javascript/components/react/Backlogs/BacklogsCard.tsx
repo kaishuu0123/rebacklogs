@@ -47,7 +47,7 @@ export default function BacklogsCard({
 
   return (
     <div className="rounded-md border bg-card shadow-card text-sm">
-      <div className="flex flex-wrap items-center justify-between gap-1.5 border-b py-2 pr-2 pl-3 md:py-[5px]">
+      <div className="flex flex-wrap items-center justify-between gap-1.5 border-b py-2 pr-2 pl-3 md:py-[7px]">
         <h3 className="font-semibold">{t('title.productBacklogs')}</h3>
         {canWrite && (
           <div className="flex shrink-0 items-center gap-1.5 whitespace-nowrap max-md:hidden">
