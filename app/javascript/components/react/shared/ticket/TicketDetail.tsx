@@ -217,14 +217,18 @@ export default function TicketDetail({
     enabled: !isNew,
   });
 
-  const invalidate = () => {
-    queryClient.invalidateQueries({
-      queryKey: [ticketType, ticketId, projectId],
-    });
+  const invalidateLists = () => {
     queryClient.invalidateQueries({ queryKey: ['sprints', projectId] });
     queryClient.invalidateQueries({ queryKey: ['kanban', projectId] });
     queryClient.invalidateQueries({ queryKey: ['closedSprints', projectId] });
     onSuccess?.();
+  };
+
+  const invalidate = () => {
+    queryClient.invalidateQueries({
+      queryKey: [ticketType, ticketId, projectId],
+    });
+    invalidateLists();
   };
 
   const createMutation = useMutation({
@@ -271,7 +275,8 @@ export default function TicketDetail({
     mutationFn: () =>
       api.delete(`/projects/${projectId}/${ticketType}/${ticketId}`),
     onSuccess: () => {
-      invalidate();
+      // 消したチケット自身は読み直さない(404 になる)
+      invalidateLists();
       onClose();
     },
     onError: (error) => {
@@ -287,6 +292,10 @@ export default function TicketDetail({
     },
   });
 
+  // 保存ボタンのない操作は、保存できたことを知らせる。続けて操作しても 1 つにまとめる
+  const notifySaved = () =>
+    toast.success(t('message.saved'), { id: 'ticket-saved', duration: 2000 });
+
   // タグは 1 件ずつ足し引きする。バージョンでは比べない
   const updateTagsMutation = useMutation({
     mutationFn: ({ name, remove }: { name: string; remove: boolean }) => {
@@ -295,7 +304,10 @@ export default function TicketDetail({
         ? api.delete(url, { data: { name } })
         : api.post(url, { name });
     },
-    onSuccess: () => invalidate(),
+    onSuccess: () => {
+      notifySaved();
+      invalidate();
+    },
     onError: () => toast.error(t('message.failedToUpdate')),
   });
 
@@ -312,6 +324,7 @@ export default function TicketDetail({
       for (const edit of [titleEdit, bodyEdit]) {
         edit.advance(data.id, data.generation_number, snapshotOf(data));
       }
+      notifySaved();
       invalidate();
     },
     onError: (error, update) => {

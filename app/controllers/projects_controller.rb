@@ -76,13 +76,13 @@ class ProjectsController < ApplicationController
       return
     end
 
-    redirect_to projects_path, notice: 'Project was successfully created.'
+    redirect_to projects_path, notice: t('message.project_created')
   end
 
   def update
     respond_to do |format|
       if @project.update(project_params)
-        format.html { redirect_to projects_path, notice: 'Project was successfully updated.' }
+        format.html { redirect_to projects_path, notice: t('message.project_updated') }
         format.json { render :show, status: :ok, location: @project }
       else
         format.html { redirect_to settings_project_path(@project), alert: @project.errors.full_messages.to_sentence }

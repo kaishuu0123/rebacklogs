@@ -133,6 +133,15 @@ export function TaskCardBody({
       >
         {task.is_done ? <s>{task.title}</s> : task.title}
       </div>
+      {task.tags && task.tags.length > 0 && (
+        <div className="flex flex-wrap gap-1">
+          {task.tags.map((tag) => (
+            <span key={tag.id} className={numberClass}>
+              {tag.name}
+            </span>
+          ))}
+        </div>
+      )}
       {task.assignee ? (
         <span className="flex items-center gap-1.5 text-xs font-medium">
           {task.assignee.image && (

@@ -100,7 +100,7 @@ RSpec.describe 'Custom fields', type: :request do
       save_values({ number.id => '2' }, generation: generation)
 
       get project_story_path(project, story, format: :json)
-      expect(response.parsed_body['histories'].last['changes']).to eq([{ 'attribute' => 'number field', 'before' => '1', 'after' => '2' }])
+      expect(response.parsed_body['histories'].last['changes']).to eq([{ 'attribute' => 'number field', 'custom' => true, 'before' => '1', 'after' => '2' }])
 
       save_values({ number.id => '3' }, generation: generation)
       expect(response).to have_http_status(:conflict)

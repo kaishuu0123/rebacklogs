@@ -8,15 +8,17 @@ if @ticket.class == Story && project_ticket_category = @ticket.project_ticket_ca
   end
 end
 
-if @ticket.class == Story
-  json.tags do
-    json.array! @ticket.tags do |tag|
-      json.extract! tag, *Tag.attribute_names
-    end
+# タグはストーリーにもタスクにも付く
+json.tags do
+  json.array! @ticket.tags do |tag|
+    json.extract! tag, *Tag.attribute_names
   end
+end
 
+if @ticket.class == Story
   json.tasks do
-    json.array! @ticket.tasks do |task|
+    # 並び順はカンバンのマスごとの位置なので、ここでは番号順にする
+    json.array! @ticket.tasks.reorder(:ticket_number) do |task|
       json.extract! task, *Task.attribute_names
       json.project_ticket_status task&.project_ticket_status&.title
       json.assignee task.assignee&.username
@@ -100,6 +102,7 @@ if versions = @ticket.versions.where(event: 'update').order(:created_at)
       json.changes do
         json.array! changes do |change|
           json.attribute change[:attribute]
+          json.custom change[:custom] == true
           json.before change[:before]
           json.after change[:after]
         end
