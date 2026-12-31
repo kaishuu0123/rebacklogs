@@ -32,6 +32,7 @@ import { ConflictError, patchTicket } from '../shared/ticketUpdate';
 import type { BacklogsData, Story } from '../shared/types';
 import { type OpenTicket, useOpenTicket } from '../shared/useOpenTicket';
 import ViewerBanner from '../shared/ViewerBanner';
+import AddSprintButton from './AddSprintButton';
 import BacklogsCard from './BacklogsCard';
 import MoveTargets, { CHIP_PREFIX, sectionId } from './MoveTargets';
 import NewButtons from './NewButtons';
@@ -453,11 +454,14 @@ function BacklogsInner({
                         />
                       </div>
                     ))}
-                    {sprints.length === 0 && (
-                      <div className="inline-flex items-center gap-1 min-w-[380px] justify-center rounded-md border border-dashed bg-muted/20 p-6 text-muted-foreground">
-                        <Info size={16} /> {t('message.sprintDoesNotExists')}
-                      </div>
-                    )}
+                    <div className="min-w-[380px] space-y-3">
+                      {sprints.length === 0 && (
+                        <div className="flex items-center justify-center gap-1 rounded-md border border-dashed bg-muted/20 p-6 text-muted-foreground">
+                          <Info size={16} /> {t('message.sprintDoesNotExists')}
+                        </div>
+                      )}
+                      <AddSprintButton projectId={projectId} />
+                    </div>
                   </div>
                 ) : (
                   <div className="@container">
@@ -484,6 +488,10 @@ function BacklogsInner({
                             {t('message.sprintDoesNotExists')}
                           </div>
                         )}
+                        {/* カードの続きに見えないように、少し離す */}
+                        <div className="pt-1">
+                          <AddSprintButton projectId={projectId} />
+                        </div>
                       </div>
                       <div {...sectionOf(null)}>
                         <BacklogsCard

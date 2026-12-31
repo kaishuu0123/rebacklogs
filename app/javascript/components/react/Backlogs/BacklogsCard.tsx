@@ -9,7 +9,6 @@ import { useTranslation } from 'react-i18next';
 import { useAccess } from '../shared/access';
 import type { Story } from '../shared/types';
 import StoryListItem from './StoryListItem';
-import { useCreateSprint } from './useCreateSprint';
 
 interface Props {
   stories: Story[];
@@ -35,8 +34,6 @@ export default function BacklogsCard({
   const { canWrite } = useAccess();
   const { setNodeRef } = useDroppable({ id: 'sprint-null' });
 
-  const createSprintMutation = useCreateSprint(projectId);
-
   const filteredStories = searchKeyword
     ? stories.filter((s) => {
         const q = searchKeyword.toLowerCase();
@@ -50,26 +47,16 @@ export default function BacklogsCard({
 
   return (
     <div className="rounded-md border bg-card shadow-card text-sm">
-      <div className="flex flex-wrap items-center justify-between gap-1.5 border-b py-2 pr-2 pl-3">
+      <div className="flex flex-wrap items-center justify-between gap-1.5 border-b py-2 pr-2 pl-3 md:py-[5px]">
         <h3 className="font-semibold">{t('title.productBacklogs')}</h3>
         {canWrite && (
           <div className="flex shrink-0 items-center gap-1.5 whitespace-nowrap max-md:hidden">
             <button
               type="button"
               onClick={onNewStory}
-              aria-label={t('action.addStory')}
               className="inline-flex h-[30px] cursor-pointer items-center gap-1 rounded-lg border border-primary px-2.5 text-[0.9375rem] text-primary hover:bg-primary/10"
             >
-              <Plus size={14} /> {t('title.story')}
-            </button>
-            <button
-              type="button"
-              onClick={() => createSprintMutation.mutate()}
-              disabled={createSprintMutation.isPending}
-              aria-label={t('action.addSprint')}
-              className="inline-flex h-[30px] cursor-pointer items-center gap-1 rounded-lg border border-primary px-2.5 text-[0.9375rem] text-primary hover:bg-primary/10 disabled:opacity-50"
-            >
-              <Plus size={14} /> {t('ticket.sprint')}
+              <Plus size={14} /> {t('action.addStory')}
             </button>
           </div>
         )}

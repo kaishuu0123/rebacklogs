@@ -616,7 +616,7 @@ function KanbanInner({
                         {statuses.map((status) => (
                           <th
                             key={status.id}
-                            className="sticky top-0 z-10 bg-[color-mix(in_oklab,var(--muted)_30%,var(--background))] px-3 py-[9px] text-left text-[0.9375rem] font-medium text-muted-foreground shadow-[inset_-1px_-1px_0_var(--border)] last:shadow-[inset_0_-1px_0_var(--border)]"
+                            className="sticky top-0 z-10 bg-[color-mix(in_oklab,var(--muted)_30%,var(--background))] px-3 py-[9px] md:py-1.5 text-left text-[0.9375rem] font-medium text-muted-foreground shadow-[inset_-1px_-1px_0_var(--border)] last:shadow-[inset_0_-1px_0_var(--border)]"
                           >
                             {status.title}
                           </th>
@@ -796,7 +796,7 @@ function StoryRows({
       <tr>
         <td
           colSpan={statuses.length || 1}
-          className="h-10 border-b py-1 pr-3 pl-3"
+          className="h-10 border-b py-1 pr-3 pl-3 md:h-9 md:py-0.5"
           // カテゴリ色の帯。border だと、固定した見出しの行の上に重なって描かれる
           style={{ boxShadow: `inset 3px 0 0 ${catColor ?? 'transparent'}` }}
         >
@@ -924,11 +924,12 @@ function DroppableCell({
   return (
     <td
       ref={setNodeRef}
-      className={`border-r px-2 pt-2 align-top last:border-r-0 ${
+      className={`border-r px-2 pt-2 md:pt-1.5 align-top last:border-r-0 ${
         isOver ? 'bg-primary/5' : 'bg-background'
       }`}
     >
-      <div className="min-h-[134px]">{cards}</div>
+      {/* 行の高さはカードに合わせる。空でも落とせる高さは残す */}
+      <div className="min-h-[134px] md:min-h-[72px]">{cards}</div>
     </td>
   );
 }

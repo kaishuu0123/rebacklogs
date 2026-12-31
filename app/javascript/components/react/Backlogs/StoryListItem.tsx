@@ -159,7 +159,7 @@ export default function StoryListItem({
     <li
       ref={setNodeRef}
       style={{ ...style, ...bgStyle }}
-      className={`flex min-h-9 flex-col justify-center list-none border-b border-background py-1 md:py-1.5 pr-2.5 pl-1.5 text-sm${canWrite && !isEdit ? ' cursor-grab active:cursor-grabbing' : ''}${isSelected ? ` ring-inset ${selectedRing}` : ''} pointer-coarse:select-none pointer-coarse:[-webkit-touch-callout:none]`}
+      className={`flex min-h-9 md:min-h-[42px] flex-col justify-center list-none border-b border-background py-1 pr-2.5 pl-1.5 text-sm${canWrite && !isEdit ? ' cursor-grab active:cursor-grabbing' : ''}${isSelected ? ` ring-inset ${selectedRing}` : ''} pointer-coarse:select-none pointer-coarse:[-webkit-touch-callout:none]`}
       aria-current={isSelected || undefined}
       {...(canWrite ? attributes : undefined)}
       {...(canWrite && !isEdit ? listeners : undefined)}
