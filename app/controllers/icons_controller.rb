@@ -21,6 +21,9 @@ class IconsController < ApplicationController
     return head :not_found unless record.image.attached?
 
     blob = record.image.blob
+    # 前からある画像以外のファイルは、返さない
+    return send_generated(record) unless IconImage::TYPES.include?(blob.content_type)
+
     data = blob.download
     expires_in 1.year
     send_data data, type: blob.content_type, disposition: 'inline'
@@ -28,7 +31,7 @@ class IconsController < ApplicationController
     send_generated(record)
   end
 
-  # ファイルが見つからないときは、生成した絵を返す。
+  # ファイルが返せないときは、生成した絵を返す。
   # ファイルが戻ったら元の画像が出るように、キャッシュはさせない
   def send_generated(record)
     header, data = record.generated_image_url.split(',', 2)

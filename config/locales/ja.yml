@@ -40,6 +40,7 @@ ja:
   user:
     deleted_name: "削除されたユーザー"
   message:
+    icon_type_not_allowed: "アイコンには PNG、JPEG、GIF、WebP の画像を指定してください。"
     cannot_suspend_yourself: "自分自身は停止できません。"
     user_suspended: "%{name} を停止しました。"
     user_resumed: "%{name} を再開しました。"

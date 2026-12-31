@@ -441,6 +441,7 @@ en:
   user:
     deleted_name: "Deleted user"
   message:
+    icon_type_not_allowed: "Use a PNG, JPEG, GIF or WebP image for the icon."
     cannot_suspend_yourself: "You cannot suspend yourself."
     user_suspended: "%{name} was suspended."
     user_resumed: "%{name} was resumed."
