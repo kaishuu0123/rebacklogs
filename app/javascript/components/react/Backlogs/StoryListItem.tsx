@@ -283,7 +283,7 @@ export default function StoryListItem({
           {story.tags.map((tag) => (
             <span
               key={tag.id}
-              className="rounded border border-border bg-background px-1.5 py-0.5 text-sm"
+              className="rounded-md border border-border bg-background px-1.5 py-px font-mono text-xs text-foreground"
             >
               {tag.name}
             </span>

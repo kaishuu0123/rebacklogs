@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { useAccess } from '../shared/access';
 import type { Story } from '../shared/types';
 import StoryListItem from './StoryListItem';
+import { ticketNumberStyle } from './ticketNumberStyle';
 
 interface Props {
   stories: Story[];
@@ -46,7 +47,10 @@ export default function BacklogsCard({
     : stories;
 
   return (
-    <div className="rounded-md border bg-card shadow-card text-sm">
+    <div
+      className="rounded-md border bg-card shadow-card text-sm"
+      style={ticketNumberStyle(stories)}
+    >
       <div className="flex flex-wrap items-center justify-between gap-1.5 border-b py-2 pr-2 pl-3 md:py-[7px]">
         <h3 className="font-semibold">{t('title.productBacklogs')}</h3>
         {canWrite && (
