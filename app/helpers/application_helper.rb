@@ -23,18 +23,18 @@ module ApplicationHelper
     end
   end
 
-  def changes_from_version_helper(version)
+  def changes_from_version_helper(version, project_id)
     return [] if version.object_changes.blank?
 
     changes = YAML.unsafe_load(version.object_changes)
     changes.except('updated_at', 'generation_number')
            .reject { |_, (before, after)| before == after }
-           .flat_map { |key, (before, after)| describe_changes(key, before, after) }
+           .flat_map { |key, (before, after)| describe_changes(key, before, after, project_id) }
   end
 
   # カスタムフィールドは、項目ごとの変更に分ける。消した項目のぶんは出さない
-  def describe_changes(key, before, after)
-    return [describe_change(key, before, after)] unless key == 'custom_values'
+  def describe_changes(key, before, after, project_id)
+    return [describe_change(key, before, after, project_id)] unless key == 'custom_values'
 
     before = Ticket.custom_values_from_history(before)
     after = Ticket.custom_values_from_history(after)
@@ -45,7 +45,7 @@ module ApplicationHelper
   end
 
   # ID で持つ項目は、名前にして返す
-  def describe_change(key, before, after)
+  def describe_change(key, before, after, project_id)
     model, attribute, label = {
       'assignee_id' => [User, 'assignee', :username],
       'sprint_id' => [Sprint, 'sprint', :title],
@@ -54,10 +54,12 @@ module ApplicationHelper
     }[key]
     return { attribute: key, before: before, after: after } unless model
 
+    # 履歴に残った ID が別のプロジェクトのものでも、名前は出さない
+    records = model == User ? User.all : model.where(project_id: project_id)
     {
       attribute: attribute,
-      before: model.find_by(id: before)&.public_send(label) || 'None',
-      after: model.find_by(id: after)&.public_send(label) || 'None'
+      before: records.find_by(id: before)&.public_send(label) || 'None',
+      after: records.find_by(id: after)&.public_send(label) || 'None'
     }
   end
 end
