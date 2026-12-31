@@ -214,7 +214,7 @@ function StoryRow({
   return (
     <li
       aria-current={isSelected || undefined}
-      className={`flex min-h-9 max-md:min-h-11 items-center gap-2 border-background py-1 md:py-1.5 pr-2.5 pl-3${isSelected ? ` ring-inset ${selectedRing}` : ''}`}
+      className={`flex min-h-9 max-md:min-h-11 items-center gap-2 border-border py-1 md:py-1.5 pr-2.5 pl-3${isSelected ? ` ring-inset ${selectedRing}` : ''}`}
       style={{ backgroundColor: catColor ?? undefined }}
     >
       <button
