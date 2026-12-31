@@ -78,7 +78,10 @@ export default function CommentsTab({
             {(canAdmin || (canWrite && c.user.id === userId)) && (
               <button
                 type="button"
-                onClick={() => onDelete(c.id)}
+                onClick={() => {
+                  if (confirm(t('message.areYouSure'))) onDelete(c.id);
+                }}
+                aria-label={t('action.delete')}
                 className="text-destructive hover:text-destructive/80"
               >
                 <Trash2 size={16} />

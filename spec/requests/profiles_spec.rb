@@ -32,3 +32,14 @@ RSpec.describe 'Profiles', type: :request do
     end
   end
 end
+
+RSpec.describe '画面のメッセージの言語', type: :request do
+  let(:user) { create(:user) }
+
+  it '日本語の画面では、日本語で出る' do
+    sign_in user
+    patch '/profiles', params: { user: { username: user.username } }, headers: { 'Accept-Language' => 'ja' }
+
+    expect(flash[:notice]).to eq(I18n.t('message.profile_updated', locale: :ja))
+  end
+end

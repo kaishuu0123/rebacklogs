@@ -24,5 +24,6 @@ class ProjectTicketStatus < ApplicationRecord
 
   belongs_to :project
 
-  has_many :tickets, dependent: :nullify
+  # チケットが残っているステータスは削除できない。消すと、カンバンに出す列がなくなる
+  has_many :tickets, dependent: :restrict_with_error
 end

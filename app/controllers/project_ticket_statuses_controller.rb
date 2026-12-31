@@ -43,9 +43,12 @@ class ProjectTicketStatusesController < ApplicationController
 
   def destroy
     authorize! :manage, @project_ticket_status
-    @project_ticket_status.destroy
     respond_to do |format|
-      format.json { head :no_content }
+      if @project_ticket_status.destroy
+        format.json { head :no_content }
+      else
+        format.json { render json: { error: 'in_use' }, status: :unprocessable_entity }
+      end
     end
   end
 

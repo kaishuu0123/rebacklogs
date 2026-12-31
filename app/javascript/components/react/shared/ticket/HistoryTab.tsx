@@ -1,6 +1,6 @@
 import { ArrowDown, ArrowRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import type { History } from '../types';
+import type { History, HistoryChange } from '../types';
 
 export default function HistoryTab({ histories }: { histories?: History[] }) {
   const { t } = useTranslation();
@@ -11,6 +11,17 @@ export default function HistoryTab({ histories }: { histories?: History[] }) {
       </div>
     );
   }
+
+  const label = (change: HistoryChange) =>
+    change.custom
+      ? change.attribute
+      : t(`field.${change.attribute}`, { defaultValue: change.attribute });
+  const show = (value: HistoryChange['before']) => {
+    if (value === null || value === '') return t('message.none');
+    if (typeof value === 'boolean')
+      return t(value ? 'message.yes' : 'message.no');
+    return value;
+  };
 
   return (
     <div className="space-y-3 text-sm">
@@ -24,28 +35,28 @@ export default function HistoryTab({ histories }: { histories?: History[] }) {
           </p>
           {h.changes.map((change) => (
             <div key={change.attribute} className="mt-2">
-              {change.attribute === 'body' ? (
+              {!change.custom && change.attribute === 'body' ? (
                 <div>
-                  <p className="font-semibold">{change.attribute}</p>
+                  <p className="font-semibold">{label(change)}</p>
                   <pre className="rounded bg-destructive/10 p-2 text-sm whitespace-pre-wrap break-words">
-                    {change.before}
+                    {show(change.before)}
                   </pre>
                   <div className="flex justify-center py-1">
                     <ArrowDown size={16} className="text-muted-foreground" />
                   </div>
                   <pre className="rounded bg-green-50 p-2 text-sm whitespace-pre-wrap break-words">
-                    {change.after}
+                    {show(change.after)}
                   </pre>
                 </div>
               ) : (
                 <div className="flex flex-wrap items-center gap-2 break-all">
-                  <span className="w-24 font-semibold">{change.attribute}</span>
+                  <span className="w-24 font-semibold">{label(change)}</span>
                   <span className="rounded bg-destructive/10 px-1">
-                    {change.before}
+                    {show(change.before)}
                   </span>
                   <ArrowRight size={16} className="text-muted-foreground" />
                   <span className="rounded bg-green-50 px-1">
-                    {change.after}
+                    {show(change.after)}
                   </span>
                 </div>
               )}

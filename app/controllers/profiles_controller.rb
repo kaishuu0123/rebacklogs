@@ -7,7 +7,7 @@ class ProfilesController < ApplicationController
   def update
     respond_to do |format|
       if current_user.update(profile_params)
-        format.html { redirect_to profiles_path, notice: 'Profile was successfully updated.' }
+        format.html { redirect_to profiles_path, notice: t('message.profile_updated') }
       else
         format.html { render :index, status: :unprocessable_entity }
       end
@@ -19,7 +19,7 @@ class ProfilesController < ApplicationController
       if current_user.update_with_password(password_params)
         # パスワードを変更するとログアウトしてしまうので、再ログインが必要
         sign_in(current_user, bypass: true)
-        format.html { redirect_to profiles_path, notice: 'Password was successfully updated.' }
+        format.html { redirect_to profiles_path, notice: t('message.password_updated') }
       else
         format.html { render :index }
       end
@@ -30,14 +30,14 @@ class ProfilesController < ApplicationController
   #   current_user.use_gravatar_icon
 
   #   respond_to do |format|
-  #     format.html { redirect_to profiles_path, notice: 'Profile was successfully updated.' }
+  #     format.html { redirect_to profiles_path, notice: t('message.profile_updated') }
   #   end
   # end
 
   def destroy_image
     current_user.image.purge
 
-    redirect_to profiles_path, notice: 'Profile was successfully updated.'
+    redirect_to profiles_path, notice: t('message.profile_updated')
   end
 
   private

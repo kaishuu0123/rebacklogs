@@ -234,7 +234,11 @@
     "notFound": "Not found",
     "failedToReorder": "Could not save the order.",
     "howToCloseSprint": "Close a sprint from its \"…\" menu and it will be listed here.",
-    "saved": "Saved"
+    "saved": "Saved",
+    "cannotDeleteStatusInUse": "This status can't be deleted while tickets use it. Change their status first.",
+    "none": "None",
+    "yes": "Yes",
+    "no": "No"
   },
   "sync": {
     "unavailable": "sync unavailable",

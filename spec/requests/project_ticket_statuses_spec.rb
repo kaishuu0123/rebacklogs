@@ -86,5 +86,19 @@ RSpec.describe 'ProjectTicketStatuses', type: :request do
         expect(response).to have_http_status(:no_content)
       end
     end
+
+    context 'そのステータスのチケットがあるとき' do
+      before { sign_in user }
+
+      it '削除できず、チケットのステータスも変わらない' do
+        story = create(:story, project: project, project_ticket_status: status)
+
+        delete project_project_ticket_status_path(project, status), as: :json
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response.parsed_body['error']).to eq('in_use')
+        expect(story.reload.project_ticket_status_id).to eq(status.id)
+      end
+    end
   end
 end
