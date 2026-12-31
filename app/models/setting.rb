@@ -43,6 +43,9 @@ class Setting < RailsSettings::Base
   # 添付ファイル 1 つの大きさの上限(MB)
   field :attachment_max_megabytes, type: :integer, default: 20
 
+  # 添付とアイコンを合わせた上限(MB)。0 なら制限しない
+  field :attachment_total_max_megabytes, type: :integer, default: 0
+
   def self.attachment_max_bytes
     attachment_max_megabytes.megabytes
   end

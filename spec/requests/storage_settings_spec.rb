@@ -21,6 +21,17 @@ RSpec.describe 'Storage settings', type: :request do
     patch application_settings_storage_path, params: { kind: kind, max_megabytes: max, kind => values }
   end
 
+  it 'saves the total limit, and empty means no limit' do
+    patch application_settings_storage_path, params: { kind: 'disk', max_megabytes: '20', total_max_megabytes: '500' }
+    expect(Setting.attachment_total_max_megabytes).to eq(500)
+
+    get application_settings_storage_path
+    expect(response.body).to include('value="500"')
+
+    patch application_settings_storage_path, params: { kind: 'disk', max_megabytes: '20', total_max_megabytes: '' }
+    expect(Setting.attachment_total_max_megabytes).to eq(0)
+  end
+
   it 'is for administrators only' do
     sign_in create(:user)
     save('s3', s3)

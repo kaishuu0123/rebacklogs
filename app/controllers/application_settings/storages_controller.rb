@@ -23,10 +23,15 @@ class ApplicationSettings::StoragesController < ApplicationController
     megabytes = Integer(params[:max_megabytes].to_s, exception: false)
 
     @service.errors.add(:base, t('storage_services.errors.size', max: MAX_MEGABYTES)) unless megabytes&.between?(1, MAX_MEGABYTES)
+    # 空は、制限しない
+    total = Integer(params[:total_max_megabytes].presence || '0', 10, exception: false)
+    @service.errors.add(:base, t('storage_services.errors.total_size')) unless total && total >= 0
+
     check_connection if @service.errors.empty?
     return render :show, status: :unprocessable_content if @service.errors.any?
 
     Setting.attachment_max_megabytes = megabytes
+    Setting.attachment_total_max_megabytes = total
     @service.activate!
     StorageSwitch.ensure_current!
     redirect_to application_settings_storage_path, notice: t('storage_services.saved'), status: :see_other

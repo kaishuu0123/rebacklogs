@@ -13,6 +13,8 @@ class TicketAttachmentsController < ApplicationController
       return render json: { error: 'too_large', max_bytes: Setting.attachment_max_bytes }, status: :content_too_large
     end
 
+    return render json: { error: 'storage_full' }, status: :unprocessable_content if StorageQuota.exceeded_by?(file.size)
+
     blob = ActiveStorage::Blob.create_and_upload!(io: file.tempfile, filename: file.original_filename,
                                                   content_type: file.content_type)
     attachment = ActiveStorage::Attachment.create!(name: 'files', record: @ticket, blob: blob)
