@@ -51,7 +51,8 @@
     "send": "送信",
     "clearPeriod": "期間をなしにする",
     "confirmPeriod": "決定",
-    "editPeriod": "期間を変更"
+    "editPeriod": "期間を変更",
+    "removeTag": "タグ「{{name}}」を外す"
   },
   "title": {
     "relatedTasks": "関連するタスク",
