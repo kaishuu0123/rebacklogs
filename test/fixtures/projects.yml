@@ -5,6 +5,7 @@
 # Table name: projects
 #
 #  id            :bigint           not null, primary key
+#  archived_at   :datetime
 #  body          :text
 #  is_public     :boolean          default(FALSE)
 #  ticket_prefix :string           not null

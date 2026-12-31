@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import SprintHeader from '../shared/SprintHeader';
 import type { Sprint } from '../shared/types';
 import StoryListItem from './StoryListItem';
+import { ticketNumberStyle } from './ticketNumberStyle';
 
 interface Props {
   sprint: Sprint;
@@ -42,6 +43,7 @@ export default function SprintCard({
   return (
     <div
       className={`rounded-md border bg-card shadow-card text-sm ${sprint.closed ? 'opacity-70' : ''}`}
+      style={ticketNumberStyle(sprint.stories)}
     >
       <SprintHeader
         sprint={sprint}

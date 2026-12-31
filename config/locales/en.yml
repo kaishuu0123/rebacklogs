@@ -30,20 +30,13 @@
 # available at https://guides.rubyonrails.org/i18n.html.
 
 en:
-  hello: "Hello world"
   mobile_title:
     settings: Settings
     ticket_list: Tickets
     closed_sprints: Closed sprints
   actions:
-    sign_in: Sign in
-    sign_out: Sign out
     create_project: Create project
-    back: Back
     upload: Upload
-    user_settings: User settings
-    remove: Remove
-    settings: Settings
   access_tokens:
     title: "Access tokens"
     name: "Name"
@@ -184,14 +177,14 @@ en:
     common:
       sidebar:
         storage: "File storage"
-        general_settings: General Settings
-        group_managements: Group Managements
-        user_managements: User Managements
+        general_settings: General settings
+        group_managements: Groups
+        user_managements: Users
         external_logins: External login
         access_tokens: "Token management"
     dashboard:
       index:
-        title: "General Settings"
+        title: "General settings"
         site: "Site"
         site_name: "Site name"
         site_name_note: "Shown at the top left of the screen and in the browser tab."
@@ -240,7 +233,7 @@ en:
         username_attribute_note: "When empty, username, uid and similar names are tried. For an email-like value, the part before @ is used. Applies to new accounts only."
       index:
         idp_examples: Entra ID, Okta, Keycloak and others
-        new_user_policy: New people
+        new_user_policy: New users
         link: Linking to existing users
         title: External login
         local_note: Username and password
@@ -287,7 +280,7 @@ en:
         claim_value: Value
         trust_unverified_email: Treat the email as verified even if the provider does not say so
         trust_unverified_email_note: For providers that do not return email_verified, such as Entra ID.
-        new_user_policy: New people
+        new_user_policy: New users
         new_user_policy_lead: What happens to someone who signs in this way for the first time.
         new_user_policies:
           create:
@@ -327,7 +320,7 @@ en:
         save: Save
     group_managements:
       index:
-        title: Group Managements
+        title: Groups
         show_personal: Show personal groups
         group: Group
         kind: Kind
@@ -348,7 +341,7 @@ en:
         resume: "Resume"
         suspend: "Suspend %{name}"
         confirm_suspend: "Suspend %{name}? They will not be able to sign in. Their name and comments stay."
-        title: User Managements
+        title: Users
         search: Search by name or email
         user: User
         role: Role
@@ -380,7 +373,7 @@ en:
         revoke: Revoke
         confirm_revoke: Revoke this invitation link?
       edit:
-        title: User Managements
+        title: Users
         choose_image: Choose image
         remove_image: Remove image
         role: Role
@@ -402,12 +395,12 @@ en:
       count:
         one: "%{count} project"
         other: "%{count} projects"
-      project_does_not_exists: "Project doesn't exist. Create one with the \"Create Project\" button."
-      project_does_not_exists_when_keywords: "No project was found."
+      project_does_not_exists: "No projects yet. Create one with the \"Create project\" button."
+      project_does_not_exists_when_keywords: "No projects found."
       is_public: Public
       archived: Archived
       include_archived: Show archived
-      is_not_exists_own_project: "Can't find your own project. Create your project with the \"Create Project\" button."
+      is_not_exists_own_project: "You don't have a project yet. Create one with the \"Create project\" button."
     form:
       required: Required
       optional: Optional
@@ -452,8 +445,6 @@ en:
     user_resumed: "%{name} was resumed."
     project_archived: "The project was archived."
     project_unarchived: "The project was restored."
-    project_archived: "The project was archived."
-    project_unarchived: "The project was restored."
     access_token_revoked: "Revoked \"%{name}\"."
     invitation_revoked: "The invitation link was revoked."
     invitation_required: "You need an invitation link to sign up. Ask an administrator."
@@ -486,7 +477,7 @@ en:
   activerecord:
     attributes:
       project:
-        is_public: Public Project?
+        is_public: Public project?
       group:
         name: Group name
       user:

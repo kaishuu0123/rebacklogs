@@ -1,3 +1,4 @@
+import { X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAccess } from '../access';
 import type { Tag } from '../types';
@@ -27,16 +28,19 @@ export default function TicketTags({
         {tags.map((name) => (
           <span
             key={name}
-            className="flex items-center gap-0.5 rounded border border-border bg-background px-1.5 py-0.5 text-sm"
+            className="flex items-stretch overflow-hidden rounded-md border border-border bg-background font-mono text-xs"
           >
-            {name}
+            <span className="px-1.5 py-0.5">{name}</span>
             {canWrite && (
+              // 区切り線を入れて、タグの名前とは別の、押せる部分に見せる
               <button
                 type="button"
                 onClick={() => onRemove(name)}
-                className="text-foreground hover:text-foreground"
+                aria-label={t('action.removeTag', { name })}
+                title={t('action.removeTag', { name })}
+                className="flex w-6 cursor-pointer items-center justify-center border-l border-border text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
               >
-                ×
+                <X size={12} aria-hidden />
               </button>
             )}
           </span>
