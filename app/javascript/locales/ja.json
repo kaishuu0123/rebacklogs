@@ -448,6 +448,7 @@
     "delete": "{{name}} を削除",
     "confirmDelete": "{{name}} を削除しますか？ 元に戻せません。",
     "limit": "1 ファイル {{size}} まで。",
+    "storageFull": "保存できる容量の上限に達したため、アップロードできません。",
     "tooLarge": "{{name}} は大きすぎます（{{size}} まで）",
     "failed": "{{name}} を添付できませんでした"
   },

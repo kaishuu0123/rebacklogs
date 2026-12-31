@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { isAxiosError } from 'axios';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -74,7 +75,12 @@ export default function GeneralSettings({ projectId, archived }: Props) {
       setFile(null);
       queryClient.invalidateQueries({ queryKey: ['project', projectId] });
     },
-    onError: () => toast.error(t('message.failedToUpdateProjectSettings')),
+    // アイコンを断られたときは、サーバーが理由を返す
+    onError: (error) =>
+      toast.error(
+        (isAxiosError(error) && error.response?.data?.base?.[0]) ||
+          t('message.failedToUpdateProjectSettings'),
+      ),
   });
 
   const deleteImageMutation = useMutation({

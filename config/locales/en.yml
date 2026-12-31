@@ -130,6 +130,7 @@ en:
       secret: "Enter the secret access key"
       endpoint: "The endpoint must start with http:// or https://"
       credentials: "Enter a service account key (JSON)"
+      total_size: "The total limit must be a whole number, 0 or more"
       size: "The limit must be a whole number from 1 to %{max}"
   application_settings:
     storages:
@@ -161,6 +162,8 @@ en:
         test: "Test connection"
         testing: "Testing…"
         test_failed: "Could not run the test"
+        total_max_size: "Total size limit"
+        total_max_size_note: "Attachments and icons together. Leave empty for no limit. %{used} in use."
         max_size: "Size limit per file"
         max_size_note: "Applies to attachments. If there is a proxy in front, check its limit too."
         old_files: "Existing files are still read from where they are. They are not moved."
@@ -441,6 +444,8 @@ en:
   user:
     deleted_name: "Deleted user"
   message:
+    icon_too_large: "The icon image can be up to %{max} MB."
+    storage_full: "Uploads are not possible because the storage limit has been reached."
     icon_type_not_allowed: "Use a PNG, JPEG, GIF or WebP image for the icon."
     cannot_suspend_yourself: "You cannot suspend yourself."
     user_suspended: "%{name} was suspended."

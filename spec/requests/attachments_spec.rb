@@ -72,6 +72,18 @@ RSpec.describe 'Attachments', type: :request do
     expect(story.files.count).to eq(0)
   end
 
+  it 'refuses a file once the total limit is reached' do
+    Setting.attachment_total_max_megabytes = 1
+    upload(body: 'a' * 600.kilobytes)
+    expect(response).to have_http_status(:created)
+
+    upload(body: 'a' * 600.kilobytes)
+
+    expect(response).to have_http_status(:unprocessable_content)
+    expect(response.parsed_body['error']).to eq('storage_full')
+    expect(story.files.count).to eq(1)
+  end
+
   it 'deletes a file, only through its own ticket' do
     other = create(:story, project: project, project_ticket_status: status)
     upload
