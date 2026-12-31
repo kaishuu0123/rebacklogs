@@ -32,7 +32,7 @@ function Chip({
           .getElementById(sectionId(sprintId))
           ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
       }
-      className={`h-10 min-w-0 flex-1 basis-20 truncate rounded-lg border px-2 text-[13px] ${
+      className={`h-10 min-w-0 flex-1 basis-20 truncate rounded-lg border px-2 text-[0.9375rem] ${
         isOver
           ? 'border-primary bg-primary text-primary-foreground'
           : dragging
@@ -73,7 +73,7 @@ export default function MoveTargets({
         <button
           type="button"
           onClick={() => setExpanded(true)}
-          className="h-10 shrink-0 rounded-lg border border-input bg-background px-3 text-[13px]"
+          className="h-10 shrink-0 rounded-lg border border-input bg-background px-3 text-[0.9375rem]"
         >
           {t('action.moreSprints', { count: rest })}
         </button>

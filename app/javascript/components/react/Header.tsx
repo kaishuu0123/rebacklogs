@@ -91,7 +91,7 @@ function DemoThemePicker() {
             <span className="flex gap-0.5">
               <span className="h-3.5 w-3.5 rounded-full border border-black/10 bg-zinc-900" />
             </span>
-            <span className="text-[10px] leading-tight">Default</span>
+            <span className="text-xs leading-tight">Default</span>
           </button>
 
           {THEME_PREVIEWS.map((theme) => (
@@ -118,7 +118,7 @@ function DemoThemePicker() {
                 />
               </span>
               <span
-                className="line-clamp-1 text-[10px] leading-tight"
+                className="line-clamp-1 text-xs leading-tight"
                 style={{ color: theme.primary }}
               >
                 {theme.label}

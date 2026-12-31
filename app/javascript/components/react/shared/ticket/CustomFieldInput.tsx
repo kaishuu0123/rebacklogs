@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import type { CustomField } from '../types';
 
 const inputClass =
-  'h-[34px] w-full min-w-0 rounded-lg border border-border bg-background px-2 text-[13px] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring';
+  'h-[34px] w-full min-w-0 rounded-lg border border-border bg-background px-2 text-[0.9375rem] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring';
 
 // 打つ欄は離れたときに、選ぶ欄は選んだときに保存する。空は「消す」
 export default function CustomFieldInput({

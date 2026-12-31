@@ -124,7 +124,7 @@ export function TaskCardBody({
 }) {
   const { t } = useTranslation();
   return (
-    <div className="flex flex-col items-start gap-2 p-3 text-[13px] max-md:text-sm">
+    <div className="flex flex-col items-start gap-2 p-3 md:p-3.5 text-[0.9375rem] max-md:text-sm">
       {number}
       <div className="leading-snug break-words">
         {task.is_done ? <s>{task.title}</s> : task.title}

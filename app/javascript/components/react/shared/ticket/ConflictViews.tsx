@@ -29,7 +29,7 @@ export function ConflictPanel({
     <div className="@container space-y-3">
       <div
         role="alert"
-        className="flex gap-2.5 rounded-lg bg-destructive/10 px-3 py-2.5 text-[13px] leading-relaxed"
+        className="flex gap-2.5 rounded-lg bg-destructive/10 px-3 py-2.5 text-[0.9375rem] leading-relaxed"
       >
         <TriangleAlert size={16} className="mt-0.5 shrink-0 text-destructive" />
         <p>
@@ -80,7 +80,7 @@ export function EditingNotice({
     return (
       <div
         role="status"
-        className="flex items-center gap-2.5 rounded-lg bg-primary/10 px-3 py-2 text-[13px]"
+        className="flex items-center gap-2.5 rounded-lg bg-primary/10 px-3 py-2 text-[0.9375rem]"
       >
         <Info size={16} className="shrink-0" />
         <span className="flex-1">{t('conflict.changedWhileEditing')}</span>
@@ -150,7 +150,7 @@ function DiffColumn({
   return (
     <section className="min-w-0 overflow-hidden rounded-lg border border-border">
       <div className="flex items-center gap-2 border-b border-border bg-muted/50 py-1.5 pr-1.5 pl-2.5">
-        <h3 className="min-w-0 flex-1 truncate text-[13px] font-semibold">
+        <h3 className="min-w-0 flex-1 truncate text-[0.9375rem] font-semibold">
           {title}
           {who?.name && (
             <span className="ml-2 text-xs font-normal text-muted-foreground">
@@ -176,7 +176,7 @@ function DiffColumn({
             <div
               // biome-ignore lint/suspicious/noArrayIndexKey: 同じ行が何度も出る。並びは変わらない
               key={index}
-              className={`flex gap-1.5 px-2 py-0.5 text-[13px] leading-relaxed ${style}`}
+              className={`flex gap-1.5 px-2 py-0.5 text-[0.9375rem] leading-relaxed ${style}`}
             >
               <span aria-hidden="true" className="w-3.5 shrink-0">
                 {mark}
@@ -196,7 +196,7 @@ function OtherChanges({ changes }: { changes: HistoryChange[] }) {
   const { t } = useTranslation();
   if (changes.length === 0) return null;
   return (
-    <div className="space-y-1 text-[13px]">
+    <div className="space-y-1 text-[0.9375rem]">
       <p>{t('conflict.otherChanges')}</p>
       {changes.map((change) => (
         <p key={change.attribute} className="break-words">

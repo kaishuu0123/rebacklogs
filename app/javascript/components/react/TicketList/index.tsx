@@ -299,7 +299,7 @@ function TicketListContent({
         <ViewerBanner />
 
         <div
-          className={`space-y-4 px-5 pb-8 max-md:px-4 max-md:pt-3 ${selected.length > 0 ? 'max-md:pb-24' : ''}`}
+          className={`space-y-4 px-7 pb-8 max-md:px-4 max-md:pt-3 ${selected.length > 0 ? 'max-md:pb-24' : ''}`}
         >
           {collapsed && (
             <div className="flex items-center gap-3 rounded-lg border bg-muted/30 px-3 py-2.5">
@@ -713,10 +713,10 @@ function TicketRow({
           {row.number}
         </button>
       </td>
-      <td className="px-3 py-2">
+      <td className="px-3 py-2 md:py-2.5">
         {value('type', row.type === 'tasks' ? 'task' : 'story', typeName)}
       </td>
-      <td className="w-full min-w-48 px-3 py-2">
+      <td className="w-full min-w-48 px-3 py-2 md:py-2.5">
         <button
           type="button"
           onClick={onOpen}
@@ -725,7 +725,7 @@ function TicketRow({
           {row.title}
         </button>
       </td>
-      <td className="px-3 py-2">
+      <td className="px-3 py-2 md:py-2.5">
         {row.category ? (
           <button
             type="button"
@@ -740,17 +740,17 @@ function TicketRow({
           none
         )}
       </td>
-      <td className="px-3 py-2">
+      <td className="px-3 py-2 md:py-2.5">
         {row.status
           ? value('status', String(row.status.id), row.status.title)
           : none}
       </td>
-      <td className="px-3 py-2">
+      <td className="px-3 py-2 md:py-2.5">
         {row.assignee
           ? value('assignee', String(row.assignee.id), row.assignee.username)
           : none}
       </td>
-      <td className="px-3 py-2">
+      <td className="px-3 py-2 md:py-2.5">
         {row.sprint
           ? value('sprint', String(row.sprint.id), row.sprint.title)
           : none}

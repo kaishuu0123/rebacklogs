@@ -6,6 +6,7 @@
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
     "@fontsource-variable/geist": "^5.2.8",
+    "@fontsource-variable/noto-sans-jp": "^6",
     "@hotwired/turbo": "^8.0.23",
     "@milkdown/crepe": "^7.28.1",
     "@milkdown/kit": "^7.28.1",
