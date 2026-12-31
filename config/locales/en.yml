@@ -436,7 +436,13 @@ en:
       restore: "Restore"
   user:
     deleted_name: "Deleted user"
+  unauthorized:
+    default: "You are not authorized to do this."
   message:
+    profile_updated: "Profile was successfully updated."
+    password_updated: "Password was successfully updated."
+    project_created: "Project was successfully created."
+    project_updated: "Project was successfully updated."
     icon_too_large: "The icon image can be up to %{max} MB."
     storage_full: "Uploads are not possible because the storage limit has been reached."
     icon_type_not_allowed: "Use a PNG, JPEG, GIF or WebP image for the icon."

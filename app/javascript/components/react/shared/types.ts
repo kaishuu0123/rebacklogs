@@ -30,8 +30,9 @@ export interface Comment {
 
 export interface HistoryChange {
   attribute: string;
-  before: string | null;
-  after: string | null;
+  custom?: boolean;
+  before: string | number | boolean | null;
+  after: string | number | boolean | null;
 }
 
 export interface History {

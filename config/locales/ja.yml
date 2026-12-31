@@ -33,7 +33,13 @@ ja:
     upload: アップロード
   user:
     deleted_name: "削除されたユーザー"
+  unauthorized:
+    default: "この操作をする権限がありません。"
   message:
+    profile_updated: "プロフィールを更新しました。"
+    password_updated: "パスワードを変更しました。"
+    project_created: "プロジェクトを作成しました。"
+    project_updated: "プロジェクトを更新しました。"
     icon_too_large: "アイコンの画像は %{max}MB までです。"
     storage_full: "保存できる容量の上限に達したため、アップロードできません。"
     icon_type_not_allowed: "アイコンには PNG、JPEG、GIF、WebP の画像を指定してください。"

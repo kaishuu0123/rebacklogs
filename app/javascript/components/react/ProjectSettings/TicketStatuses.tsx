@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { isAxiosError } from 'axios';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -78,7 +79,17 @@ export default function TicketStatuses({ projectId }: Props) {
       queryClient.invalidateQueries({
         queryKey: ['ticketStatuses', projectId],
       }),
-    onError: () => toast.error(t('message.failedToDeleteStatus')),
+    onError: (error) => {
+      const inUse =
+        isAxiosError(error) && error.response?.data?.error === 'in_use';
+      toast.error(
+        t(
+          inUse
+            ? 'message.cannotDeleteStatusInUse'
+            : 'message.failedToDeleteStatus',
+        ),
+      );
+    },
   });
 
   const openNew = () => {

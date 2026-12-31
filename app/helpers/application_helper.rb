@@ -27,7 +27,9 @@ module ApplicationHelper
     return [] if version.object_changes.blank?
 
     changes = YAML.unsafe_load(version.object_changes)
-    changes.except('updated_at', 'generation_number')
+    # 並び順は、並べ替えるたびに変わる内部の数値なので出さない
+    changes['is_done'] = changes['is_done'].map { |value| value == true } if changes['is_done']
+    changes.except('updated_at', 'generation_number', 'sort_order')
            .reject { |_, (before, after)| before == after }
            .flat_map { |key, (before, after)| describe_changes(key, before, after, project_id) }
   end
@@ -40,7 +42,8 @@ module ApplicationHelper
     after = Ticket.custom_values_from_history(after)
     changed = (before.keys | after.keys).reject { |id| before[id] == after[id] }
     CustomField.where(id: changed).order(:sort_order, :id).map do |field|
-      { attribute: field.title, before: before[field.id.to_s] || 'None', after: after[field.id.to_s] || 'None' }
+      # custom: 項目名は利用者が付けたものなので、画面で翻訳しない
+      { attribute: field.title, custom: true, before: before[field.id.to_s], after: after[field.id.to_s] }
     end
   end
 
@@ -49,6 +52,7 @@ module ApplicationHelper
     model, attribute, label = {
       'assignee_id' => [User, 'assignee', :username],
       'sprint_id' => [Sprint, 'sprint', :title],
+      'ticket_id' => [Story, 'ticket_id', :ticket_number_with_ticket_prefix],
       'project_ticket_category_id' => [ProjectTicketCategory, 'category', :title],
       'project_ticket_status_id' => [ProjectTicketStatus, 'status', :title]
     }[key]
@@ -58,8 +62,8 @@ module ApplicationHelper
     records = model == User ? User.all : model.where(project_id: project_id)
     {
       attribute: attribute,
-      before: records.find_by(id: before)&.public_send(label) || 'None',
-      after: records.find_by(id: after)&.public_send(label) || 'None'
+      before: records.find_by(id: before)&.public_send(label),
+      after: records.find_by(id: after)&.public_send(label)
     }
   end
 end

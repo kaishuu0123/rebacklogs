@@ -37,7 +37,7 @@ export default function CustomFieldInput({
               onSave(e.target.value);
             }}
             // ほかの選ぶ欄と同じ見た目にする
-            className={`${inputClass} cursor-pointer appearance-none pr-7 disabled:cursor-default`}
+            className={`${inputClass} cursor-pointer appearance-none bg-none! pr-7 disabled:cursor-default`}
           >
             <option value="">-</option>
             {/* 選べる値から外したあとも、入っている値は出す */}
