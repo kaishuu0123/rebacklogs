@@ -4,7 +4,7 @@
       <h1 class="text-xl font-semibold"><%= t('.sign_in_title', app_name: app_name, default: 'Sign in to Re:Backlogs') %></h1>
     </div>
 
-    <div class="sp-flat rounded-xl border bg-card shadow-sm p-6 space-y-4">
+    <div class="sp-flat rounded-xl border bg-card shadow-sm p-6 md:p-7 space-y-4">
       <% if flash[:alert].present? && flash[:alert] != t('devise.failure.unauthenticated') %>
         <div class="rounded-md bg-destructive/10 px-4 py-3 text-sm text-destructive">
           <%= flash[:alert] %>

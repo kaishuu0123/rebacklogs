@@ -12,7 +12,7 @@
     </nav>
 
     <%= form_with model: @user, url: application_settings_user_management_path(@user), method: :patch, local: true,
-          class: 'sp-flat max-w-2xl space-y-5 rounded-md border bg-card p-6 shadow-card' do |f| %>
+          class: 'sp-flat max-w-2xl space-y-5 rounded-md border bg-card p-6 md:p-7 shadow-card' do |f| %>
       <div class="flex items-center gap-4">
         <img src="<%= @user.user_image_url %>" width="72" height="72" class="shrink-0 rounded" alt="" />
         <div class="space-y-2">

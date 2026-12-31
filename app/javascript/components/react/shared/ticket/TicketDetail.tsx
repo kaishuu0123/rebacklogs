@@ -527,13 +527,13 @@ export default function TicketDetail({
         className={
           wide
             ? 'mx-auto grid w-full max-w-[1080px] grid-cols-[minmax(0,1fr)_280px] grid-rows-[auto_1fr] items-start gap-x-8 gap-y-[18px] p-6'
-            : 'flex flex-col gap-4 px-5 py-4 max-md:px-4'
+            : 'flex flex-col gap-4 px-7 py-5 max-md:px-4 max-md:py-4'
         }
       >
         <div className="min-w-0 space-y-4">
           {wide && (
             <div className="flex items-center gap-1.5">
-              <span className="text-[13px] text-muted-foreground">
+              <span className="text-[0.9375rem] text-muted-foreground">
                 {ticketType === 'stories' ? t('title.story') : t('title.task')}
               </span>
               <span className="shrink-0 rounded-md border border-border bg-background px-1.5 py-px font-mono text-xs text-foreground">
@@ -616,7 +616,7 @@ export default function TicketDetail({
                 {(storyTicket.tasks as unknown as StoryTask[])?.map((task) => (
                   <li
                     key={task.id}
-                    className={`flex items-center gap-2 ${wide ? 'min-h-10 px-2.5 text-[13px]' : 'min-h-8'}`}
+                    className={`flex items-center gap-2 ${wide ? 'min-h-10 px-2.5 text-[0.9375rem]' : 'min-h-8'}`}
                   >
                     <span className="shrink-0 rounded-md border border-border bg-background px-1.5 py-px font-mono text-xs text-foreground">
                       {task.ticket_number_with_ticket_prefix}

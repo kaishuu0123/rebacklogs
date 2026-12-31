@@ -5,7 +5,7 @@
       <p class="text-sm text-muted-foreground"><%= t('.lead', app_name: app_name) %></p>
     </div>
 
-    <div class="sp-flat rounded-xl border bg-card shadow-sm p-6 space-y-4">
+    <div class="sp-flat rounded-xl border bg-card shadow-sm p-6 md:p-7 space-y-4">
       <%= form_with model: @user, url: finish_signup_path(@user), local: true, class: 'space-y-4' do |f| %>
         <%= render 'shared/form_errors', record: @user %>
 

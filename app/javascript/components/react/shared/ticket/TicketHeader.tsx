@@ -73,7 +73,7 @@ export default function TicketHeader({
         leading
       ) : (
         <>
-          <span className="text-[13px] text-muted-foreground">
+          <span className="text-[0.9375rem] text-muted-foreground">
             {ticketType === 'stories' ? t('title.story') : t('title.task')}
           </span>
           <span className="shrink-0 rounded-md border border-border bg-background px-1.5 py-px font-mono text-xs text-foreground">

@@ -48,7 +48,7 @@ export default function SidebarCombobox({
         <PopoverTrigger asChild>
           <button
             type="button"
-            className="flex h-[34px] w-full rounded-lg border border-border bg-background px-2 text-[13px] items-center justify-between text-left hover:bg-accent"
+            className="flex h-[34px] w-full rounded-lg border border-border bg-background px-2 text-[0.9375rem] items-center justify-between text-left hover:bg-accent"
           >
             <span className="flex items-center gap-1.5 truncate">
               {selected?.color && !badge && (

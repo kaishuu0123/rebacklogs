@@ -169,8 +169,12 @@ export default function TicketPanel({
       >
         <ChevronLeft size={20} />
       </button>
-      <span className="text-[13px] text-muted-foreground">{typeLabel}</span>
-      <span className="shrink-0 font-mono text-[13px]">{ticket.number}</span>
+      <span className="text-[0.9375rem] text-muted-foreground">
+        {typeLabel}
+      </span>
+      <span className="shrink-0 font-mono text-[0.9375rem]">
+        {ticket.number}
+      </span>
     </>
   ) : (
     <>

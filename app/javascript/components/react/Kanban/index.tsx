@@ -460,7 +460,7 @@ function KanbanInner({
         >
           {/* Top bar */}
           <div className="sticky top-0 z-10 bg-background">
-            <div className="flex items-center gap-2 px-5 py-3.5 max-md:px-4 max-md:py-2">
+            <div className="flex items-center gap-2 px-7 py-4 max-md:px-4 max-md:py-2">
               <div
                 className={`flex min-w-0 items-center gap-1.5 text-sm ${ticket ? 'max-xl:shrink-0' : ''}`}
               >
@@ -477,12 +477,12 @@ function KanbanInner({
                   /
                 </span>
                 <h1
-                  className={`truncate text-[15px] font-semibold max-md:text-[17px] ${ticket ? 'max-xl:max-w-32' : ''}`}
+                  className={`truncate text-lg font-semibold max-md:text-[17px] ${ticket ? 'max-xl:max-w-32' : ''}`}
                 >
                   {sprint.title}
                 </h1>
                 <span
-                  className={`ml-1 shrink-0 text-[13px] text-muted-foreground max-md:hidden ${hiddenWhenNarrow}`}
+                  className={`ml-1 shrink-0 text-[0.9375rem] text-muted-foreground max-md:hidden ${hiddenWhenNarrow}`}
                 >
                   {formatSprintPeriod(
                     t,
@@ -616,7 +616,7 @@ function KanbanInner({
                         {statuses.map((status) => (
                           <th
                             key={status.id}
-                            className="sticky top-0 z-10 bg-[color-mix(in_oklab,var(--muted)_30%,var(--background))] px-3 py-[9px] text-left text-[13px] font-medium text-muted-foreground shadow-[inset_-1px_-1px_0_var(--border)] last:shadow-[inset_0_-1px_0_var(--border)]"
+                            className="sticky top-0 z-10 bg-[color-mix(in_oklab,var(--muted)_30%,var(--background))] px-3 py-[9px] text-left text-[0.9375rem] font-medium text-muted-foreground shadow-[inset_-1px_-1px_0_var(--border)] last:shadow-[inset_0_-1px_0_var(--border)]"
                           >
                             {status.title}
                           </th>

@@ -104,7 +104,7 @@ function ClosedSprintsInner({
     <SelectedTicketContext.Provider value={ticket?.id ?? null}>
       <div className="flex items-start">
         <div
-          className={`@container min-w-0 flex-1 px-5 mt-3.5 text-sm max-md:px-3 ${ticket && full ? 'hidden' : ''}`}
+          className={`@container min-w-0 flex-1 px-7 mt-4 text-sm max-md:px-3 ${ticket && full ? 'hidden' : ''}`}
         >
           <div className="max-w-[55rem]">
             {/* スマホの画面名は、アプリのヘッダーに出す */}
@@ -223,7 +223,7 @@ function StoryRow({
   return (
     <li
       aria-current={isSelected || undefined}
-      className={`flex min-h-9 max-md:min-h-11 items-center gap-2 border-background py-1 pr-2.5 pl-3${isSelected ? ` ring-inset ${selectedRing}` : ''}`}
+      className={`flex min-h-9 max-md:min-h-11 items-center gap-2 border-background py-1 md:py-1.5 pr-2.5 pl-3${isSelected ? ` ring-inset ${selectedRing}` : ''}`}
       style={{ backgroundColor: catColor ?? undefined }}
     >
       <button
