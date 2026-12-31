@@ -65,6 +65,8 @@ class Api::TicketHistory
     return raw unless model
     return if raw.nil?
 
-    @names[[model, raw]] ||= { id: raw, name: model.find_by(id: raw)&.public_send(label) }
+    # 履歴に残った ID が別のプロジェクトのものでも、名前は出さない
+    records = model == User ? User.all : model.where(project_id: @ticket.project_id)
+    @names[[model, raw]] ||= { id: raw, name: records.find_by(id: raw)&.public_send(label) }
   end
 end

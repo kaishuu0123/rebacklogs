@@ -49,6 +49,9 @@ class Ticket < ApplicationRecord
   belongs_to :project
   belongs_to :assignee, optional: true, class_name: 'User'
   belongs_to :project_ticket_status
+  # タスクも列を持つので、ここで定義して、同じプロジェクトのものかを確かめる
+  belongs_to :sprint, optional: true
+  belongs_to :project_ticket_category, optional: true
   acts_as_sequenced scope: :project_id, column: :ticket_number
   has_many :comments, dependent: :destroy
   has_many :tag_tickets, inverse_of: :ticket, dependent: :destroy
@@ -61,6 +64,10 @@ class Ticket < ApplicationRecord
 
   # 関連先は同じプロジェクトのものに限る(既存データを壊さないよう、変更時のみ検証する)
   validate :project_ticket_status_in_same_project, if: :will_save_change_to_project_ticket_status_id?
+
+  validate -> { validate_same_project(:sprint, sprint) }, if: :will_save_change_to_sprint_id?
+  validate -> { validate_same_project(:project_ticket_category, project_ticket_category) },
+           if: :will_save_change_to_project_ticket_category_id?
 
   validate :custom_values_match_their_fields, if: :will_save_change_to_custom_values?
 
