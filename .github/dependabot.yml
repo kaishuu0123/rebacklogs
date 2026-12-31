@@ -31,10 +31,10 @@ updates:
       - "ruby"
     allow:
       - dependency-type: "all"
-    # ignore:
-    #   - dependency-name: "example"
-    #     versions:
-    #       - "> 1.0.0"
+    ignore:
+      # RSpec が diff-lcs 2.x に対応するまで
+      - dependency-name: "diff-lcs"
+        versions: [">= 2.0.0"]
 
   - package-ecosystem: "npm"
     directory: "/"
