@@ -31,8 +31,6 @@ export default function ProjectSettings({
 
 function ProjectSettingsInner({
   projectId,
-  projectTitle,
-  projectPath,
   activeTab,
   archived = false,
 }: Omit<Props, 'activeTab'> & { activeTab: Tab }) {
@@ -52,13 +50,6 @@ function ProjectSettingsInner({
     <div className="px-6 py-4 max-md:px-4 max-md:pt-0">
       {/* スマホの画面名は、アプリのヘッダーに出す */}
       <div className="flex items-center gap-2 max-md:hidden">
-        <a
-          href={projectPath}
-          className="text-sm text-muted-foreground hover:text-foreground"
-        >
-          {projectTitle}
-        </a>
-        <span className="text-muted-foreground/40">/</span>
         <h1 className="font-semibold">{t('settings.settings')}</h1>
       </div>
 

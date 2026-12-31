@@ -375,12 +375,6 @@ function BacklogsInner({
             >
               <div className="sticky top-0 z-10 flex flex-wrap items-center gap-2 bg-background px-3 py-2 md:px-7 md:py-4">
                 <div className="flex min-w-0 items-center gap-1.5 text-sm">
-                  <span className="shrink-0 text-muted-foreground max-md:hidden">
-                    {projectTitle}
-                  </span>
-                  <span className="text-muted-foreground/40 max-md:hidden">
-                    /
-                  </span>
                   <h1 className="truncate text-lg font-semibold">
                     {t('title.masterBacklogs')}
                   </h1>

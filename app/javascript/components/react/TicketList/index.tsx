@@ -284,10 +284,6 @@ function TicketListContent({
       >
         {/* スマホの画面名は、アプリのヘッダーに出す */}
         <div className="sticky top-0 z-10 flex items-center gap-1.5 bg-background px-5 py-3.5 max-md:hidden">
-          <a href={`/projects/${projectId}`} className="shrink-0">
-            {projectTitle}
-          </a>
-          <span className="text-muted-foreground/40">/</span>
           <h1 className="font-medium">{t('title.ticketList')}</h1>
           <span className="ml-auto">
             <SyncIndicator

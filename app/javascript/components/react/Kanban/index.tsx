@@ -469,7 +469,7 @@ function KanbanInner({
                   href={`/projects/${projectId}`}
                   className={`shrink-0 text-foreground hover:text-foreground max-md:hidden ${hiddenWhenNarrow}`}
                 >
-                  {projectTitle}
+                  {t('title.backlogs')}
                 </a>
                 <span
                   className={`text-muted-foreground/40 max-md:hidden ${hiddenWhenNarrow}`}
