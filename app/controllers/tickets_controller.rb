@@ -109,7 +109,7 @@ class TicketsController < ApplicationController
     {
       error: 'conflict',
       ticket_number: @ticket.ticket_number_with_ticket_prefix,
-      changes: changes&.flat_map { |key, (before, after)| helpers.describe_changes(key, before, after) },
+      changes: changes&.flat_map { |key, (before, after)| helpers.describe_changes(key, before, after, @ticket.project_id) },
       current: @ticket.slice(:generation_number, :title, :body),
       changed_by: User.find_by(id: last_version&.whodunnit)&.username,
       changed_at: last_version&.created_at

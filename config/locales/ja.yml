@@ -40,6 +40,9 @@ ja:
   user:
     deleted_name: "削除されたユーザー"
   message:
+    icon_too_large: "アイコンの画像は %{max}MB までです。"
+    storage_full: "保存できる容量の上限に達したため、アップロードできません。"
+    icon_type_not_allowed: "アイコンには PNG、JPEG、GIF、WebP の画像を指定してください。"
     cannot_suspend_yourself: "自分自身は停止できません。"
     user_suspended: "%{name} を停止しました。"
     user_resumed: "%{name} を再開しました。"
@@ -206,6 +209,7 @@ ja:
       secret: "シークレットアクセスキーを入力してください"
       endpoint: "エンドポイントは http:// か https:// で始めてください"
       credentials: "サービスアカウントの鍵（JSON）を入力してください"
+      total_size: "全体の上限は 0 以上の整数で入力してください"
       size: "上限は 1 から %{max} の整数で入力してください"
   application_settings:
     storages:
@@ -237,6 +241,8 @@ ja:
         test: "接続を試す"
         testing: "試しています…"
         test_failed: "接続を試せませんでした"
+        total_max_size: "全体の上限"
+        total_max_size_note: "添付ファイルとアイコンの合計です。空にすると制限しません。いま %{used} 使っています。"
         max_size: "1 ファイルの上限"
         max_size_note: "添付ファイル 1 つあたりの上限です。前段にプロキシがある場合は、プロキシ側の上限も確認してください。"
         old_files: "保存先を切り替えても、保存済みのファイルは移動しません。切り替える前のファイルは、元の保存先から読み込みます。"

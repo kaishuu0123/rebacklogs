@@ -3,7 +3,9 @@ class ApplicationController < ActionController::Base
 
   before_action :installed?
 
-  protect_from_forgery
+  # ほかの確認より先に行う。あとだと Devise がユーザーを読み込んだ状態で処理が進み、
+  # トークンのない要求でもアカウントを削除できてしまう
+  protect_from_forgery with: :exception, prepend: true
   check_authorization unless: :devise_controller?
 
   # authenticate_user! より前に実行させるため around_action を利用する

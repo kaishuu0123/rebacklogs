@@ -90,7 +90,7 @@ end
 if versions = @ticket.versions.where(event: 'update').order(:created_at)
   json.histories do
     json.array! versions do |version|
-      changes = changes_from_version_helper(version)
+      changes = changes_from_version_helper(version, @ticket.project_id)
       next if changes.blank?
 
       json.id version.id

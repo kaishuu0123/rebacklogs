@@ -20,7 +20,7 @@
           <div class="flex flex-wrap items-center gap-2">
             <label class="<%= outline %> focus-within:ring-2 focus-within:ring-ring">
               <%= t('.choose_image') %>
-              <%= f.file_field :image, accept: 'image/*', class: 'sr-only',
+              <%= f.file_field :image, accept: IconImage::TYPES.join(','), class: 'sr-only',
                     onchange: "document.getElementById('image-name').textContent = this.files[0]?.name ?? ''" %>
             </label>
             <% if @user.image.attached? && @user.image.persisted? %>

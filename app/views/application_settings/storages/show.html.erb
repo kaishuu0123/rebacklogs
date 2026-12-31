@@ -101,6 +101,16 @@
         <p id="max-size-note" class="text-xs text-muted-foreground"><%= t('.max_size_note') %></p>
       </div>
 
+      <div class="space-y-1.5">
+        <label for="total_max_megabytes" class="block font-medium"><%= t('.total_max_size') %></label>
+        <div class="flex items-center gap-2">
+          <input type="number" id="total_max_megabytes" name="total_max_megabytes" min="0"
+                 value="<%= params[:total_max_megabytes] || Setting.attachment_total_max_megabytes.nonzero? %>" aria-describedby="total-max-size-note" class="<%= input %> !w-28">
+          <span>MB</span>
+        </div>
+        <p id="total-max-size-note" class="text-xs text-muted-foreground"><%= t('.total_max_size_note', used: number_to_human_size(StorageQuota.used_bytes)) %></p>
+      </div>
+
       <div class="rounded-lg border bg-muted/40 px-3 py-2.5 text-muted-foreground">
         <p><%= t('.old_files') %></p>
         <p><%= t('.keep_old') %></p>

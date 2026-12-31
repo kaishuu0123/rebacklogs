@@ -54,6 +54,11 @@ export function useUpload(
         return response.data;
       } catch (error) {
         if (isAxiosError(error) && error.response?.status === 413) tooLarge();
+        else if (
+          isAxiosError(error) &&
+          error.response?.data?.error === 'storage_full'
+        )
+          toast.error(t('attachment.storageFull'));
         else toast.error(t('attachment.failed', { name: file.name }));
         return null;
       }

@@ -15,7 +15,7 @@
           <%= form_for current_user, url: profiles_path, method: :patch, html: { id: 'edit_image', class: 'flex items-center gap-2' } do |f| %>
             <label class="inline-flex h-8 cursor-pointer items-center rounded-md border border-input bg-background px-3 text-sm font-medium hover:bg-accent focus-within:ring-2 focus-within:ring-ring">
               <%= t('.choose_image') %>
-              <%= f.file_field :image, accept: 'image/*', class: 'sr-only', data: { auto_submit: true } %>
+              <%= f.file_field :image, accept: IconImage::TYPES.join(','), class: 'sr-only', data: { auto_submit: true } %>
             </label>
             <noscript><%= f.submit t('actions.upload'), class: 'h-8 cursor-pointer rounded-md border border-input px-3 text-sm' %></noscript>
           <% end %>
