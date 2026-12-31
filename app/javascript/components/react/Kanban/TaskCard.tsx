@@ -126,7 +126,11 @@ export function TaskCardBody({
   return (
     <div className="flex flex-col items-start gap-2 p-3 md:gap-1 md:px-2.5 md:py-2 text-xs max-md:text-sm">
       {number}
-      <div className="leading-snug break-words">
+      {/* 長い件名は 3 行まで。全文は重ねると出て、開いても読める */}
+      <div
+        className="w-full line-clamp-3 leading-snug break-words"
+        title={task.title}
+      >
         {task.is_done ? <s>{task.title}</s> : task.title}
       </div>
       {task.assignee ? (
