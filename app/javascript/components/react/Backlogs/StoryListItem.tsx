@@ -225,7 +225,7 @@ export default function StoryListItem({
           )}
           <a
             href={`/tickets/${story.ticket_number_with_ticket_prefix}`}
-            className={`shrink-0 rounded-md border border-border bg-background px-1.5 py-px font-mono text-xs text-foreground ${badgeHover}`}
+            className={`min-w-[calc(var(--ticket-number-chars,0)*1ch+var(--spacing)*3+2px)] shrink-0 rounded-md border border-border bg-background px-1.5 py-px font-mono text-xs text-foreground ${badgeHover}`}
             data-no-drag
             onClick={(e) => {
               e.preventDefault();
