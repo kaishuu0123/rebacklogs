@@ -17,8 +17,8 @@ class ProfilesController < ApplicationController
   def update_password
     respond_to do |format|
       if current_user.update_with_password(password_params)
-        # パスワードを変更するとログアウトしてしまうので、再ログインが必要
-        sign_in(current_user, bypass: true)
+        # この画面のログインは保つ。ほかの端末のログインは、パスワードが変わると切れる
+        bypass_sign_in(current_user)
         format.html { redirect_to profiles_path, notice: t('message.password_updated') }
       else
         format.html { render :index }
