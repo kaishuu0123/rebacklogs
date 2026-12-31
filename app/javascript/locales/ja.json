@@ -456,5 +456,48 @@
     "title": "ベロシティ（直近 {{count}} 本の平均）",
     "unit": "ポイント / スプリント",
     "lead": "クローズしたスプリントの、完了したストーリーのポイントを足した値です。"
+  },
+  "crepe": {
+    "common": {
+      "confirm": "決定"
+    },
+    "format": {
+      "bold": "太字",
+      "italic": "斜体",
+      "strikethrough": "取り消し線",
+      "inlineCode": "文中のコード",
+      "link": "リンク"
+    },
+    "block": {
+      "paragraph": "本文",
+      "quote": "引用",
+      "divider": "区切り線",
+      "bulletList": "箇条書き",
+      "orderedList": "番号つきリスト",
+      "taskList": "チェックリスト",
+      "table": "表",
+      "codeBlock": "コードブロック"
+    },
+    "link": {
+      "placeholder": "リンクを貼り付け",
+      "copy": "リンクをコピー",
+      "edit": "リンクを編集",
+      "remove": "リンクを削除"
+    },
+    "code": {
+      "searchLanguage": "言語を検索",
+      "noResult": "該当なし",
+      "noLanguage": "テキスト",
+      "copy": "コピー"
+    },
+    "table": {
+      "addRow": "行を追加",
+      "addColumn": "列を追加",
+      "deleteRow": "行を削除",
+      "deleteColumn": "列を削除",
+      "alignLeft": "左に寄せる",
+      "alignCenter": "中央に寄せる",
+      "alignRight": "右に寄せる"
+    }
   }
 }

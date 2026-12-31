@@ -37,7 +37,7 @@
     "cannotCopiedToClipboard": "Cannot copy to Clipboard",
     "fullScreen": "Open full screen",
     "backToPanel": "Back to panel",
-    "backToBacklog": "Back to backlog",
+    "backToBacklog": "Back to Backlogs",
     "backToSprint": "Back to {{name}}",
     "backToClosedSprints": "Back to closed sprints",
     "editTitle": "Edit title",
@@ -68,7 +68,7 @@
     "newStory": "New Story",
     "newTask": "New Task",
     "masterBacklogs": "Master Backlogs",
-    "productBacklogs": "Product Backlogs",
+    "productBacklogs": "Product Backlog",
     "layout": "Layout",
     "default": "Default",
     "horizontal": "Horizontal",
@@ -81,7 +81,7 @@
     "totalStoryPoints": "Total points",
     "backlogs": "Backlogs",
     "kanban": "Kanban",
-    "openingSprints": "Opening Sprints",
+    "openingSprints": "Active Sprints",
     "closedSprints": "Closed Sprints",
     "backlog": "Backlog",
     "description": "Description",
@@ -102,7 +102,7 @@
     "category": "Category",
     "assignee": "Assignee",
     "status": "Status",
-    "point": "Point",
+    "point": "Points",
     "sprint": "Sprint",
     "sort_order": "Sort Order",
     "body": "Description",
@@ -241,7 +241,7 @@
     "cannotDeleteStoryWithTasks": "Cannot delete a story that has tasks.",
     "failedToAddComment": "Failed to add comment.",
     "failedToDeleteComment": "Failed to delete comment.",
-    "failedToUpdatePoint": "Failed to update point.",
+    "failedToUpdatePoint": "Failed to update points.",
     "areYouSure": "Are you sure?",
     "withStory": "With Story",
     "leaveAComment": "Leave a comment",
@@ -253,10 +253,10 @@
     "closedSprintDoesNotExists": "Closed Sprint doesn't exists",
     "sprintDoesNotExists": "No sprints yet. Create one with the \"Add Sprint\" button.",
     "storyDoesNotExists": "Story doesn't exists. Let's create a story with the \"Add Story\" button.",
-    "storyDoesNotExistsInSprint": "Story doesn't exists. Let's add the added story to Sprint by D&D from Backlogs.",
+    "storyDoesNotExistsInSprint": "No stories yet. Drag stories here from the product backlog.",
     "dropHere": "Drop here",
     "historyIsEmpty": "History is empty.",
-    "tagInput": "Please input tags",
+    "tagInput": "Add a tag",
     "publicProject": "This is a public project. Non-member users are only allowed to comment on tickets.",
     "addGroup": "Enter a few characters for the group name you want to add to the project. If you want to add a user, enter the username.",
     "addDescription": "No description. Click here to add one",
@@ -458,5 +458,48 @@
     "title": "Velocity (average of the last {{count}})",
     "unit": "points / sprint",
     "lead": "The points of the finished stories in closed sprints."
+  },
+  "crepe": {
+    "common": {
+      "confirm": "Confirm"
+    },
+    "format": {
+      "bold": "Bold",
+      "italic": "Italic",
+      "strikethrough": "Strikethrough",
+      "inlineCode": "Inline code",
+      "link": "Link"
+    },
+    "block": {
+      "paragraph": "Paragraph",
+      "quote": "Quote",
+      "divider": "Divider",
+      "bulletList": "Bullet list",
+      "orderedList": "Ordered list",
+      "taskList": "Task list",
+      "table": "Table",
+      "codeBlock": "Code block"
+    },
+    "link": {
+      "placeholder": "Paste link...",
+      "copy": "Copy link",
+      "edit": "Edit link",
+      "remove": "Remove link"
+    },
+    "code": {
+      "searchLanguage": "Search language",
+      "noResult": "No result",
+      "noLanguage": "Text",
+      "copy": "Copy"
+    },
+    "table": {
+      "addRow": "Add row",
+      "addColumn": "Add column",
+      "deleteRow": "Delete row",
+      "deleteColumn": "Delete column",
+      "alignLeft": "Align column left",
+      "alignCenter": "Align column center",
+      "alignRight": "Align column right"
+    }
   }
 }
