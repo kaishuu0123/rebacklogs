@@ -233,7 +233,8 @@
     "failedToRemoveMember": "Failed to remove the member.",
     "notFound": "Not found",
     "failedToReorder": "Could not save the order.",
-    "howToCloseSprint": "Close a sprint from its \"…\" menu and it will be listed here."
+    "howToCloseSprint": "Close a sprint from its \"…\" menu and it will be listed here.",
+    "saved": "Saved"
   },
   "sync": {
     "unavailable": "sync unavailable",

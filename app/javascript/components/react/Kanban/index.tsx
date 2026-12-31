@@ -417,7 +417,7 @@ function KanbanInner({
     });
   };
 
-  const hiddenWhenNarrow = ticket ? 'max-xl:hidden' : '';
+  const hiddenWhenNarrow = ticket ? 'max-2xl:hidden' : '';
 
   const handleBoardScroll = (board: HTMLElement) => {
     const cell = board.querySelector<HTMLElement>('[data-cell]');

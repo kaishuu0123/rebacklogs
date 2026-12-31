@@ -48,6 +48,22 @@ RSpec.describe 'Ticket tags', type: :request do
       expect(task.reload.tags.map(&:name)).to eq(['a'])
     end
 
+    it 'タスクの取得結果にも、カンバンにも、タグが入る' do
+      sprint = create(:sprint, project: project)
+      story.update!(sprint: sprint, project_ticket_category: nil)
+      story.tags << create(:tag, project: project, name: 's')
+      task = create(:task, project: project, story: story, project_ticket_status: status)
+      task.tags << create(:tag, project: project, name: 't')
+
+      get "/projects/#{project.id}/tasks/#{task.id}", as: :json
+      expect(response.parsed_body['tags'].map { _1['name'] }).to eq(['t'])
+
+      get "/projects/#{project.id}/sprints/#{sprint.id}/kanban/api", as: :json
+      card = response.parsed_body.first
+      expect(card['tags'].map { _1['name'] }).to eq(['s'])
+      expect(card['tasks'].first['tags'].map { _1['name'] }).to eq(['t'])
+    end
+
     it '名前がなければ 400' do
       post path, params: { name: '' }, as: :json
 
