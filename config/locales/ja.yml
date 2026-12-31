@@ -29,14 +29,8 @@ ja:
     ticket_list: チケット一覧
     closed_sprints: クローズされたスプリント
   actions:
-    sign_in: 'ログイン'
-    sign_out: 'ログアウト'
     create_project: 'プロジェクトを作成'
-    back: 戻る
     upload: アップロード
-    user_settings: '個人設定'
-    remove: 削除
-    settings: 管理
   user:
     deleted_name: "削除されたユーザー"
   message:
