@@ -1,0 +1,51 @@
+/* 本文の見た目。入力欄と表示の両方で使う。基本は Crepe のままで、一部だけ変える */
+.crepe-content.milkdown,
+.crepe-content .milkdown {
+  --crepe-color-background: var(--background);
+  --crepe-color-on-background: var(--foreground);
+  --crepe-color-surface: var(--card);
+  --crepe-color-surface-low: var(--muted);
+  --crepe-color-on-surface: var(--foreground);
+  --crepe-color-on-surface-variant: var(--muted-foreground);
+  --crepe-color-outline: var(--muted-foreground);
+  --crepe-color-primary: var(--primary);
+  --crepe-color-hover: var(--accent);
+  --crepe-color-selected: var(--accent);
+  --crepe-font-default: inherit;
+  --crepe-font-title: inherit;
+}
+/* 見出しは、チケットのタイトルより大きくならないようにする */
+.crepe-content .milkdown .ProseMirror :is(h1, h2, h3),
+.crepe-content.milkdown .ProseMirror :is(h1, h2, h3) {
+  font-weight: 600;
+  line-height: 1.5;
+  margin-top: 16px;
+}
+.crepe-content .ProseMirror h1 {
+  font-size: 1.375em !important;
+}
+.crepe-content .ProseMirror h2 {
+  font-size: 1.25em !important;
+}
+.crepe-content .ProseMirror h3 {
+  font-size: 1.125em !important;
+}
+.crepe-content .ProseMirror > :first-child {
+  margin-top: 0 !important;
+}
+
+/* コードブロックの行番号は出さない(入力欄も表示も) */
+.crepe-content .milkdown-code-block .cm-gutters {
+  display: none;
+}
+
+/* 表示側は余白なし */
+.crepe-view .milkdown .ProseMirror {
+  padding: 0;
+}
+/* 段落の中の改行は改行して見せる */
+.crepe-content span[data-type="hardbreak"][data-is-inline="true"] {
+  display: block;
+  height: 0;
+  overflow: hidden;
+}
