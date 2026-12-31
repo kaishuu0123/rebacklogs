@@ -16,7 +16,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query';
 import { Info } from 'lucide-react';
-import { type CSSProperties, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { useIsNarrow } from '~/hooks/useMediaQuery';
@@ -346,21 +346,12 @@ function BacklogsInner({
 
   const activeStory = localStories.find((s) => s.id === activeId);
 
-  // 番号の欄は画面の中でいちばん長いものに揃える(桁が違うと、件名の頭がずれる)
-  const ticketNumberChars = Math.max(
-    0,
-    ...localStories.map((s) => s.ticket_number_with_ticket_prefix.length),
-  );
-
   return (
     <SelectedTicketContext.Provider value={ticket?.id ?? null}>
       <MoveContext.Provider value={{ sprints, move: moveFromMenu }}>
         <div className="flex items-start">
           <div
             className={`min-w-0 flex-1 text-sm ${ticket && full ? 'hidden' : ''}`}
-            style={
-              { '--ticket-number-chars': ticketNumberChars } as CSSProperties
-            }
           >
             <DndContext
               sensors={sensors}
