@@ -19,7 +19,7 @@
     "comment": "コメントする",
     "addCategory": "カテゴリを追加",
     "addStatus": "ステータスを追加",
-    "viewKanban": "Kanban を表示",
+    "viewKanban": "カンバンを表示",
     "editSprint": "名前と期間を変更",
     "closeSprint": "スプリントをクローズする",
     "openSprint": "スプリントを再開する",
@@ -230,7 +230,8 @@
     "failedToRemoveMember": "メンバーを外せませんでした。",
     "notFound": "見つかりません",
     "failedToReorder": "並び順を保存できませんでした。",
-    "howToCloseSprint": "スプリントの「…」メニューの「スプリントをクローズする」を押すと、ここに並びます。"
+    "howToCloseSprint": "スプリントの「…」メニューの「スプリントをクローズする」を押すと、ここに並びます。",
+    "saved": "保存しました"
   },
   "sync": {
     "unavailable": "同期不可",

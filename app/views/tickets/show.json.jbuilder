@@ -8,13 +8,14 @@ if @ticket.class == Story && project_ticket_category = @ticket.project_ticket_ca
   end
 end
 
-if @ticket.class == Story
-  json.tags do
-    json.array! @ticket.tags do |tag|
-      json.extract! tag, *Tag.attribute_names
-    end
+# タグはストーリーにもタスクにも付く
+json.tags do
+  json.array! @ticket.tags do |tag|
+    json.extract! tag, *Tag.attribute_names
   end
+end
 
+if @ticket.class == Story
   json.tasks do
     json.array! @ticket.tasks do |task|
       json.extract! task, *Task.attribute_names

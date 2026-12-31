@@ -279,7 +279,10 @@ export default function StoryListItem({
         </div>
       )}
       {story.tags && story.tags.length > 0 && (
-        <div className="mt-0.5 flex flex-wrap gap-1 pl-5">
+        // 上の余白とそろえる。左端は番号にそろえる(つかむ印の幅と間のぶんを空ける)
+        <div
+          className={`mt-0.5 mb-0.5 md:mb-1 flex flex-wrap gap-1${canWrite ? ' pl-[calc(12px+var(--spacing)*2)]' : ''}`}
+        >
           {story.tags.map((tag) => (
             <span
               key={tag.id}
