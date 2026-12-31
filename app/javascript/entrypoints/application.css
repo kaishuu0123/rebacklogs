@@ -3,6 +3,7 @@
 @plugin "@tailwindcss/typography";
 @import "../styles/shadcn-tailwind.css";
 @import "@fontsource-variable/geist";
+@import "@fontsource-variable/noto-sans-jp";
 
 /* ERB テンプレートも Tailwind のクラス検出対象に含める */
 @source "../../../app/views/**/*.{erb,html}";
@@ -86,8 +87,27 @@
   }
 }
 
+/* 文字の大きさと余白の基準。Tailwind の既定より一段大きい(本文 16px) */
+@theme {
+  --text-xs: 0.875rem;
+  --text-sm: 1rem;
+  --text-base: 1.0625rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 1.75rem;
+  --spacing: 0.3rem;
+}
+
+/* スマホは幅が狭く、余白まで広げると件名が切れるので、余白は元のまま */
+@media (max-width: 767px) {
+  :root {
+    --spacing: 0.25rem;
+  }
+}
+
 @theme inline {
-  --font-sans: "Geist Variable", sans-serif;
+  /* 英数字は Geist、日本語は Noto Sans JP */
+  --font-sans: "Geist Variable", "Noto Sans JP Variable", sans-serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -250,41 +270,6 @@ select:not([multiple]):not([size]) {
 }
 .scroll-tabs[data-more-right] {
   --fade-right: transparent;
-}
-
-/* 見たままの編集 */
-.wysiwyg .ProseMirror {
-  min-height: 100%;
-  padding: 0.5rem 0;
-  outline: none;
-}
-.wysiwyg .ProseMirror > * {
-  margin-top: 0;
-}
-/* 部品はリストと表の中身を段落にするので、表示側と同じ詰め方にする */
-.wysiwyg li > p,
-.wysiwyg td > p,
-.wysiwyg th > p {
-  margin: 0;
-}
-/* 表示側（remark-breaks）と同じく、段落の中の改行は改行して見せる */
-.wysiwyg span[data-type="hardbreak"][data-is-inline="true"] {
-  display: block;
-  height: 0;
-  overflow: hidden;
-}
-.wysiwyg li[data-item-type="task"] {
-  position: relative;
-  list-style: none;
-}
-.wysiwyg li[data-item-type="task"]::before {
-  content: "☐";
-  position: absolute;
-  left: -1.4em;
-  cursor: pointer;
-}
-.wysiwyg li[data-item-type="task"][data-checked="true"]::before {
-  content: "☑";
 }
 
 /* スマホ: 表は 1 行を縦に積む。data-label があれば、値の前に列名を出す */

@@ -21,10 +21,8 @@ export default defineConfig({
           if (id.includes('node_modules/lucide')) return 'vendor-lucide';
           if (id.includes('node_modules/@hotwired/')) return 'vendor-turbo';
           if (id.includes('node_modules/date-fns')) return 'vendor-date-fns';
-          // 見たままの編集は、使うときだけ読み込む
-          if (id.includes('node_modules/@milkdown/') || id.includes('node_modules/prosemirror-')) return undefined;
-          if (id.includes('node_modules/react-markdown') || id.includes('node_modules/remark') || id.includes('node_modules/rehype') || id.includes('node_modules/unified') || id.includes('node_modules/micromark') || id.includes('node_modules/mdast') || id.includes('node_modules/hast') || id.includes('node_modules/unist')) return 'vendor-markdown';
-          if (id.includes('node_modules/')) return 'vendor-misc';
+          // ほかは指定しない。まとめて 1 つにすると、エディタのような後から読む画面だけで
+          // 使うものまで、最初に読み込まれる
         },
       },
     },

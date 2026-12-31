@@ -35,7 +35,7 @@ export default function PointInput({
         }
         step={0.5}
         placeholder="–"
-        className="h-[34px] w-full rounded-lg border border-border bg-background px-2 text-[13px] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+        className="h-[34px] w-full rounded-lg border border-border bg-background px-2 text-[0.9375rem] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
       />
     </div>
   );

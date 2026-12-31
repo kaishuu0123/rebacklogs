@@ -159,7 +159,7 @@ export default function StoryListItem({
     <li
       ref={setNodeRef}
       style={{ ...style, ...bgStyle }}
-      className={`flex min-h-9 flex-col justify-center list-none border-b border-background py-1 pr-2.5 pl-1.5 text-sm${canWrite && !isEdit ? ' cursor-grab active:cursor-grabbing' : ''}${isSelected ? ` ring-inset ${selectedRing}` : ''} pointer-coarse:select-none pointer-coarse:[-webkit-touch-callout:none]`}
+      className={`flex min-h-9 flex-col justify-center list-none border-b border-background py-1 md:py-1.5 pr-2.5 pl-1.5 text-sm${canWrite && !isEdit ? ' cursor-grab active:cursor-grabbing' : ''}${isSelected ? ` ring-inset ${selectedRing}` : ''} pointer-coarse:select-none pointer-coarse:[-webkit-touch-callout:none]`}
       aria-current={isSelected || undefined}
       {...(canWrite ? attributes : undefined)}
       {...(canWrite && !isEdit ? listeners : undefined)}
@@ -225,7 +225,7 @@ export default function StoryListItem({
           )}
           <a
             href={`/tickets/${story.ticket_number_with_ticket_prefix}`}
-            className={`shrink-0 rounded-md border border-border bg-background px-1.5 py-px font-mono text-xs text-foreground ${badgeHover}`}
+            className={`min-w-[calc(var(--ticket-number-chars,0)*1ch+var(--spacing)*3+2px)] shrink-0 rounded-md border border-border bg-background px-1.5 py-px font-mono text-xs text-foreground ${badgeHover}`}
             data-no-drag
             onClick={(e) => {
               e.preventDefault();

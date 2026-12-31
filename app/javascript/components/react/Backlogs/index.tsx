@@ -16,7 +16,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query';
 import { Info } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { type CSSProperties, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { useIsNarrow } from '~/hooks/useMediaQuery';
@@ -345,12 +345,21 @@ function BacklogsInner({
 
   const activeStory = localStories.find((s) => s.id === activeId);
 
+  // 番号の欄は画面の中でいちばん長いものに揃える(桁が違うと、件名の頭がずれる)
+  const ticketNumberChars = Math.max(
+    0,
+    ...localStories.map((s) => s.ticket_number_with_ticket_prefix.length),
+  );
+
   return (
     <SelectedTicketContext.Provider value={ticket?.id ?? null}>
       <MoveContext.Provider value={{ sprints, move: moveFromMenu }}>
         <div className="flex items-start">
           <div
             className={`min-w-0 flex-1 text-sm ${ticket && full ? 'hidden' : ''}`}
+            style={
+              { '--ticket-number-chars': ticketNumberChars } as CSSProperties
+            }
           >
             <DndContext
               sensors={sensors}
@@ -363,7 +372,7 @@ function BacklogsInner({
               onDragOver={handleDragOver}
               onDragEnd={handleDragEnd}
             >
-              <div className="sticky top-0 z-10 flex flex-wrap items-center gap-2 bg-background px-3 py-2 md:px-5 md:py-3.5">
+              <div className="sticky top-0 z-10 flex flex-wrap items-center gap-2 bg-background px-3 py-2 md:px-7 md:py-4">
                 <div className="flex min-w-0 items-center gap-1.5 text-sm">
                   <span className="shrink-0 text-muted-foreground max-md:hidden">
                     {projectTitle}
@@ -371,7 +380,7 @@ function BacklogsInner({
                   <span className="text-muted-foreground/40 max-md:hidden">
                     /
                   </span>
-                  <h1 className="truncate text-[15px] font-semibold">
+                  <h1 className="truncate text-lg font-semibold">
                     {t('title.masterBacklogs')}
                   </h1>
                   {isPublic && (
@@ -390,7 +399,7 @@ function BacklogsInner({
                     value={searchKeyword}
                     onChange={(e) => setSearchKeyword(e.target.value)}
                     placeholder={t('title.search')}
-                    className="h-8 w-[130px] md:w-[170px] rounded-lg border border-border bg-background px-2.5 placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                    className="h-8 w-[150px] md:w-[190px] rounded-lg border border-border bg-background px-2.5 placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                   />
                   <div className="flex h-8 overflow-hidden rounded-lg border border-input max-md:hidden">
                     {(['DEFAULT', 'HORIZONTAL'] as Layout[]).map((l) => (
@@ -398,7 +407,7 @@ function BacklogsInner({
                         key={l}
                         type="button"
                         onClick={() => setLayout(l)}
-                        className={`cursor-pointer px-2.5 text-[13px] ${
+                        className={`cursor-pointer px-2.5 text-[0.9375rem] ${
                           layout === l
                             ? 'bg-primary text-primary-foreground'
                             : 'bg-background text-foreground hover:bg-accent'
@@ -416,7 +425,7 @@ function BacklogsInner({
                 )}
               </div>
               <ViewerBanner />
-              <div className="space-y-4 px-3 md:px-4">
+              <div className="space-y-4 px-3 md:space-y-5 md:px-6">
                 {layout === 'HORIZONTAL' && !narrow ? (
                   <div className="flex gap-6 overflow-x-auto pb-4">
                     <div className="min-w-[380px]">

@@ -1,0 +1,106 @@
+/* 入力欄だけのスタイル。本文の見た目は crepeContent.css */
+.wysiwyg .milkdown .ProseMirror {
+  padding: 8px 12px;
+  min-height: 120px;
+}
+/* 固定のツールバーは 1 段に収める */
+.wysiwyg .milkdown .milkdown-top-bar .top-bar-inner {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 2px;
+  padding: 2px 4px;
+}
+.wysiwyg
+  .milkdown
+  .milkdown-top-bar
+  .top-bar-inner
+  button:not(.top-bar-heading-button):not(.top-bar-heading-option) {
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  margin: 0;
+  padding: 4px;
+}
+.wysiwyg .milkdown .milkdown-top-bar .top-bar-divider {
+  margin: 0 4px;
+}
+.wysiwyg .milkdown .milkdown-top-bar svg {
+  width: 18px;
+  height: 18px;
+}
+/* プルダウンの項目は行いっぱいに塗り、いまの項目に印を付ける */
+.wysiwyg .milkdown .milkdown-top-bar .top-bar-heading-option {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  border-radius: 4px;
+  text-align: left;
+}
+.wysiwyg .milkdown .milkdown-top-bar .top-bar-heading-option:hover {
+  background: var(--accent);
+}
+.wysiwyg .milkdown .milkdown-top-bar .top-bar-heading-option.active {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.wysiwyg .milkdown .milkdown-top-bar .top-bar-heading-option.active::after {
+  content: "✓";
+}
+/* 押されている状態のボタンも、はっきり塗る */
+.wysiwyg .milkdown .milkdown-top-bar .top-bar-item.active {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.wysiwyg .milkdown .milkdown-top-bar .top-bar-item.active svg {
+  color: var(--primary-foreground);
+  fill: currentColor;
+}
+/* 横に送れる欄の中でも、見出しの一覧は切らさない(位置は指定せず、元の場所のまま浮かせる) */
+.wysiwyg .milkdown .milkdown-top-bar .top-bar-heading-dropdown {
+  position: fixed;
+  top: auto;
+  left: auto;
+}
+.wysiwyg .milkdown .milkdown-top-bar .top-bar-inner > * {
+  flex-shrink: 0;
+}
+/* 右に続きがあることが分かるように、細いスクロールバーを出したままにする */
+.wysiwyg .milkdown .milkdown-top-bar .top-bar-inner::-webkit-scrollbar {
+  display: block;
+  height: 6px;
+}
+.wysiwyg .milkdown .milkdown-top-bar .top-bar-inner::-webkit-scrollbar-thumb {
+  background: color-mix(in oklab, var(--muted-foreground) 45%, transparent);
+  border-radius: 3px;
+}
+.wysiwyg .milkdown .milkdown-top-bar .top-bar-inner::-webkit-scrollbar-track {
+  background: var(--muted);
+}
+/* Firefox */
+@supports not selector(::-webkit-scrollbar) {
+  .wysiwyg .milkdown .milkdown-top-bar .top-bar-inner {
+    scrollbar-width: thin;
+  }
+}
+
+/* 画面の上に固定されたヘッダーの下で止める(高さはヘッダーが知らせる) */
+.wysiwyg .milkdown .milkdown-top-bar {
+  top: var(--sticky-header-height, 0px);
+}
+.wysiwyg .milkdown .milkdown-top-bar[data-more-left]::before,
+.wysiwyg .milkdown .milkdown-top-bar[data-more-right]::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 7px;
+  width: 2.5rem;
+  pointer-events: none;
+}
+.wysiwyg .milkdown .milkdown-top-bar[data-more-left]::before {
+  left: 0;
+  background: linear-gradient(to left, transparent, var(--card) 85%);
+}
+.wysiwyg .milkdown .milkdown-top-bar[data-more-right]::after {
+  right: 0;
+  background: linear-gradient(to right, transparent, var(--card) 85%);
+}

@@ -13,7 +13,7 @@ export default function ParentStory({
   const { t } = useTranslation();
   const category = story.project_ticket_category;
   return (
-    <div className="-mt-2 flex min-w-0 items-center gap-2 text-[13px] text-muted-foreground">
+    <div className="-mt-2 flex min-w-0 items-center gap-2 text-[0.9375rem] text-muted-foreground">
       <span className="shrink-0 text-xs">{t('title.story')}</span>
       <button
         type="button"

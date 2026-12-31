@@ -42,7 +42,7 @@ function RejectedNotice({
   return (
     <div
       role="alert"
-      className="flex w-[var(--width)] flex-col gap-2.5 rounded-xl border border-border bg-popover p-3.5 text-[13px] text-popover-foreground shadow-lg"
+      className="flex w-[var(--width)] flex-col gap-2.5 rounded-xl border border-border bg-popover p-3.5 text-[0.9375rem] text-popover-foreground shadow-lg"
     >
       <div className="flex gap-2.5">
         <TriangleAlert size={16} className="mt-0.5 shrink-0 text-destructive" />

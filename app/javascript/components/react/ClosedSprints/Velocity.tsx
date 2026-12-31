@@ -13,7 +13,7 @@ export default function Velocity({ average, sprints }: VelocityData) {
   return (
     <section className="flex flex-wrap items-end gap-x-6 gap-y-3 rounded-md border bg-card p-4 shadow-card">
       <div className="w-48 self-start max-md:w-full">
-        <h2 className="text-[13px] text-muted-foreground">
+        <h2 className="text-[0.9375rem] text-muted-foreground">
           {t('velocity.title', { count: sprints.length })}
         </h2>
         <p className="mt-1">

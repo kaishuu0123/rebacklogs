@@ -4,7 +4,7 @@
       <h1 class="text-xl font-semibold"><%= t('.sign_up_with_app_name', app_name: app_name) %></h1>
     </div>
 
-    <div class="sp-flat rounded-xl border bg-card shadow-sm p-6 space-y-4">
+    <div class="sp-flat rounded-xl border bg-card shadow-sm p-6 md:p-7 space-y-4">
       <%= form_for(resource, as: resource_name, url: registration_path(resource_name), html: { class: 'space-y-4' }) do |f| %>
         <%= render 'shared/form_errors', record: resource %>
         <%= hidden_field_tag :invite, params[:invite] if @invitation %>

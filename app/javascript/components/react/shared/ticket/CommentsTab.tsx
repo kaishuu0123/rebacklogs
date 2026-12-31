@@ -28,7 +28,7 @@ export default function CommentsTab({
   return (
     <div className="space-y-3 text-sm">
       {hideForm && !comments?.length && (
-        <p className="text-[13px] text-muted-foreground">
+        <p className="text-[0.9375rem] text-muted-foreground">
           {t('title.noComments')}
         </p>
       )}
@@ -50,7 +50,7 @@ export default function CommentsTab({
             <button
               type="submit"
               disabled={isPending || !commentBody.trim()}
-              className="h-9 cursor-pointer rounded-lg bg-primary px-3.5 text-[13px] font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+              className="h-9 cursor-pointer rounded-lg bg-primary px-3.5 text-[0.9375rem] font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
             >
               {t('action.comment')}
             </button>

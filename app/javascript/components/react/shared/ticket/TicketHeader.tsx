@@ -1,5 +1,5 @@
 import { Ellipsis, Trash2 } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { type ReactNode, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import {
@@ -45,15 +45,35 @@ export default function TicketHeader({
     );
   };
 
+  // 本文の入力欄のツールバーは、このヘッダーの下で止める
+  const headerRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const header = headerRef.current;
+    const parent = header?.parentElement;
+    if (!header || !parent) return;
+    const tell = () =>
+      parent.style.setProperty(
+        '--sticky-header-height',
+        `${header.offsetHeight}px`,
+      );
+    const observer = new ResizeObserver(tell);
+    observer.observe(header);
+    return () => {
+      observer.disconnect();
+      parent.style.removeProperty('--sticky-header-height');
+    };
+  }, []);
+
   return (
     <div
-      className={`sticky top-0 z-10 flex items-center gap-1.5 border-b bg-background ${full ? 'px-4 py-2.5' : 'py-2 pr-2 pl-5'}`}
+      ref={headerRef}
+      className={`sticky top-0 z-20 flex items-center gap-1.5 border-b bg-background ${full ? 'px-4 py-2.5' : 'py-2 pr-2 pl-5'}`}
     >
       {full ? (
         leading
       ) : (
         <>
-          <span className="text-[13px] text-muted-foreground">
+          <span className="text-[0.9375rem] text-muted-foreground">
             {ticketType === 'stories' ? t('title.story') : t('title.task')}
           </span>
           <span className="shrink-0 rounded-md border border-border bg-background px-1.5 py-px font-mono text-xs text-foreground">
